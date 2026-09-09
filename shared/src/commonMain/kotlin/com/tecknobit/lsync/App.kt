@@ -5,16 +5,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.tecknobit.equinoxcompose.session.screens.equinoxScreen
+import com.tecknobit.lsync.helpers.HOME_SCREEN
 import com.tecknobit.lsync.helpers.SPLASHSCREEN
 import com.tecknobit.lsync.helpers.navigator
+import com.tecknobit.lsync.ui.screens.home.presenter.HomeScreen
 import com.tecknobit.lsync.ui.screens.splashscreen.presenter.Splashscreen
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import com.tecknobit.lsync.ui.theme.LSyncTheme
 
 @Composable
 fun App() {
     navigator = rememberNavController()
 
-    ShadcnTheme {
+    LSyncTheme {
         NavHost(
             navController = navigator,
             startDestination = SPLASHSCREEN
@@ -25,6 +27,14 @@ fun App() {
                 val splashscreen = equinoxScreen { Splashscreen() }
 
                 splashscreen.ShowContent()
+            }
+
+            composable(
+                route = HOME_SCREEN
+            ) {
+                val homeScreen = equinoxScreen { HomeScreen() }
+
+                homeScreen.ShowContent()
             }
         }
     }
