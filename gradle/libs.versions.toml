@@ -13,11 +13,13 @@ androidx-testExt = "1.3.0"
 composeMultiplatform = "1.11.1"
 equinoxCompose = "1.2.0"
 equinoxCore = "1.2.0"
+equinoxmiscLazyPaginationComposeOps = "1.0.4"
 equinoxNavigation = "1.0.5"
 junit = "4.13.2"
 kotlin = "2.4.0"
 kotlin-wrappers = "2026.9.2"
 kotlinx-coroutines = "1.11.0"
+lazyPaginationCompose = "1.7.3"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.10.0-beta01"
 shadcnCompose = "0.2.7"
@@ -29,6 +31,7 @@ adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adapt
 equinox-navigation = { module = "io.github.n7ghtm4r3:equinox-navigation", version.ref = "equinoxNavigation" }
 equinox-core = { module = "io.github.n7ghtm4r3:equinox-core", version.ref = "equinoxCore" }
 equinox-compose = { module = "io.github.n7ghtm4r3:equinox-compose", version.ref = "equinoxCompose" }
+equinoxmisc-lazy-pagination-compose-ops = { module = "io.github.n7ghtm4r3:equinoxmisc-lazy-pagination-compose-ops", version.ref = "equinoxmiscLazyPaginationComposeOps" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -47,6 +50,7 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMul
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
+lazy-pagination-compose = { module = "io.github.ahmad-hamwi:lazy-pagination-compose", version.ref = "lazyPaginationCompose" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 shadcn-compose = { module = "io.github.ronjunevaldoz:shadcn-compose", version.ref = "shadcnCompose" }
 wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }

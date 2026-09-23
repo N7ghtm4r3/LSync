@@ -74,14 +74,17 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.shadcn.compose)
+
             implementation(libs.equinox.compose)
             implementation(libs.equinox.core)
             implementation(libs.equinox.navigation)
             implementation(libs.navigation.compose)
+            implementation(libs.equinoxmisc.lazy.pagination.compose.ops)
 
             implementation(libs.adaptive)
             implementation(libs.adaptive.layout)
             implementation(libs.adaptive.navigation)
+            implementation(libs.lazy.pagination.compose)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

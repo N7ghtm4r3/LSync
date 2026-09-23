@@ -2,7 +2,13 @@
 
 package com.tecknobit.lsync.ui.screens.home.presenter
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarColors
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
@@ -15,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
@@ -22,7 +29,13 @@ import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.components.PreviousLSyncList
 import com.tecknobit.lsync.ui.screens.home.data.LSync
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
+import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
+import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
+import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
 import kotlinx.coroutines.launch
+import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.app_name
+import org.jetbrains.compose.resources.stringResource
 
 class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     viewModel = HomeScreenViewModel()
@@ -34,44 +47,64 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator()
         var selectedLSync by retain { mutableStateOf<LSync?>(null) }
 
-        ListDetailPaneScaffold(
-            modifier = Modifier
-                .fillMaxSize(),
-            directive = listDetailPaneScaffoldNavigator.scaffoldDirective,
-            value = listDetailPaneScaffoldNavigator.scaffoldValue,
-            listPane = {
-                val scope = rememberCoroutineScope()
-                val previousLSync by viewModel.previousLSync.collectAsStateWithLifecycle()
-
-                AnimatedPane {
-                    PreviousLSyncList(
-                        previousLSync = previousLSync,
-                        onLSyncSelected = {
-                            selectedLSync = it
-
-                            scope.launch {
-                                listDetailPaneScaffoldNavigator.navigateTo(
-                                    pane = ThreePaneScaffoldRole.Secondary
-                                )
-                            }
-                        }
-                    )
-                }
+        Scaffold(
+            topBar = {
+                MediumTopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = ShadcnTheme.current.colors.primary
+                    ),
+                    title = {
+                        ShadcnText(
+                            text = stringResource(Res.string.app_name),
+                            style = ShadcnTextStyle.DisplayMedium
+                        )
+                    }
+                )
             },
-            detailPane = {
-                AnimatedPane {
-                    LSyncDetail(
-                        lSync = selectedLSync
-                    )
-                }
+            floatingActionButton = {
+
             }
-        )
-    }
+        ) { paddingValues ->
+            ListDetailPaneScaffold(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = paddingValues.calculateTopPadding(),
+                    ),
+                directive = listDetailPaneScaffoldNavigator.scaffoldDirective,
+                value = listDetailPaneScaffoldNavigator.scaffoldValue,
+                listPane = {
+                    val scope = rememberCoroutineScope()
 
-    override fun onStart() {
-        super.onStart()
+                    AnimatedPane {
+                        PreviousLSyncList(
+                            previousLSync = viewModel.previousLSync,
+                            contentPadding = PaddingValues(
+                                top = 16.dp,
+                                bottom = 16.dp,
+                                start = 16.dp
+                            ),
+                            onLSyncSelected = {
+                                selectedLSync = it
 
-        viewModel.retrievePreviousLSync()
+                                scope.launch {
+                                    listDetailPaneScaffoldNavigator.navigateTo(
+                                        pane = ThreePaneScaffoldRole.Secondary
+                                    )
+                                }
+                            }
+                        )
+                    }
+                },
+                detailPane = {
+                    AnimatedPane {
+                        LSyncDetail(
+                            lSync = selectedLSync
+                        )
+                    }
+                }
+            )
+        }
     }
 
     @Composable

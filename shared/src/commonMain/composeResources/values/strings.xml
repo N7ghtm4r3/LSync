@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name" translatable="false">LSync</string>
+    <string name="app_version" translatable="false">1.0.0</string>
+    <string name="no_selected_lsync">No selected local sync</string>
+</resources>
