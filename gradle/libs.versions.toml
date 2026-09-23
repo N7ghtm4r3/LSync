@@ -1,4 +1,5 @@
 [versions]
+adaptive = "1.3.0-rc01"
 agp = "9.4.1"
 android-compileSdk = "37"
 android-minSdk = "26"
@@ -22,6 +23,9 @@ navigationCompose = "2.10.0-beta01"
 shadcnCompose = "0.2.7"
 
 [libraries]
+adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
+adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
+adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
 equinox-navigation = { module = "io.github.n7ghtm4r3:equinox-navigation", version.ref = "equinoxNavigation" }
 equinox-core = { module = "io.github.n7ghtm4r3:equinox-core", version.ref = "equinoxCore" }
 equinox-compose = { module = "io.github.n7ghtm4r3:equinox-compose", version.ref = "equinoxCompose" }

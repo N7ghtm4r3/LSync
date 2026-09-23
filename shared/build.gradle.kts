@@ -78,6 +78,10 @@ kotlin {
             implementation(libs.equinox.core)
             implementation(libs.equinox.navigation)
             implementation(libs.navigation.compose)
+
+            implementation(libs.adaptive)
+            implementation(libs.adaptive.layout)
+            implementation(libs.adaptive.navigation)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
