@@ -45,7 +45,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     @LayoutCoordinator
     override fun ArrangeScreenContent() {
         val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator()
-        var selectedLSync by retain { mutableStateOf<LSync?>(null) }
+        val scope = rememberCoroutineScope()
 
         Scaffold(
             topBar = {
@@ -74,8 +74,6 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 directive = listDetailPaneScaffoldNavigator.scaffoldDirective,
                 value = listDetailPaneScaffoldNavigator.scaffoldValue,
                 listPane = {
-                    val scope = rememberCoroutineScope()
-
                     AnimatedPane {
                         PreviousLSyncList(
                             previousLSync = viewModel.previousLSync,
@@ -85,11 +83,10 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                                 start = 16.dp
                             ),
                             onLSyncSelected = {
-                                selectedLSync = it
-
                                 scope.launch {
                                     listDetailPaneScaffoldNavigator.navigateTo(
-                                        pane = ThreePaneScaffoldRole.Secondary
+                                        pane = ThreePaneScaffoldRole.Secondary,
+                                        contentKey = it.id
                                     )
                                 }
                             }
@@ -98,8 +95,16 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 },
                 detailPane = {
                     AnimatedPane {
+                        val selectedSyncId: String? = listDetailPaneScaffoldNavigator
+                            .currentDestination?.contentKey as String?
+
                         LSyncDetail(
-                            lSync = selectedLSync
+                            lSyncId = selectedSyncId,
+                            onBack = {
+                                scope.launch {
+                                    listDetailPaneScaffoldNavigator.navigateBack()
+                                }
+                            }
                         )
                     }
                 }

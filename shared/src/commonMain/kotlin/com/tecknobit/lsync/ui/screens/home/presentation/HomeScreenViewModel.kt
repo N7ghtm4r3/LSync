@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
+import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.home.data.LSync
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.delay
@@ -31,17 +32,14 @@ class HomeScreenViewModel : EquinoxViewModel(
         page: Int
     ) {
         viewModelScope.launch {
-            delay(1.5.seconds)
+            val pagedLSync = LSyncRepository.retrieveLSyncList(
+                page = page
+            )
 
-            // TODO: RETRIEVE FROM DB
             appendPage(
-                items = List(Random.nextInt(100)) {
-                    LSync(
-                        test = "gg $it"
-                    )
-                },
-                nextPageKey = page + 1,
-                isLastPage = Random.nextBoolean()
+                items = pagedLSync.data,
+                nextPageKey = pagedLSync.nextPage,
+                isLastPage = pagedLSync.isLastPage
             )
         }
     }

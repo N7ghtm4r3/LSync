@@ -44,7 +44,7 @@ fun PreviousLSyncList(
     ) {
         items(
             items = previousLSync.allItems!!,
-            key = { lsync -> lsync.test }
+            key = { lsync -> lsync.id }
         ) { lsync ->
             ShadcnItem(
                 modifier = Modifier
@@ -55,7 +55,7 @@ fun PreviousLSyncList(
                 ShadcnItemContent {
                     ShadcnItemTitle("Jane Doe")
 
-                    ShadcnItemDescription(lsync.test)
+                    ShadcnItemDescription(lsync.id)
                 }
             }
         }
