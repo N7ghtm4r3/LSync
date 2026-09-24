@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
@@ -23,6 +24,7 @@ import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.equinoxcore.annotations.Attachment
 import com.tecknobit.lsync.repositories.LSyncRepository
+import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.screens.home.data.LSync
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import com.tecknobit.lsync.ui.theme.isDarkTheme
@@ -43,30 +45,43 @@ fun LSyncDetail(
     onBack: () -> Unit
 ) {
     var lSync by retain { mutableStateOf<LSync?>(null) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(lSyncId) {
+        isLoading = true
+
         lSync = retrieveLSync(
             lSyncId = lSyncId
         )
+
+        isLoading = false
     }
 
     Column (
         modifier = Modifier
             .fillMaxSize()
+            .padding(
+                all = 16.dp
+            )
     ) {
         AnimatedContent(
-            targetState = lSync != null
-        ) { isAvailable ->
-            if(isAvailable) {
-                LSyncAvailable(
-                    lSync = lSync,
-                    onBack = {
-                        lSync = null
+            targetState = lSync
+        ) {
+            when {
+                isLoading -> FirstPageProgressIndicator()
 
-                        onBack()
-                    }
-                )
-            } else
-                NoLSyncAvailable()
+                lSync == null -> NoLSyncAvailable()
+
+                lSync != null -> {
+                    LSyncAvailable(
+                        lSync = lSync,
+                        onBack = {
+                            lSync = null
+
+                            onBack()
+                        }
+                    )
+                }
+            }
         }
     }
 }
@@ -77,6 +92,9 @@ private suspend fun retrieveLSync(
 ): LSync? {
     if(lSyncId == null)
         return null
+
+    // TODO: TO REMOVEX
+    delay(1.5.seconds)
 
     return LSyncRepository.retrieveLSync(
         lSyncId = lSyncId
@@ -94,9 +112,6 @@ private fun LSyncAvailable(
     Column (
         modifier = Modifier
             .fillMaxSize()
-            .padding(
-                vertical = 16.dp
-            )
     ) {
         ShadcnButton(
             onClick = { onBack() }
@@ -117,9 +132,9 @@ private fun NoLSyncAvailable() {
             .fillMaxSize(),
         useDarkResource = isDarkTheme(),
         resourceSize = responsiveAssignment(
-            onExpandedSizeClass = { 250.dp },
-            onMediumSizeClass = { 200.dp },
-            onCompactSizeClass = { 175.dp }
+            onExpandedSizeClass = { 275.dp },
+            onMediumSizeClass = { 225.dp },
+            onCompactSizeClass = { 200.dp }
         ),
         verticalSpacing = 16.dp,
         lightResource = Res.drawable.no_lsync_available,

@@ -3,6 +3,7 @@ package com.tecknobit.lsync.repositories
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.lsync.ui.screens.home.data.LSync
 import kotlin.random.Random
+import kotlin.uuid.Uuid
 
 object LSyncRepository {
 
@@ -12,7 +13,7 @@ object LSyncRepository {
         return PaginatedResponse(
             data = List(Random.nextInt(100)) {
                 LSync(
-                    id = "gg $it"
+                    id = Uuid.random().toHexString()
                 )
             },
             page = 1,

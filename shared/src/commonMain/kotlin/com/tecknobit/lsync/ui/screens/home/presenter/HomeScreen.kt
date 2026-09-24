@@ -10,9 +10,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
+import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
+import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.equinoxcore.annotations.Attachment
 import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.components.PreviousLSyncList
 import com.tecknobit.lsync.ui.screens.home.data.LSync
@@ -44,7 +51,10 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     @Composable
     @LayoutCoordinator
     override fun ArrangeScreenContent() {
-        val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator()
+        val scaffoldDirective = resolveScaffoldDirective()
+        val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator(
+            scaffoldDirective = scaffoldDirective
+        )
         val scope = rememberCoroutineScope()
 
         Scaffold(
@@ -78,14 +88,12 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                         PreviousLSyncList(
                             previousLSync = viewModel.previousLSync,
                             contentPadding = PaddingValues(
-                                top = 16.dp,
-                                bottom = 16.dp,
-                                start = 16.dp
+                                all = 16.dp
                             ),
                             onLSyncSelected = {
                                 scope.launch {
                                     listDetailPaneScaffoldNavigator.navigateTo(
-                                        pane = ThreePaneScaffoldRole.Secondary,
+                                        pane = ListDetailPaneScaffoldRole.Detail,
                                         contentKey = it.id
                                     )
                                 }
@@ -110,6 +118,22 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 }
             )
         }
+    }
+
+    @Attachment
+    @Composable
+    private fun resolveScaffoldDirective(): PaneScaffoldDirective {
+        val scaffoldDirective = calculatePaneScaffoldDirective(
+            windowAdaptiveInfo = currentWindowAdaptiveInfoV2()
+        )
+
+        return scaffoldDirective.copy(
+            maxHorizontalPartitions = responsiveAssignment(
+                onExpandedSizeClass = { 2 },
+                onMediumSizeClass = { 1 },
+                onCompactSizeClass = { 1 }
+            )
+        )
     }
 
     @Composable
