@@ -11,7 +11,6 @@ import com.tecknobit.lsync.helpers.navigator
 import com.tecknobit.lsync.ui.screens.home.presenter.HomeScreen
 import com.tecknobit.lsync.ui.screens.splashscreen.presenter.Splashscreen
 import com.tecknobit.lsync.ui.theme.LSyncTheme
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
 
 @Composable
 fun App() {

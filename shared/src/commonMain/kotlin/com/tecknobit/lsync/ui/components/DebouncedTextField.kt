@@ -3,6 +3,7 @@
 package com.tecknobit.lsync.ui.components
 
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -11,8 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextField
 import kotlinx.coroutines.delay
+import zed.rainxch.rikkaui.components.ui.input.Input
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -36,7 +37,7 @@ fun DebouncedTextField(
         }
     }
 
-    ShadcnTextField(
+    Input(
         modifier = modifier,
         value = value.value,
         onValueChange = { value.value = it },

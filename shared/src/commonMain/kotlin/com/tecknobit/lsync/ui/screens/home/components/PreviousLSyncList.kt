@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -13,11 +14,13 @@ import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.NewPageProgressIndicator
 import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyColumn
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnItem
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnItemContent
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnItemDescription
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnItemTitle
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnItemVariant
+import zed.rainxch.rikkaui.components.ui.button.Button
+import zed.rainxch.rikkaui.components.ui.card.Card
+import zed.rainxch.rikkaui.components.ui.card.CardContent
+import zed.rainxch.rikkaui.components.ui.card.CardFooter
+import zed.rainxch.rikkaui.components.ui.card.CardHeader
+import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
 
 @Composable
 fun PreviousLSyncList(
@@ -47,16 +50,26 @@ fun PreviousLSyncList(
             items = previousLSync.allItems!!,
             key = { lsync -> lsync.id }
         ) { lsync ->
-            ShadcnItem(
+            Card (
                 modifier = Modifier
-                    .animateItem(),
-                variant = ShadcnItemVariant.Outline,
-                onClick = { onLSyncSelected(lsync) }
+                    .animateItem()
+                    .fillMaxWidth(),
             ) {
-                ShadcnItemContent {
-                    ShadcnItemTitle("Jane Doe")
-
-                    ShadcnItemDescription(lsync.id)
+                CardHeader {
+                    Text("Title", variant = TextVariant.H4)
+                    Text("Description", variant = TextVariant.Muted)
+                }
+                CardContent {
+                    Text("Main content here")
+                }
+                CardFooter {
+                    Button(
+                        onClick = {
+                            onLSyncSelected(lsync)
+                        }
+                    ) {
+                        Text("Action")
+                    }
                 }
             }
         }

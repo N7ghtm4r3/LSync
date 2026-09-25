@@ -15,6 +15,7 @@ equinoxCompose = "1.2.0"
 equinoxCore = "1.2.0"
 equinoxmiscLazyPaginationComposeOps = "1.0.4"
 equinoxNavigation = "1.0.5"
+rikkaui = "0.3.0"
 hooks2 = "2.4.0-beta-1"
 junit = "4.13.2"
 kotlin = "2.4.0"
@@ -23,16 +24,17 @@ kotlinx-coroutines = "1.11.0"
 lazyPaginationCompose = "1.7.3"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.10.0-beta01"
-shadcnCompose = "0.2.7"
 
 [libraries]
 adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
 adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
+rikkaui-components = { module = "dev.rikkaui:components", version.ref = "rikkaui" }
 equinox-navigation = { module = "io.github.n7ghtm4r3:equinox-navigation", version.ref = "equinoxNavigation" }
 equinox-core = { module = "io.github.n7ghtm4r3:equinox-core", version.ref = "equinoxCore" }
 equinox-compose = { module = "io.github.n7ghtm4r3:equinox-compose", version.ref = "equinoxCompose" }
 equinoxmisc-lazy-pagination-compose-ops = { module = "io.github.n7ghtm4r3:equinoxmisc-lazy-pagination-compose-ops", version.ref = "equinoxmiscLazyPaginationComposeOps" }
+rikkaui-foundation = { module = "dev.rikkaui:foundation", version.ref = "rikkaui" }
 hooks2 = { module = "xyz.junerver.compose:hooks2", version.ref = "hooks2" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
@@ -54,7 +56,6 @@ compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-previ
 kotlinx-coroutinesSwing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "kotlinx-coroutines" }
 lazy-pagination-compose = { module = "io.github.ahmad-hamwi:lazy-pagination-compose", version.ref = "lazyPaginationCompose" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
-shadcn-compose = { module = "io.github.ronjunevaldoz:shadcn-compose", version.ref = "shadcnCompose" }
 wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }
 
 [plugins]

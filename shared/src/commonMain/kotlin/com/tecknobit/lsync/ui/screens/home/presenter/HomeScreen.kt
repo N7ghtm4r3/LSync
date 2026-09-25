@@ -26,13 +26,13 @@ import com.tecknobit.equinoxcore.annotations.Attachment
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
 import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
-import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.app_name
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     viewModel = HomeScreenViewModel()
@@ -48,15 +48,18 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         val scope = rememberCoroutineScope()
 
         Scaffold(
+            containerColor = RikkaTheme.colors.background,
             topBar = {
                 MediumTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = shadcnTheme.colors.primary
+                        containerColor = RikkaTheme.colors.primary
                     ),
                     title = {
-                        ShadcnText(
+                        Text(
                             text = stringResource(Res.string.app_name),
-                            style = ShadcnTextStyle.DisplayMedium
+                            variant = TextVariant.H2,
+                            color = RikkaTheme.colors.onPrimary
+                            //style = ShadcnTextStyle.DisplayMedium
                         )
                     }
                 )
@@ -97,7 +100,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     AnimatedPane (
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(shadcnTheme.colors.muted)
+                            .background(RikkaTheme.colors.background)
                     ) {
                         val selectedSyncId: String? = listDetailPaneScaffoldNavigator
                             .currentDestination?.contentKey as String?

@@ -2,13 +2,19 @@ package com.tecknobit.lsync.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
+import zed.rainxch.rikkaui.foundation.RikkaPalette
+import zed.rainxch.rikkaui.foundation.RikkaStylePreset
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
 fun LSyncTheme(
     content: @Composable () -> Unit
 ) {
-    ShadcnTheme(
+    RikkaTheme(
+        palette = RikkaPalette.Neutral,
+        accent = RikkaAccentPreset.Blue,
+        preset = RikkaStylePreset.Aurora,
         isDark = isDarkTheme()
     ) {
         content()

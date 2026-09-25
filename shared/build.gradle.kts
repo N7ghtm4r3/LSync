@@ -73,7 +73,6 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.shadcn.compose)
 
             implementation(libs.equinox.compose)
             implementation(libs.equinox.core)
@@ -87,6 +86,9 @@ kotlin {
             implementation(libs.lazy.pagination.compose)
 
             implementation(libs.hooks2)
+
+            implementation(libs.rikkaui.foundation)
+            implementation(libs.rikkaui.components)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

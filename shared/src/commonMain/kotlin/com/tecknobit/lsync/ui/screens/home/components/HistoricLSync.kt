@@ -22,11 +22,11 @@ import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.LSyncType
 import com.tecknobit.lsync.ui.components.DebouncedTextField
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnSelect
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.historic_lsync_query
-import lsync.shared.generated.resources.type
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.select.Select
+import zed.rainxch.rikkaui.components.ui.select.SelectOption
 
 @Composable
 fun HistoricLSync(
@@ -99,13 +99,21 @@ private fun FiltersRow(
             modifier = Modifier
                 .weight(0.7f)
         ) {
-            var type by remember { mutableStateOf<LSyncType?>(null) }
+            var type by remember { mutableStateOf<String>("All") }
 
-            ShadcnSelect(
-                value = type,
-                options = LSyncType.entries.toList(),
-                onValueChange = { type = it },
-                placeholder = stringResource(Res.string.type)
+            Select(
+                selectedValue = type,
+                options = buildList {
+                    LSyncType.entries.forEach { type ->
+                        add(
+                            SelectOption(
+                                value = type.name,
+                                label = type.name
+                            )
+                        )
+                    }
+                },
+                onValueChange = { type = it }
             )
         }
     }

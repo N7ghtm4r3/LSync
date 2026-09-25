@@ -16,8 +16,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tecknobit.equinoxcompose.resources.Res
 import com.tecknobit.equinoxcompose.resources.loading_data
-import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 /**
  * The custom progress indicator visible when the first page of the items requested has been loading
@@ -36,7 +36,7 @@ fun FirstPageProgressIndicator(
             modifier = Modifier
                 .size(85.dp),
             strokeWidth = 8.dp,
-            color = shadcnTheme.colors.primary
+            color = RikkaTheme.colors.primary
         )
         Text(
             modifier = Modifier
@@ -45,7 +45,7 @@ fun FirstPageProgressIndicator(
                 ),
             text = stringResource(Res.string.loading_data),
             fontSize = 14.sp,
-            color = shadcnTheme.colors.primary
+            color = RikkaTheme.colors.primary
         )
     }
 }
@@ -65,7 +65,7 @@ fun NewPageProgressIndicator(
         verticalArrangement = Arrangement.Center
     ) {
         LinearProgressIndicator(
-            color = shadcnTheme.colors.primary
+            color = RikkaTheme.colors.primary
         )
     }
 }

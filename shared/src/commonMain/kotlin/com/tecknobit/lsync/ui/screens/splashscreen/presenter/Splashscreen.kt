@@ -15,10 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.session.screens.EquinoxNoModelScreen
 import com.tecknobit.lsync.helpers.navToHomeScreen
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
-import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
-import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import kotlinx.coroutines.delay
+import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 import kotlin.time.Duration.Companion.seconds
 
 class Splashscreen : EquinoxNoModelScreen() {
@@ -34,7 +34,7 @@ class Splashscreen : EquinoxNoModelScreen() {
         Column (
             modifier = Modifier
                 .fillMaxSize()
-                .background(shadcnTheme.colors.background)
+                .background(RikkaTheme.colors.primary)
                 .padding(
                     bottom = 16.dp
                 ),
@@ -46,9 +46,9 @@ class Splashscreen : EquinoxNoModelScreen() {
                     .weight(1f),
                 verticalArrangement = Arrangement.Bottom
             ) {
-                ShadcnText(
+                Text(
                     text = "LSync",
-                    style = ShadcnTextStyle.DisplayLarge
+                    variant = TextVariant.H1
                 )
             }
 
@@ -57,9 +57,9 @@ class Splashscreen : EquinoxNoModelScreen() {
                     .weight(1f),
                 verticalArrangement = Arrangement.Bottom
             ) {
-                ShadcnText(
+                Text(
                     text = "by Tecknobit",
-                    style = ShadcnTextStyle.LabelSmall
+                    variant = TextVariant.Small
                 )
             }
         }
