@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.NonRestartableComposable
@@ -17,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tecknobit.equinoxcompose.resources.Res
 import com.tecknobit.equinoxcompose.resources.loading_data
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -37,7 +36,7 @@ fun FirstPageProgressIndicator(
             modifier = Modifier
                 .size(85.dp),
             strokeWidth = 8.dp,
-            color = ShadcnTheme.current.colors.primary
+            color = shadcnTheme.colors.primary
         )
         Text(
             modifier = Modifier
@@ -46,7 +45,7 @@ fun FirstPageProgressIndicator(
                 ),
             text = stringResource(Res.string.loading_data),
             fontSize = 14.sp,
-            color = ShadcnTheme.current.colors.primary
+            color = shadcnTheme.colors.primary
         )
     }
 }
@@ -66,7 +65,7 @@ fun NewPageProgressIndicator(
         verticalArrangement = Arrangement.Center
     ) {
         LinearProgressIndicator(
-            color = ShadcnTheme.current.colors.primary
+            color = shadcnTheme.colors.primary
         )
     }
 }

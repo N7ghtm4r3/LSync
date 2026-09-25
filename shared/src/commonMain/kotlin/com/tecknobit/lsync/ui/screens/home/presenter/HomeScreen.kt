@@ -28,7 +28,7 @@ import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.app_name
@@ -51,7 +51,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
             topBar = {
                 MediumTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = ShadcnTheme.current.colors.primary
+                        containerColor = shadcnTheme.colors.primary
                     ),
                     title = {
                         ShadcnText(
@@ -97,7 +97,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     AnimatedPane (
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(ShadcnTheme.current.colors.muted)
+                            .background(shadcnTheme.colors.muted)
                     ) {
                         val selectedSyncId: String? = listDetailPaneScaffoldNavigator
                             .currentDestination?.contentKey as String?

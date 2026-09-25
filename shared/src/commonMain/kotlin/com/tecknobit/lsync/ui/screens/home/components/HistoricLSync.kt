@@ -5,19 +5,27 @@ package com.tecknobit.lsync.ui.screens.home.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncType
 import com.tecknobit.lsync.ui.components.DebouncedTextField
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
+import io.github.ronjunevaldoz.shadcncompose.components.ShadcnSelect
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.historic_lsync_query
+import lsync.shared.generated.resources.type
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -31,24 +39,8 @@ fun HistoricLSync(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        val email = remember { mutableStateOf("") }
-
-        DebouncedTextField(
-            modifier = Modifier
-                .padding(
-                    start = 16.dp,
-                    end = responsiveAssignment(
-                        onExpandedSizeClass = { 0.dp },
-                        onMediumSizeClass = { 16.dp },
-                        onCompactSizeClass = { 16.dp }
-                    )
-                ),
-            value = email,
-            label = "",
-            placeholder = stringResource(Res.string.historic_lsync_query),
-            onDebounce = { searchQuery ->
-                onSearch(searchQuery)
-            }
+        FiltersRow(
+            onSearch = onSearch
         )
 
         PreviousLSyncList(
@@ -65,5 +57,56 @@ fun HistoricLSync(
             ),
             onLSyncSelected = onLSyncSelected
         )
+    }
+}
+
+@Composable
+private fun FiltersRow(
+    modifier: Modifier = Modifier,
+    onSearch: (String) -> Unit,
+) {
+    Row (
+        modifier = modifier
+            .padding(
+                start = 16.dp,
+                end = responsiveAssignment(
+                    onExpandedSizeClass = { 0.dp },
+                    onMediumSizeClass = { 16.dp },
+                    onCompactSizeClass = { 16.dp }
+                )
+            )
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column (
+            modifier = Modifier
+                .weight(1f)
+        ) {
+            val searchQuery = remember { mutableStateOf("") }
+
+            DebouncedTextField(
+                value = searchQuery,
+                label = "",
+                placeholder = stringResource(Res.string.historic_lsync_query),
+                onDebounce = { searchQuery ->
+                    onSearch(searchQuery)
+                }
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(0.7f)
+        ) {
+            var type by remember { mutableStateOf<LSyncType?>(null) }
+
+            ShadcnSelect(
+                value = type,
+                options = LSyncType.entries.toList(),
+                onValueChange = { type = it },
+                placeholder = stringResource(Res.string.type)
+            )
+        }
     }
 }

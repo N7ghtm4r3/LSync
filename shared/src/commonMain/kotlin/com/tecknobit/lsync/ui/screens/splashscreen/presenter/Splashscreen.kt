@@ -17,7 +17,7 @@ import com.tecknobit.equinoxcompose.session.screens.EquinoxNoModelScreen
 import com.tecknobit.lsync.helpers.navToHomeScreen
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -31,11 +31,10 @@ class Splashscreen : EquinoxNoModelScreen() {
             navToHomeScreen()
         }
 
-        val (colors) = ShadcnTheme.current
         Column (
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.background)
+                .background(shadcnTheme.colors.background)
                 .padding(
                     bottom = 16.dp
                 ),

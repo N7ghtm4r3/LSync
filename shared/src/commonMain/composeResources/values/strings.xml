@@ -4,4 +4,5 @@
     <string name="no_selected_lsync">No selected local sync</string>
     <string name="nav_back">Nav back</string>
     <string name="historic_lsync_query">Search by device name</string>
+    <string name="type">Type</string>
 </resources>

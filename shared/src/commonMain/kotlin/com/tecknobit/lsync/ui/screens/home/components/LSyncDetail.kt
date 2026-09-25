@@ -12,15 +12,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
-import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import com.tecknobit.lsync.ui.theme.isDarkTheme
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnButton
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnIcon
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
-import io.github.ronjunevaldoz.shadcncompose.theme.ShadcnTheme
+import io.github.ronjunevaldoz.shadcncompose.theme.shadcnTheme
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.nav_back
 import lsync.shared.generated.resources.no_lsync_available
@@ -121,7 +121,7 @@ private fun NoLSyncAvailable() {
         lightResource = Res.drawable.no_lsync_available,
         darkResource = Res.drawable.no_lsync_available,
         title = title,
-        titleStyle = ShadcnTheme.current.typography.titleSmall,
+        titleStyle = shadcnTheme.typography.titleSmall,
         contentDescription = title
     )
 }
