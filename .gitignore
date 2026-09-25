@@ -21,3 +21,5 @@ node_modules/
 # From EnvUi
 .env
 workspace.xml
+
+yarn.lock

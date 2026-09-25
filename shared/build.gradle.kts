@@ -25,10 +25,10 @@ kotlin {
         }
     }
     
-    js {
-        binaries.executable()
-        browser()
-    }
+//    js {
+//        binaries.executable()
+//        browser()
+//    }
     
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -85,13 +85,15 @@ kotlin {
             implementation(libs.adaptive.layout)
             implementation(libs.adaptive.navigation)
             implementation(libs.lazy.pagination.compose)
+
+            implementation(libs.hooks2)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        jsMain.dependencies {
-            implementation(libs.wrappers.browser)
-        }
+//        jsMain.dependencies {
+//            implementation(libs.wrappers.browser)
+//        }
     }
 }
 

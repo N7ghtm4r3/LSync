@@ -15,6 +15,7 @@ equinoxCompose = "1.2.0"
 equinoxCore = "1.2.0"
 equinoxmiscLazyPaginationComposeOps = "1.0.4"
 equinoxNavigation = "1.0.5"
+hooks2 = "2.4.0-beta-1"
 junit = "4.13.2"
 kotlin = "2.4.0"
 kotlin-wrappers = "2026.9.2"
@@ -32,6 +33,7 @@ equinox-navigation = { module = "io.github.n7ghtm4r3:equinox-navigation", versio
 equinox-core = { module = "io.github.n7ghtm4r3:equinox-core", version.ref = "equinoxCore" }
 equinox-compose = { module = "io.github.n7ghtm4r3:equinox-compose", version.ref = "equinoxCompose" }
 equinoxmisc-lazy-pagination-compose-ops = { module = "io.github.n7ghtm4r3:equinoxmisc-lazy-pagination-compose-ops", version.ref = "equinoxmiscLazyPaginationComposeOps" }
+hooks2 = { module = "xyz.junerver.compose:hooks2", version.ref = "hooks2" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
