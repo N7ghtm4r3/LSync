@@ -1,19 +1,16 @@
 package com.tecknobit.lsync.ui.screens.home.presentation
 
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
+import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncType
 import com.tecknobit.lsync.repositories.LSyncRepository
-import com.tecknobit.lsync.ui.screens.home.data.LSync
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
 class HomeScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
@@ -28,12 +25,28 @@ class HomeScreenViewModel : EquinoxViewModel(
         }
     )
 
+    fun refreshPreviousLSync(
+        query: String = "",
+        type: LSyncType? = null
+    ) {
+        previousLSync.refresh(
+            initialPageKey = 0
+        )
+    }
+
     private fun PaginationState<Int, LSync>.loadPreviousLSync(
-        page: Int
+        page: Int,
+        query: String = "",
+        type: LSyncType? = null
     ) {
         viewModelScope.launch {
+            // TODO: TO REMOVE 
+            delay(1000.milliseconds)
+
             val pagedLSync = LSyncRepository.retrieveLSyncList(
-                page = page
+                page = page,
+                query = query,
+                type = type
             )
 
             appendPage(

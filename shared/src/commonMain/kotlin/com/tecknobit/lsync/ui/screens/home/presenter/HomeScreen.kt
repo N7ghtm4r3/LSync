@@ -3,7 +3,6 @@
 package com.tecknobit.lsync.ui.screens.home.presenter
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MediumTopAppBar
@@ -20,13 +19,12 @@ import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.equinoxcore.annotations.Attachment
+import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
 import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
-import com.tecknobit.lsync.ui.screens.home.components.PreviousLSyncList
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnText
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnTextStyle
@@ -77,18 +75,13 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 value = listDetailPaneScaffoldNavigator.scaffoldValue,
                 listPane = {
                     AnimatedPane {
-                        PreviousLSyncList(
+                        HistoricLSync(
                             previousLSync = viewModel.previousLSync,
-                            contentPadding = PaddingValues(
-                                top = 16.dp,
-                                start = 16.dp,
-                                bottom = 16.dp,
-                                end = responsiveAssignment(
-                                    onExpandedSizeClass = { 0.dp },
-                                    onMediumSizeClass = { 0.dp },
-                                    onCompactSizeClass = { 16.dp }
+                            onSearch = { searchQuery ->
+                                viewModel.refreshPreviousLSync(
+                                    query = searchQuery
                                 )
-                            ),
+                            },
                             onLSyncSelected = {
                                 scope.launch {
                                     listDetailPaneScaffoldNavigator.navigateTo(

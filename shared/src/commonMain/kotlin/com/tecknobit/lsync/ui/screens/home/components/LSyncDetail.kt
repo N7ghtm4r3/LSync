@@ -14,7 +14,7 @@ import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
-import com.tecknobit.lsync.ui.screens.home.data.LSync
+import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import com.tecknobit.lsync.ui.theme.isDarkTheme
 import io.github.ronjunevaldoz.shadcncompose.components.ShadcnButton
