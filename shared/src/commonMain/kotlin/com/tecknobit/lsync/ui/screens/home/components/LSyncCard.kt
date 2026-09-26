@@ -15,6 +15,7 @@ import com.tecknobit.lsync.ui.components.SyncTypeBadge
 import com.tecknobit.lsync.ui.components.SyncTypeIcon
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardAnimation
+import zed.rainxch.rikkaui.components.ui.card.CardContent
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
@@ -68,6 +69,10 @@ fun LSyncCard(
                 text = lSync.timestamp.toDateString(),
                 variant = TextVariant.Small
             )
+        }
+
+        CardContent {
+
         }
     }
 }

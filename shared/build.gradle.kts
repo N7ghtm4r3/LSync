@@ -89,6 +89,8 @@ kotlin {
 
             implementation(libs.rikkaui.foundation)
             implementation(libs.rikkaui.components)
+
+            implementation(libs.kinfo)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
