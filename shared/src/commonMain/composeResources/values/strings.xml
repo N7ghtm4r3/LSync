@@ -9,4 +9,6 @@
     <string name="filter_by_time_range">Filter by time range</string>
     <string name="no_syncs_available">No synchronization available</string>
     <string name="syncs">Synchronizations</string>
+    <string name="from">From</string>
+    <string name="to">To</string>
 </resources>

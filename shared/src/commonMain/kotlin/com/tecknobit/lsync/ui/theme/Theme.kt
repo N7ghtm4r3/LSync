@@ -9,11 +9,12 @@ import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
 fun LSyncTheme(
+    accent: RikkaAccentPreset = RikkaAccentPreset.Blue,
     content: @Composable () -> Unit
 ) {
     RikkaTheme(
         palette = RikkaPalette.Neutral,
-        accent = RikkaAccentPreset.Blue,
+        accent = accent,
         preset = RikkaStylePreset.Aurora,
         isDark = isDarkTheme()
     ) {

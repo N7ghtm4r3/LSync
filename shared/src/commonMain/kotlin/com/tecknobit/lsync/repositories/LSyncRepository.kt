@@ -1,6 +1,7 @@
 package com.tecknobit.lsync.repositories
 
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
+import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.enums.SyncType
 import kotlin.random.Random
@@ -19,9 +20,10 @@ object LSyncRepository {
                     id = Uuid.random().toHexString(),
                     type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
                     sourceDevice = "SourceDevice $it",
-                    destinationDevice = "DestinationDevice"
+                    destinationDevice = "DestinationDevice",
+                    timestamp = TimeFormatter.currentTimestamp()
                 )
-            }.filter { it.sourceDevice.contains(query) || query.isBlank() },
+            }.filter { it.targetDevice.contains(query) || query.isBlank() },
             page = 1,
             pageSize = 10,
             isLastPage = false
@@ -35,7 +37,8 @@ object LSyncRepository {
             id = lSyncId,
             type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
             sourceDevice = "SourceDevice",
-            destinationDevice = "DestinationDevice"
+            destinationDevice = "DestinationDevice",
+            timestamp = TimeFormatter.currentTimestamp()
         )
     }
 
