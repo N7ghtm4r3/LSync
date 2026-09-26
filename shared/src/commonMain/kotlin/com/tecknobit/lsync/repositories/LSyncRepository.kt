@@ -14,7 +14,7 @@ object LSyncRepository {
         type: SyncType? = null
     ): PaginatedResponse<LSync> {
         return PaginatedResponse(
-            data = List(Random.nextInt(100)) {
+            data = List(Random.nextInt(5)) {
                 LSync(
                     id = Uuid.random().toHexString(),
                     type = SyncType.entries[Random.nextInt(SyncType.entries.size)],

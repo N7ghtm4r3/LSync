@@ -29,7 +29,7 @@ import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
-import lsync.shared.generated.resources.app_name
+import lsync.shared.generated.resources.syncs
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
@@ -57,7 +57,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     ),
                     title = {
                         Text(
-                            text = stringResource(Res.string.app_name),
+                            text = stringResource(Res.string.syncs),
                             variant = TextVariant.H2,
                             color = RikkaTheme.colors.onPrimary
                         )
@@ -104,7 +104,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     AnimatedPane (
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(RikkaTheme.colors.background)
+                            .background(RikkaTheme.colors.scrim)
                     ) {
                         val selectedSyncId: String? = listDetailPaneScaffoldNavigator
                             .currentDestination?.contentKey as String?

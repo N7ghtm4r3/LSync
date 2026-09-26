@@ -4,23 +4,22 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcompose.components.EmptyState
+import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.NewPageProgressIndicator
+import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyColumn
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
-import zed.rainxch.rikkaui.components.ui.button.Button
-import zed.rainxch.rikkaui.components.ui.card.Card
-import zed.rainxch.rikkaui.components.ui.card.CardContent
-import zed.rainxch.rikkaui.components.ui.card.CardFooter
-import zed.rainxch.rikkaui.components.ui.card.CardHeader
-import zed.rainxch.rikkaui.components.ui.text.Text
-import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.no_syncs_available
+import lsync.shared.generated.resources.undraw_files_missing_ntwe
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PreviousLSyncList(
@@ -40,7 +39,7 @@ fun PreviousLSyncList(
             FirstPageProgressIndicator()
         },
         firstPageEmptyIndicator = {
-
+            NoPreviousSyncAvailable()
         },
         newPageProgressIndicator = {
             NewPageProgressIndicator()
@@ -50,28 +49,34 @@ fun PreviousLSyncList(
             items = previousLSync.allItems!!,
             key = { lsync -> lsync.id }
         ) { lsync ->
-            Card (
+            LSyncCard(
                 modifier = Modifier
-                    .animateItem()
-                    .fillMaxWidth(),
-            ) {
-                CardHeader {
-                    Text("Title", variant = TextVariant.H4)
-                    Text("Description", variant = TextVariant.Muted)
-                }
-                CardContent {
-                    Text("Main content here")
-                }
-                CardFooter {
-                    Button(
-                        onClick = {
-                            onLSyncSelected(lsync)
-                        }
-                    ) {
-                        Text("Action")
-                    }
-                }
-            }
+                    .animateItem(),
+                lSync = lsync,
+                onClick = {
+                    onLSyncSelected(lsync)
+                },
+            )
         }
     }
+}
+
+@Composable
+private fun NoPreviousSyncAvailable() {
+    val title = stringResource(Res.string.no_syncs_available)
+
+    EmptyState(
+        containerModifier = Modifier
+            .fillMaxSize(),
+        resourceSize = responsiveAssignment(
+            onExpandedSizeClass = { 275.dp },
+            onMediumSizeClass = { 225.dp },
+            onCompactSizeClass = { 200.dp }
+        ),
+        verticalSpacing = 16.dp,
+        resource = Res.drawable.undraw_files_missing_ntwe,
+        title = title,
+        titleStyle = EmptyStateTitle,
+        contentDescription = title
+    )
 }

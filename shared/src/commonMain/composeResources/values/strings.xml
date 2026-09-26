@@ -7,4 +7,6 @@
     <string name="type">Type</string>
     <string name="filter_by_device">Filter by device type</string>
     <string name="filter_by_time_range">Filter by time range</string>
+    <string name="no_syncs_available">No synchronization available</string>
+    <string name="syncs">Synchronizations</string>
 </resources>

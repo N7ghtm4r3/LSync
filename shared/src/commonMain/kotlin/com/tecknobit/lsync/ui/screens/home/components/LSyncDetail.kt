@@ -2,9 +2,10 @@
 
 package com.tecknobit.lsync.ui.screens.home.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
 import androidx.compose.material3.Icon
@@ -17,17 +18,24 @@ import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
+import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
-import com.tecknobit.lsync.ui.theme.isDarkTheme
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.nav_back
-import lsync.shared.generated.resources.no_lsync_available
 import lsync.shared.generated.resources.no_selected_lsync
+import lsync.shared.generated.resources.undraw_document_review_lfir
 import org.jetbrains.compose.resources.stringResource
 import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
 import zed.rainxch.rikkaui.components.ui.button.Button
+import zed.rainxch.rikkaui.components.ui.card.Card
+import zed.rainxch.rikkaui.components.ui.card.CardAnimation
+import zed.rainxch.rikkaui.components.ui.card.CardContent
+import zed.rainxch.rikkaui.components.ui.card.CardFooter
+import zed.rainxch.rikkaui.components.ui.card.CardHeader
+import zed.rainxch.rikkaui.components.ui.card.CardVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
@@ -59,9 +67,6 @@ fun LSyncDetail(
     Column (
         modifier = Modifier
             .fillMaxSize()
-            .padding(
-                all = 16.dp
-            )
     ) {
         when {
             isLoading.asBoolean() -> FirstPageProgressIndicator()
@@ -103,9 +108,28 @@ private fun LSyncAvailable(
             )
         }
 
-        Text(
-            text = lSync.id
-        )
+        Card (
+            modifier = Modifier
+                .fillMaxWidth(),
+            variant = CardVariant.Elevated,
+            animation = CardAnimation.Press
+        ) {
+            CardHeader {
+                Text("Title", variant = TextVariant.H4)
+                Text("Description", variant = TextVariant.Muted)
+            }
+            CardContent {
+                Text("Main content here")
+            }
+            CardFooter {
+                Button(
+                    onClick = {
+                    }
+                ) {
+                    Text("Action")
+                }
+            }
+        }
     }
 }
 
@@ -116,17 +140,15 @@ private fun NoLSyncAvailable() {
     EmptyState(
         containerModifier = Modifier
             .fillMaxSize(),
-        useDarkResource = isDarkTheme(),
         resourceSize = responsiveAssignment(
             onExpandedSizeClass = { 275.dp },
             onMediumSizeClass = { 225.dp },
             onCompactSizeClass = { 200.dp }
         ),
         verticalSpacing = 16.dp,
-        lightResource = Res.drawable.no_lsync_available,
-        darkResource = Res.drawable.no_lsync_available,
+        resource = Res.drawable.undraw_document_review_lfir,
         title = title,
-        titleStyle = RikkaTheme.typography.h3,
+        titleStyle = EmptyStateTitle,
         contentDescription = title
     )
 }

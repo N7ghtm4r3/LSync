@@ -78,7 +78,7 @@ private fun FiltersRow(
     ) {
         Column (
             modifier = Modifier
-                .weight(2f)
+                .weight(1.5f)
         ) {
             val searchQuery = remember { mutableStateOf("") }
 

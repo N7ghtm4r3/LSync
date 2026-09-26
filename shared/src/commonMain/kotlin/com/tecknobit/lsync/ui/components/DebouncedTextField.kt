@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
+import zed.rainxch.rikkaui.components.ui.icon.RikkaIcons
 import zed.rainxch.rikkaui.components.ui.input.Input
 import zed.rainxch.rikkaui.components.ui.input.InputAnimation
 import kotlin.time.Duration
@@ -40,6 +41,7 @@ fun DebouncedTextField(
     Input(
         modifier = modifier,
         animation = InputAnimation.Color,
+        leadingIcon = RikkaIcons.Search,
         singleLine = true,
         value = value.value,
         onValueChange = { value.value = it },
