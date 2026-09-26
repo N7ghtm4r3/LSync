@@ -15,7 +15,7 @@ fun LSyncTheme(
         palette = RikkaPalette.Neutral,
         accent = RikkaAccentPreset.Blue,
         preset = RikkaStylePreset.Aurora,
-        isDark = !isDarkTheme()
+        isDark = isDarkTheme()
     ) {
         content()
     }

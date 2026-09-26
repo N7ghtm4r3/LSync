@@ -27,6 +27,7 @@ import kotlinx.coroutines.launch
 import zed.rainxch.rikkaui.components.ui.icon.Icon
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaAccent
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
@@ -64,9 +65,9 @@ fun SyncTypeIcon(
             modifier = modifier
                 .clip(RikkaTheme.shapes.md)
                 .background(
-                    when(type) {
+                    color = when(type) {
                         SOURCE -> RikkaTheme.colors.primary
-                        DESTINATION -> RikkaTheme.colors.warning
+                        DESTINATION -> RikkaAccent.Violet.primary
                     }
                 )
                 .clickable {
@@ -89,7 +90,7 @@ fun SyncTypeIcon(
                 contentDescription = type.name,
                 tint = when(type) {
                     SOURCE -> RikkaTheme.colors.onPrimary
-                    DESTINATION -> RikkaTheme.colors.onWarning
+                    DESTINATION -> RikkaAccent.Violet.onPrimary
                 }
             )
         }
