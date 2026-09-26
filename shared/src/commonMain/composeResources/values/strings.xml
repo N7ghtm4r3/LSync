@@ -5,4 +5,6 @@
     <string name="nav_back">Nav back</string>
     <string name="historic_lsync_query">Search by device name</string>
     <string name="type">Type</string>
+    <string name="filter_by_device">Filter by device type</string>
+    <string name="filter_by_time_range">Filter by time range</string>
 </resources>

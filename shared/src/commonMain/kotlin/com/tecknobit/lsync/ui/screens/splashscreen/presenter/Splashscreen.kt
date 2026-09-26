@@ -48,7 +48,8 @@ class Splashscreen : EquinoxNoModelScreen() {
             ) {
                 Text(
                     text = "LSync",
-                    variant = TextVariant.H1
+                    variant = TextVariant.H1,
+                    color = RikkaTheme.colors.onPrimary
                 )
             }
 
@@ -59,7 +60,8 @@ class Splashscreen : EquinoxNoModelScreen() {
             ) {
                 Text(
                     text = "by Tecknobit",
-                    variant = TextVariant.Small
+                    variant = TextVariant.Small,
+                    color = RikkaTheme.colors.onPrimary
                 )
             }
         }

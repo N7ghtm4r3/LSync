@@ -19,6 +19,7 @@ import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
@@ -59,7 +60,6 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                             text = stringResource(Res.string.app_name),
                             variant = TextVariant.H2,
                             color = RikkaTheme.colors.onPrimary
-                            //style = ShadcnTextStyle.DisplayMedium
                         )
                     }
                 )
@@ -79,6 +79,10 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 listPane = {
                     AnimatedPane {
                         HistoricLSync(
+                            modifier = Modifier
+                                .padding(
+                                    top = 16.dp
+                                ),
                             previousLSync = viewModel.previousLSync,
                             onSearch = { searchQuery ->
                                 viewModel.refreshPreviousLSync(

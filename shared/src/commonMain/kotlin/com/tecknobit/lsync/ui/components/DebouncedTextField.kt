@@ -3,7 +3,6 @@
 package com.tecknobit.lsync.ui.components
 
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -14,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 import zed.rainxch.rikkaui.components.ui.input.Input
+import zed.rainxch.rikkaui.components.ui.input.InputAnimation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -39,9 +39,11 @@ fun DebouncedTextField(
 
     Input(
         modifier = modifier,
+        animation = InputAnimation.Color,
+        singleLine = true,
         value = value.value,
         onValueChange = { value.value = it },
         label = label,
-        placeholder = placeholder,
+        placeholder = placeholder
     )
 }

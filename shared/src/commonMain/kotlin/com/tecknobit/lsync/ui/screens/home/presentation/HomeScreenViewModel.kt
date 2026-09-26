@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.lsync.models.LSync
-import com.tecknobit.lsync.models.LSyncType
+import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.repositories.LSyncRepository
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import kotlinx.coroutines.delay
@@ -27,7 +27,7 @@ class HomeScreenViewModel : EquinoxViewModel(
 
     fun refreshPreviousLSync(
         query: String = "",
-        type: LSyncType? = null
+        type: SyncType? = null
     ) {
         previousLSync.refresh(
             initialPageKey = 0
@@ -37,7 +37,7 @@ class HomeScreenViewModel : EquinoxViewModel(
     private fun PaginationState<Int, LSync>.loadPreviousLSync(
         page: Int,
         query: String = "",
-        type: LSyncType? = null
+        type: SyncType? = null
     ) {
         viewModelScope.launch {
             // TODO: TO REMOVE 

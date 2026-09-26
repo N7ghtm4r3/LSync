@@ -1,9 +1,9 @@
-package com.tecknobit.lsync.models
+package com.tecknobit.lsync.models.enums
 
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class LSyncType {
+enum class SyncType {
 
     SOURCE,
 
