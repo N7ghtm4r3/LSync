@@ -22,10 +22,12 @@ import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.Section
 import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDevices
+import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDiff
 import com.tecknobit.lsync.ui.screens.home.components.detail.SyncStats
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.devices
+import lsync.shared.generated.resources.diff
 import lsync.shared.generated.resources.no_selected_lsync
 import lsync.shared.generated.resources.stats
 import lsync.shared.generated.resources.undraw_document_review_lfir
@@ -99,6 +101,10 @@ private fun LSyncAvailable(
         SyncStatSection(
             lSync = lSync
         )
+
+        SyncDiffSection(
+            lSync = lSync
+        )
     }
 }
 
@@ -135,6 +141,25 @@ private fun SyncStatSection(
                         max = 750.dp
                     ),
                 stats = lSync.stats
+            )
+        }
+    )
+}
+
+@Composable
+@ScreenSection
+private fun SyncDiffSection(
+    lSync: LSync,
+) {
+    Section(
+        title = Res.string.diff,
+        content = {
+            SyncDiff(
+                modifier = Modifier
+                    .heightIn(
+                        max = 750.dp
+                    ),
+                diff = lSync.diff
             )
         }
     )

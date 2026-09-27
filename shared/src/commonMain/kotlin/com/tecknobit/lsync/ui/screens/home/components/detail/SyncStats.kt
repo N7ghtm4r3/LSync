@@ -10,12 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.Clock
-import com.tecknobit.lsync.ui.theme.icons.Files
 import com.tecknobit.lsync.ui.theme.icons.Package
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.duration
 import lsync.shared.generated.resources.size
-import lsync.shared.generated.resources.total_files
 import nl.jacobras.humanreadable.HumanReadable
 import kotlin.time.Duration.Companion.minutes
 
@@ -55,16 +53,6 @@ fun SyncStats(
                 value = HumanReadable.fileSize(
                     bytes = stats.size
                 )
-            )
-        }
-
-        item {
-            LSyncStat(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                icon = Files,
-                title = Res.string.total_files,
-                value = stats.totalFiles
             )
         }
     }

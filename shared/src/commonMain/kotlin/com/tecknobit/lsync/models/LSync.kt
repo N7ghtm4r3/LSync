@@ -12,6 +12,7 @@ data class LSync(
     val sourceDevice: SyncDevice,
     val type: SyncType,
     val stats: SyncStats,
+    val diff: SyncDiff,
     val timestamp: Long
 ) {
 
@@ -25,7 +26,11 @@ data class LSync(
     @Serializable
     data class SyncStats(
         val duration: Long,
-        val size: Long,
+        val size: Long
+    )
+
+    @Serializable
+    data class SyncDiff(
         val addedFiles: Long,
         val removedFiles: Long,
         val overwrittenFile: Long
