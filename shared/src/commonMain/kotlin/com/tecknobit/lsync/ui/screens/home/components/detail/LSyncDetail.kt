@@ -4,40 +4,32 @@ package com.tecknobit.lsync.ui.screens.home.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcompose.annotations.ScreenSection
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
-import com.tecknobit.equinoxcore.time.TimeFormatter.toDateString
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
+import com.tecknobit.lsync.ui.components.Section
+import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDevices
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.devices
 import lsync.shared.generated.resources.no_selected_lsync
 import lsync.shared.generated.resources.undraw_document_review_lfir
 import org.jetbrains.compose.resources.stringResource
 import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
-import zed.rainxch.rikkaui.components.ui.button.Button
-import zed.rainxch.rikkaui.components.ui.card.Card
-import zed.rainxch.rikkaui.components.ui.card.CardAnimation
-import zed.rainxch.rikkaui.components.ui.card.CardContent
-import zed.rainxch.rikkaui.components.ui.card.CardFooter
-import zed.rainxch.rikkaui.components.ui.card.CardHeader
-import zed.rainxch.rikkaui.components.ui.card.CardVariant
-import zed.rainxch.rikkaui.components.ui.text.Text
-import zed.rainxch.rikkaui.components.ui.text.TextVariant
 
 @Composable
 fun LSyncDetail(
-    lSyncId: String?,
-    onBack: () -> Unit
+    lSyncId: String?
 ) {
     if(lSyncId == null) {
         NoLSyncAvailable()
@@ -72,8 +64,7 @@ fun LSyncDetail(
 
             lSync.asBoolean() -> {
                 LSyncAvailable(
-                    lSync = lSync!!,
-                    onBack = onBack
+                    lSync = lSync!!
                 )
             }
         }
@@ -82,8 +73,7 @@ fun LSyncDetail(
 
 @Composable
 private fun LSyncAvailable(
-    lSync: LSync,
-    onBack: () -> Unit
+    lSync: LSync
 ) {
     Column (
         modifier = Modifier
@@ -92,29 +82,25 @@ private fun LSyncAvailable(
                 all = 16.dp
             )
     ) {
-        Card (
-            modifier = Modifier
-                .fillMaxWidth(),
-            variant = CardVariant.Elevated,
-            animation = CardAnimation.Press
-        ) {
-            CardHeader {
-                Text(lSync.timestamp.toDateString(), variant = TextVariant.H4)
-                Text("Description", variant = TextVariant.Muted)
-            }
-            CardContent {
-                Text("Main content here")
-            }
-            CardFooter {
-                Button(
-                    onClick = {
-                    }
-                ) {
-                    Text("Action")
-                }
-            }
-        }
+        SyncDevicesSection(
+            lSync = lSync
+        )
     }
+}
+
+@Composable
+@ScreenSection
+private fun SyncDevicesSection(
+    lSync: LSync,
+) {
+    Section(
+        title = Res.string.devices,
+        content = {
+            SyncDevices(
+                lSync = lSync
+            )
+        }
+    )
 }
 
 @Composable

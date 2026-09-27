@@ -15,7 +15,6 @@ import com.tecknobit.lsync.ui.components.SyncTypeBadge
 import com.tecknobit.lsync.ui.components.SyncTypeIcon
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardAnimation
-import zed.rainxch.rikkaui.components.ui.card.CardContent
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
@@ -26,11 +25,13 @@ fun LSyncCard(
     lSync: LSync,
     onClick: () -> Unit
 ) {
+    val targetDeviceName = lSync.targetDevice.deviceName
+
     Card (
         modifier = modifier
             .fillMaxWidth(),
         animation = CardAnimation.Hover,
-        label = lSync.targetDevice,
+        label = targetDeviceName,
         onClick = onClick
     ) {
         CardHeader {
@@ -47,7 +48,7 @@ fun LSyncCard(
                     )
 
                     Text(
-                        text = lSync.targetDevice,
+                        text = targetDeviceName,
                         variant = TextVariant.Large,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -69,10 +70,6 @@ fun LSyncCard(
                 text = lSync.timestamp.toDateString(),
                 variant = TextVariant.Small
             )
-        }
-
-        CardContent {
-
         }
     }
 }

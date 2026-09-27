@@ -3,6 +3,7 @@ package com.tecknobit.lsync.repositories
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import kotlin.random.Random
@@ -17,15 +18,23 @@ object LSyncRepository {
         timeRange: TimeRange? = TimeRange.ALL
     ): PaginatedResponse<LSync> {
         return PaginatedResponse(
-            data = List(Random.nextInt(5)) {
+            data = List(Random.nextInt(100)) {
                 LSync(
                     id = Uuid.random().toHexString(),
                     type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
-                    sourceDevice = "SourceDevice $it",
-                    destinationDevice = "DestinationDevice",
+                    sourceDevice = LSync.SyncDevice(
+                        deviceName = "SourceDevice $it",
+                        folder = "source folder",
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    ),
+                    destinationDevice = LSync.SyncDevice(
+                        deviceName = "DestinationDevice $it",
+                        folder = "dest folder",
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    ),
                     timestamp = TimeFormatter.currentTimestamp()
                 )
-            }.filter { it.targetDevice.contains(query) || query.isBlank() }
+            }.filter { it.targetDevice.deviceName.contains(query) || query.isBlank() }
                 .filter { type == null || type == SyncType.ALL || it.type == type }
                 .filter { timeRange == null || (TimeFormatter.currentTimestamp() - it.timestamp) >= timeRange.millis },
             page = 1,
@@ -40,8 +49,16 @@ object LSyncRepository {
         return LSync(
             id = lSyncId,
             type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
-            sourceDevice = "SourceDevice",
-            destinationDevice = "DestinationDevice",
+            sourceDevice = LSync.SyncDevice(
+                deviceName = "SourceDevice",
+                folder = "source folder",
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            ),
+            destinationDevice = LSync.SyncDevice(
+                deviceName = "DestinationDevice",
+                folder = "dest folder",
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            ),
             timestamp = TimeFormatter.currentTimestamp()
         )
     }

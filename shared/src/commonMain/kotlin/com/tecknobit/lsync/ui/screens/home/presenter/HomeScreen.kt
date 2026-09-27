@@ -134,12 +134,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                             .currentDestination?.contentKey as String?
 
                         LSyncDetail(
-                            lSyncId = selectedSyncId,
-                            onBack = {
-                                scope.launch {
-                                    listDetailPaneScaffoldNavigator.navigateBack()
-                                }
-                            }
+                            lSyncId = selectedSyncId
                         )
                     }
                 }

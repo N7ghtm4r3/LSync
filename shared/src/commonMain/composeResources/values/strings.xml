@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name" translatable="false">LSync</string>
     <string name="app_version" translatable="false">1.0.0</string>
-    <string name="no_selected_lsync">No selected local sync</string>
+    <string name="no_selected_lsync">No selected synchronization</string>
     <string name="nav_back">Nav back</string>
     <string name="historic_lsync_query">Search by device name</string>
     <string name="type">Type</string>
@@ -11,4 +11,5 @@
     <string name="syncs">Synchronizations</string>
     <string name="from">From</string>
     <string name="to">To</string>
+    <string name="devices">Devices</string>
 </resources>

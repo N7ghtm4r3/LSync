@@ -15,6 +15,7 @@ equinoxCompose = "1.2.0"
 equinoxCore = "1.2.0"
 equinoxmiscLazyPaginationComposeOps = "1.0.4"
 equinoxNavigation = "1.0.5"
+jetlime = "4.3.0"
 kinfo = "1.1.0"
 rikkaui = "0.3.0"
 hooks2 = "2.4.0-beta-1"
@@ -30,6 +31,7 @@ navigationCompose = "2.10.0-beta01"
 adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
 adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
+jetlime = { module = "io.github.pushpalroy:jetlime", version.ref = "jetlime" }
 kinfo = { module = "io.github.n7ghtm4r3:kinfo", version.ref = "kinfo" }
 rikkaui-components = { module = "dev.rikkaui:components", version.ref = "rikkaui" }
 equinox-navigation = { module = "io.github.n7ghtm4r3:equinox-navigation", version.ref = "equinoxNavigation" }

@@ -91,6 +91,7 @@ kotlin {
             implementation(libs.rikkaui.components)
 
             implementation(libs.kinfo)
+            implementation(libs.jetlime)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
