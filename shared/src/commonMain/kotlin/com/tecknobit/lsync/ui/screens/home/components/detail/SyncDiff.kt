@@ -9,9 +9,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.ui.theme.icons.FileMinus
+import com.tecknobit.lsync.ui.theme.icons.FilePlus
 import com.tecknobit.lsync.ui.theme.icons.Files
 import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.added_files
+import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.total_files
+import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 
 @Composable
 fun SyncDiff(
@@ -39,7 +44,25 @@ fun SyncDiff(
         }
 
         item {
+            LSyncStat(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                accent = RikkaAccentPreset.Green,
+                icon = FilePlus,
+                title = Res.string.added_files,
+                value = diff.addedFiles
+            )
+        }
 
+        item {
+            LSyncStat(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                accent = RikkaAccentPreset.Red,
+                icon = FileMinus,
+                title = Res.string.removed_files,
+                value = diff.removedFiles
+            )
         }
     }
 }

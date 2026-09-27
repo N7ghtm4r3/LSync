@@ -15,6 +15,9 @@
     <string name="stats">Stats</string>
     <string name="duration">Duration</string>
     <string name="size">Size</string>
-    <string name="total_files">Total files</string>
+    <string name="overwritten_files">Overwritten files</string>
     <string name="diff">Diff</string>
+    <string name="total_files">Total files</string>
+    <string name="added_files">Added files</string>
+    <string name="removed_files">Removed files</string>
 </resources>

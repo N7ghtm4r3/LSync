@@ -35,12 +35,12 @@ object LSyncRepository {
                     ),
                     stats = SyncStats(
                         duration = Random.nextLong(1000),
-                        size = Random.nextLong(10000000000)
+                        size = Random.nextLong(10000000000),
+                        overwrittenFile = Random.nextLong(10000),
                     ),
                     diff = LSync.SyncDiff(
                         addedFiles = Random.nextLong(10000),
-                        removedFiles = Random.nextLong(10000),
-                        overwrittenFile = Random.nextLong(10000),
+                        removedFiles = Random.nextLong(10000)
                     ),
                     timestamp = TimeFormatter.currentTimestamp()
                 )
@@ -72,11 +72,11 @@ object LSyncRepository {
             stats = SyncStats(
                 duration = Random.nextLong(1000),
                 size = Random.nextLong(10000000000),
+                overwrittenFile = Random.nextLong(10000),
             ),
             diff = LSync.SyncDiff(
                 addedFiles = Random.nextLong(10000),
                 removedFiles = Random.nextLong(10000),
-                overwrittenFile = Random.nextLong(10000),
             ),
             timestamp = TimeFormatter.currentTimestamp(),
         )
