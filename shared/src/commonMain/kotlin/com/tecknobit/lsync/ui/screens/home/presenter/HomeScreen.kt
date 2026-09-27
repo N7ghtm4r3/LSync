@@ -2,6 +2,7 @@
 
 package com.tecknobit.lsync.ui.screens.home.presenter
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -15,17 +16,19 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
+import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
-import com.tecknobit.equinoxcore.annotations.Attachment
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
 import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
+import com.tecknobit.lsync.ui.screens.home.components.NavBackPanelButton
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
@@ -55,6 +58,15 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = RikkaTheme.colors.primary
                     ),
+                    navigationIcon = {
+                        AnimatedVisibility(
+                            visible = listDetailPaneScaffoldNavigator.isDetailPaneVisible()
+                        ) {
+                            NavBackPanelButton(
+                                navigator = listDetailPaneScaffoldNavigator
+                            )
+                        }
+                    },
                     title = {
                         Text(
                             text = stringResource(Res.string.syncs),
@@ -114,7 +126,9 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     AnimatedPane (
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(RikkaTheme.colors.scrim)
+                            .background(
+                                color = resolveSecondPanelBackground()
+                            )
                     ) {
                         val selectedSyncId: String? = listDetailPaneScaffoldNavigator
                             .currentDestination?.contentKey as String?
@@ -133,7 +147,6 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         }
     }
 
-    @Attachment
     @Composable
     private fun resolveScaffoldDirective(): PaneScaffoldDirective {
         val scaffoldDirective = calculatePaneScaffoldDirective(
@@ -146,6 +159,21 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                 onMediumSizeClass = { 1 },
                 onCompactSizeClass = { 1 }
             )
+        )
+    }
+
+    private fun ThreePaneScaffoldNavigator<Any>.isDetailPaneVisible(): Boolean {
+        return currentDestination?.pane == ListDetailPaneScaffoldRole.Detail
+    }
+
+    @Composable
+    private fun resolveSecondPanelBackground(): Color {
+        val colors = RikkaTheme.colors
+
+        return responsiveAssignment(
+            onExpandedSizeClass = { colors.surface },
+            onMediumSizeClass = { colors.surface },
+            onCompactSizeClass = { colors.background }
         )
     }
 

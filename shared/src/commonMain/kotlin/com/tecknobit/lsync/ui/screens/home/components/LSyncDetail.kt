@@ -2,26 +2,23 @@
 
 package com.tecknobit.lsync.ui.screens.home.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.equinoxcore.time.TimeFormatter.toDateString
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
-import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import lsync.shared.generated.resources.Res
-import lsync.shared.generated.resources.nav_back
 import lsync.shared.generated.resources.no_selected_lsync
 import lsync.shared.generated.resources.undraw_document_review_lfir
 import org.jetbrains.compose.resources.stringResource
@@ -36,7 +33,6 @@ import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.card.CardVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
-import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
 fun LSyncDetail(
@@ -53,6 +49,7 @@ fun LSyncDetail(
         optionsOf = {
             cacheKey = lSyncId
             defaultParams = lSyncId
+            refreshDeps = arrayOf(lSyncId)
         },
         requestFn = {
             LSyncRepository.retrieveLSync(
@@ -91,23 +88,10 @@ private fun LSyncAvailable(
     Column (
         modifier = Modifier
             .fillMaxSize()
+            .padding(
+                all = 16.dp
+            )
     ) {
-        Button(
-            onClick = onBack
-        ) {
-            Icon(
-                modifier = Modifier
-                    .size(20.dp),
-                imageVector = MaterialIconsArrowBackIos,
-                contentDescription = null,
-                tint = RikkaTheme.colors.onPrimary
-            )
-
-            Text(
-                text = stringResource(Res.string.nav_back)
-            )
-        }
-
         Card (
             modifier = Modifier
                 .fillMaxWidth(),
@@ -115,7 +99,7 @@ private fun LSyncAvailable(
             animation = CardAnimation.Press
         ) {
             CardHeader {
-                Text("Title", variant = TextVariant.H4)
+                Text(lSync.timestamp.toDateString(), variant = TextVariant.H4)
                 Text("Description", variant = TextVariant.Muted)
             }
             CardContent {
@@ -141,9 +125,9 @@ private fun NoLSyncAvailable() {
         containerModifier = Modifier
             .fillMaxSize(),
         resourceSize = responsiveAssignment(
-            onExpandedSizeClass = { 275.dp },
-            onMediumSizeClass = { 225.dp },
-            onCompactSizeClass = { 200.dp }
+            onExpandedSizeClass = { 300.dp },
+            onMediumSizeClass = { 250.dp },
+            onCompactSizeClass = { 225.dp }
         ),
         verticalSpacing = 16.dp,
         resource = Res.drawable.undraw_document_review_lfir,
