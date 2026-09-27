@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pushpal.jetlime.EventPosition
 import com.pushpal.jetlime.ItemsList
@@ -165,7 +166,9 @@ private fun DeviceDetail(
 
                 Text(
                     text = device.deviceName,
-                    variant = TextVariant.Large
+                    variant = TextVariant.Large,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1
                 )
             }
 

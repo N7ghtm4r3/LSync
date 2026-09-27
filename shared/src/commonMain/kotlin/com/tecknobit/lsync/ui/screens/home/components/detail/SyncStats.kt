@@ -9,8 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.ui.theme.icons.Clock
+import com.tecknobit.lsync.ui.theme.icons.Files
+import com.tecknobit.lsync.ui.theme.icons.Package
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.duration
+import lsync.shared.generated.resources.size
+import lsync.shared.generated.resources.total_files
+import nl.jacobras.humanreadable.HumanReadable
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun SyncStats(
@@ -31,8 +38,11 @@ fun SyncStats(
             LSyncStat(
                 modifier = Modifier
                     .fillMaxWidth(),
+                icon = Clock,
                 title = Res.string.duration,
-                value = stats.duration
+                value = HumanReadable.duration(
+                    duration = stats.duration.minutes
+                )
             )
         }
 
@@ -40,8 +50,11 @@ fun SyncStats(
             LSyncStat(
                 modifier = Modifier
                     .fillMaxWidth(),
-                title = Res.string.duration,
-                value = stats.duration
+                icon = Package,
+                title = Res.string.size,
+                value = HumanReadable.fileSize(
+                    bytes = stats.size
+                )
             )
         }
 
@@ -49,17 +62,9 @@ fun SyncStats(
             LSyncStat(
                 modifier = Modifier
                     .fillMaxWidth(),
-                title = Res.string.duration,
-                value = stats.duration
-            )
-        }
-
-        item {
-            LSyncStat(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                title = Res.string.duration,
-                value = stats.duration
+                icon = Files,
+                title = Res.string.total_files,
+                value = stats.totalFiles
             )
         }
     }
