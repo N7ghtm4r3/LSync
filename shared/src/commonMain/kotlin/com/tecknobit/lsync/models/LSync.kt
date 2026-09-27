@@ -11,14 +11,31 @@ data class LSync(
     val destinationDevice: SyncDevice,
     val sourceDevice: SyncDevice,
     val type: SyncType,
+    val stats: SyncStats,
     val timestamp: Long
 ) {
 
+    @Serializable
     data class SyncDevice(
         val deviceName: String,
         val folder: String,
         val type: DeviceType
     )
+
+    @Serializable
+    data class SyncStats(
+        val duration: Long,
+        val size: Long,
+        val addedFiles: Long,
+        val removedFiles: Long,
+        val overwrittenFile: Long
+    ) {
+
+        val totalInFiles = addedFiles + overwrittenFile
+
+        val totalFiles = totalInFiles + removedFiles
+
+    }
 
     val targetDevice = when (type) {
         SOURCE -> destinationDevice

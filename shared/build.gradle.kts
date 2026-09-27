@@ -92,6 +92,7 @@ kotlin {
 
             implementation(libs.kinfo)
             implementation(libs.jetlime)
+            implementation(libs.human.readable)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

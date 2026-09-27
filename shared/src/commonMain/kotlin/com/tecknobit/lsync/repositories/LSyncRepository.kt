@@ -3,6 +3,7 @@ package com.tecknobit.lsync.repositories
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSync.SyncStats
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
@@ -32,6 +33,13 @@ object LSyncRepository {
                         folder = "dest folder",
                         type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
                     ),
+                    stats = SyncStats(
+                        duration = Random.nextLong(1000),
+                        size = Random.nextLong(1000),
+                        addedFiles = Random.nextLong(10000),
+                        removedFiles = Random.nextLong(10000),
+                        overwrittenFile = Random.nextLong(10000),
+                    ),
                     timestamp = TimeFormatter.currentTimestamp()
                 )
             }.filter { it.targetDevice.deviceName.contains(query) || query.isBlank() }
@@ -59,7 +67,14 @@ object LSyncRepository {
                 folder = "dest folder",
                 type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
             ),
-            timestamp = TimeFormatter.currentTimestamp()
+            stats = SyncStats(
+                duration = Random.nextLong(1000),
+                size = Random.nextLong(1000),
+                addedFiles = Random.nextLong(10000),
+                removedFiles = Random.nextLong(10000),
+                overwrittenFile = Random.nextLong(10000),
+            ),
+            timestamp = TimeFormatter.currentTimestamp(),
         )
     }
 

@@ -2,10 +2,14 @@
 
 package com.tecknobit.lsync.ui.screens.home.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -18,14 +22,18 @@ import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.Section
 import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDevices
+import com.tecknobit.lsync.ui.screens.home.components.detail.SyncStats
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.devices
 import lsync.shared.generated.resources.no_selected_lsync
+import lsync.shared.generated.resources.stats
 import lsync.shared.generated.resources.undraw_document_review_lfir
 import org.jetbrains.compose.resources.stringResource
 import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
+import zed.rainxch.rikkaui.components.ui.card.CardColorValues
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 @Composable
 fun LSyncDetail(
@@ -81,8 +89,14 @@ private fun LSyncAvailable(
             .padding(
                 all = 16.dp
             )
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         SyncDevicesSection(
+            lSync = lSync
+        )
+
+        SyncStatSection(
             lSync = lSync
         )
     }
@@ -97,7 +111,30 @@ private fun SyncDevicesSection(
         title = Res.string.devices,
         content = {
             SyncDevices(
+                modifier = Modifier
+                    .heightIn(
+                        max = 750.dp
+                    ),
                 lSync = lSync
+            )
+        }
+    )
+}
+
+@Composable
+@ScreenSection
+private fun SyncStatSection(
+    lSync: LSync,
+) {
+    Section(
+        title = Res.string.stats,
+        content = {
+            SyncStats(
+                modifier = Modifier
+                    .heightIn(
+                        max = 750.dp
+                    ),
+                stats = lSync.stats
             )
         }
     )
@@ -122,3 +159,10 @@ private fun NoLSyncAvailable() {
         contentDescription = title
     )
 }
+
+internal val DetailCardColors: CardColorValues
+    @Composable get() = CardColorValues(
+        background = RikkaTheme.colors.secondary,
+        border = RikkaTheme.colors.border,
+        elevation = 0.dp,
+    )

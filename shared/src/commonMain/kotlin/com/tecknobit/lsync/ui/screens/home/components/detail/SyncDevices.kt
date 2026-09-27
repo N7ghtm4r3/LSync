@@ -31,6 +31,7 @@ import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.components.SyncTypeBadge
+import com.tecknobit.lsync.ui.screens.home.components.DetailCardColors
 import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
 import com.tecknobit.lsync.ui.utils.prettyName
 import com.tecknobit.lsync.ui.utils.resolveAccentColor
@@ -151,7 +152,8 @@ private fun DeviceDetail(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(paddingValues),
-            variant = CardVariant.Elevated
+            variant = CardVariant.Elevated,
+            colors = DetailCardColors
         ) {
             CardHeader {
                 SyncTypeBadge(
