@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.ui.components.DebouncedTextField
 import com.tecknobit.lsync.ui.components.SyncTypeMenu
 import com.tecknobit.lsync.ui.components.TimeRangeMenu
@@ -30,6 +32,8 @@ fun HistoricLSync(
     modifier: Modifier = Modifier,
     previousLSync: PaginationState<Int, LSync>,
     onSearch: (String) -> Unit,
+    onTypeSelected: (SyncType) -> Unit,
+    onTimeRangeSelected: (TimeRange) -> Unit,
     onLSyncSelected: (LSync) -> Unit
 ) {
     Column (
@@ -37,7 +41,9 @@ fun HistoricLSync(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         FiltersRow(
-            onSearch = onSearch
+            onSearch = onSearch,
+            onTypeSelected = onTypeSelected,
+            onTimeRangeSelected = onTimeRangeSelected
         )
 
         PreviousLSyncList(
@@ -61,6 +67,8 @@ fun HistoricLSync(
 private fun FiltersRow(
     modifier: Modifier = Modifier,
     onSearch: (String) -> Unit,
+    onTypeSelected: (SyncType) -> Unit,
+    onTimeRangeSelected: (TimeRange) -> Unit,
 ) {
     Row (
         modifier = modifier
@@ -103,9 +111,7 @@ private fun FiltersRow(
                 horizontalArrangement = Arrangement.End
             ) {
                 SyncTypeMenu(
-                    onTypeSelected = {
-
-                    }
+                    onTypeSelected = onTypeSelected
                 )
 
                 TimeRangeMenu(
@@ -113,9 +119,7 @@ private fun FiltersRow(
                         .padding(
                             start = 10.dp
                         ),
-                    onSelected = {
-
-                    }
+                    onSelected = onTimeRangeSelected
                 )
             }
         }

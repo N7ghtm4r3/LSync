@@ -16,7 +16,8 @@ import zed.rainxch.rikkaui.foundation.RikkaTheme
 fun SyncType.resolveColor(): Color {
     return when (this) {
         SyncType.SOURCE -> RikkaTheme.colors.primary
-        SyncType.DESTINATION -> RikkaAccent.Violet.primary
+
+        else -> RikkaAccent.Violet.primary
     }
 }
 
@@ -25,6 +26,7 @@ fun SyncType.resolveColor(): Color {
 fun SyncType.resolveAccentColor(): RikkaAccentPreset {
     return when (this) {
         SyncType.SOURCE -> RikkaAccentPreset.Blue
-        SyncType.DESTINATION -> RikkaAccentPreset.Violet
+
+        else -> RikkaAccentPreset.Violet
     }
 }

@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.enums.SyncType
-import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import com.tecknobit.lsync.ui.theme.LSyncTheme
 import com.tecknobit.lsync.ui.theme.icons.DestinationDevice
@@ -86,7 +85,8 @@ fun SyncTypeIcon(
                         .size(20.dp),
                     imageVector = when (type) {
                         SOURCE -> SourceDevice
-                        DESTINATION -> DestinationDevice
+
+                        else -> DestinationDevice
                     },
                     contentDescription = type.name,
                     tint = RikkaTheme.colors.onPrimary

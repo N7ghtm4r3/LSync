@@ -96,6 +96,16 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                                         contentKey = it.id
                                     )
                                 }
+                            },
+                            onTypeSelected = { type ->
+                                viewModel.refreshPreviousLSync(
+                                    type = type
+                                )
+                            },
+                            onTimeRangeSelected = { timeRange ->
+                                viewModel.refreshPreviousLSync(
+                                    timeRange = timeRange
+                                )
                             }
                         )
                     }

@@ -7,6 +7,8 @@ enum class SyncType {
 
     SOURCE,
 
-    DESTINATION
+    DESTINATION,
+
+    ALL
 
 }

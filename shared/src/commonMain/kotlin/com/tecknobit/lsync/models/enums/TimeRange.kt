@@ -1,17 +1,31 @@
 package com.tecknobit.lsync.models.enums
 
-enum class TimeRange {
+enum class TimeRange(
+    val millis: Long
+) {
 
-    TODAY,
+    TODAY(
+        millis = 86400 * 1000
+    ),
 
-    LAST_WEEK,
+    LAST_WEEK(
+        millis = 86400 * 1000 * 7
+    ),
 
-    LAST_MONTH,
+    LAST_MONTH(
+        millis = 86400 * 1000 * 30
+    ),
 
-    LAST_THREE_MONTH,
+    LAST_THREE_MONTH(
+        millis = 86400 * 1000 * 30 * 3
+    ),
 
-    LAST_YEAR,
+    LAST_YEAR(
+        millis = 86400 * 1000 * 30 * 12
+    ),
 
-    ALL
+    ALL(
+        millis = 0
+    )
 
 }
