@@ -27,8 +27,8 @@ import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
-import com.tecknobit.lsync.ui.screens.home.components.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.components.NavBackPanelButton
+import com.tecknobit.lsync.ui.screens.home.components.detail.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res

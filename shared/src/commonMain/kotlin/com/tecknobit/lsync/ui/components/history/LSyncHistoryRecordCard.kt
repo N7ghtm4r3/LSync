@@ -23,7 +23,7 @@ import zed.rainxch.rikkaui.components.ui.text.TextVariant
 fun LSyncHistoryRecordCard(
     modifier: Modifier = Modifier,
     lSyncHistoryRecord: LSyncHistoryRecord,
-    onClick: () -> Unit
+    onClick: (() -> Unit)? = null
 ) {
     val targetDeviceName = lSyncHistoryRecord.targetDevice.deviceName
 

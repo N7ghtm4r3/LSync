@@ -1,5 +1,6 @@
 package com.tecknobit.lsync.repositories
 
+import com.tecknobit.equinoxcore.annotations.Wrapper
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.models.LSync
@@ -13,8 +14,41 @@ import kotlin.uuid.Uuid
 
 object LSyncRepository {
 
+    @Wrapper
     suspend fun retrieveLSyncHistory(
-        page: Int,
+        page: Int = PaginatedResponse.DEFAULT_PAGE,
+        query: String = "",
+        type: SyncType? = SyncType.ALL,
+        timeRange: TimeRange? = TimeRange.ALL
+    ): PaginatedResponse<LSyncHistoryRecord> {
+        return retrieveLSyncHistoryRecords(
+            page = page,
+            query = query,
+            type = type,
+            timeRange = timeRange
+        )
+    }
+
+    @Wrapper
+    suspend fun retrievePreviousSyncs(
+        page: Int = PaginatedResponse.DEFAULT_PAGE,
+        lSyncId: String,
+        query: String = "",
+        type: SyncType? = SyncType.ALL,
+        timeRange: TimeRange? = TimeRange.ALL
+    ): PaginatedResponse<LSyncHistoryRecord> {
+        return retrieveLSyncHistoryRecords(
+            page = page,
+            lSyncId = lSyncId,
+            query = query,
+            type = type,
+            timeRange = timeRange
+        )
+    }
+
+    private fun retrieveLSyncHistoryRecords(
+        page: Int = PaginatedResponse.DEFAULT_PAGE,
+        lSyncId: String? = null,
         query: String = "",
         type: SyncType? = SyncType.ALL,
         timeRange: TimeRange? = TimeRange.ALL

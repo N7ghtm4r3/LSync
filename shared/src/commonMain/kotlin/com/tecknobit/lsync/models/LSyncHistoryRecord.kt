@@ -11,7 +11,7 @@ data class LSyncHistoryRecord(
     val destinationDevice: SyncDevice,
     val sourceDevice: SyncDevice,
     val type: SyncType,
-    val timestamp: Long
+    val timestamp: Long,
 ) {
 
     val targetDevice = when (type) {

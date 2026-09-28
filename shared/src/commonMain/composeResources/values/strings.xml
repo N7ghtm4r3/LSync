@@ -20,4 +20,5 @@
     <string name="total_files">Total files</string>
     <string name="added_files">Added files</string>
     <string name="removed_files">Removed files</string>
+    <string name="previous_syncs">Previous syncs</string>
 </resources>

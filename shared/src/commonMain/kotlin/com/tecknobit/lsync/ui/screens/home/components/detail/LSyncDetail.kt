@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationStyleApi::class)
 
-package com.tecknobit.lsync.ui.screens.home.components
+package com.tecknobit.lsync.ui.screens.home.components.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,14 +21,12 @@ import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.Section
-import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDevices
-import com.tecknobit.lsync.ui.screens.home.components.detail.SyncDiff
-import com.tecknobit.lsync.ui.screens.home.components.detail.SyncStats
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.devices
 import lsync.shared.generated.resources.diff
 import lsync.shared.generated.resources.no_selected_lsync
+import lsync.shared.generated.resources.previous_syncs
 import lsync.shared.generated.resources.stats
 import lsync.shared.generated.resources.undraw_document_review_lfir
 import org.jetbrains.compose.resources.stringResource
@@ -105,6 +103,10 @@ private fun LSyncAvailable(
         SyncDiffSection(
             lSync = lSync
         )
+
+        PreviousSyncsHistory(
+            lSync = lSync
+        )
     }
 }
 
@@ -160,6 +162,25 @@ private fun SyncDiffSection(
                         max = 750.dp
                     ),
                 diff = lSync.diff
+            )
+        }
+    )
+}
+
+@Composable
+@ScreenSection
+private fun PreviousSyncsHistory(
+    lSync: LSync,
+) {
+    Section(
+        title = Res.string.previous_syncs,
+        content = {
+            PreviousSyncs(
+                modifier = Modifier
+                    .heightIn(
+                        max = 750.dp
+                    ),
+                lSync = lSync
             )
         }
     )
