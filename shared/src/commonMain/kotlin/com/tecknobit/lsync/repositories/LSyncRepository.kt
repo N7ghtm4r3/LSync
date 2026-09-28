@@ -4,6 +4,7 @@ import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.LSync.SyncStats
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
@@ -12,15 +13,15 @@ import kotlin.uuid.Uuid
 
 object LSyncRepository {
 
-    suspend fun retrieveLSyncList(
+    suspend fun retrieveLSyncHistory(
         page: Int,
         query: String = "",
         type: SyncType? = SyncType.ALL,
         timeRange: TimeRange? = TimeRange.ALL
-    ): PaginatedResponse<LSync> {
+    ): PaginatedResponse<LSyncHistoryRecord> {
         return PaginatedResponse(
             data = List(Random.nextInt(100)) {
-                LSync(
+                LSyncHistoryRecord(
                     id = Uuid.random().toHexString(),
                     type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
                     sourceDevice = LSync.SyncDevice(
@@ -32,15 +33,6 @@ object LSyncRepository {
                         deviceName = "DestinationDevice $it",
                         folder = "dest folder",
                         type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
-                    ),
-                    stats = SyncStats(
-                        duration = Random.nextLong(1000),
-                        size = Random.nextLong(10000000000),
-                        overwrittenFile = Random.nextLong(10000),
-                    ),
-                    diff = LSync.SyncDiff(
-                        addedFiles = Random.nextLong(10000),
-                        removedFiles = Random.nextLong(10000)
                     ),
                     timestamp = TimeFormatter.currentTimestamp()
                 )

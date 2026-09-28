@@ -95,9 +95,9 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                                 .padding(
                                     top = 16.dp
                                 ),
-                            previousLSync = viewModel.previousLSync,
+                            historyRecords = viewModel.lSyncHistory,
                             onSearch = { searchQuery ->
-                                viewModel.refreshPreviousLSync(
+                                viewModel.refreshHistory(
                                     query = searchQuery
                                 )
                             },
@@ -110,12 +110,12 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                                 }
                             },
                             onTypeSelected = { type ->
-                                viewModel.refreshPreviousLSync(
+                                viewModel.refreshHistory(
                                     type = type
                                 )
                             },
                             onTimeRangeSelected = { timeRange ->
-                                viewModel.refreshPreviousLSync(
+                                viewModel.refreshHistory(
                                     timeRange = timeRange
                                 )
                             }

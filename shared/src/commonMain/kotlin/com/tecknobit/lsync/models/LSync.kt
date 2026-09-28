@@ -2,7 +2,6 @@ package com.tecknobit.lsync.models
 
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
-import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -38,12 +37,6 @@ data class LSync(
 
         val totalFiles = addedFiles + removedFiles
 
-    }
-
-    val targetDevice = when (type) {
-        SOURCE -> destinationDevice
-
-        else -> sourceDevice
     }
 
 }

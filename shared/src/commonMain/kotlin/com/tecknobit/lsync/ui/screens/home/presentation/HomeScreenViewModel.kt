@@ -4,7 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
-import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.repositories.LSyncRepository
@@ -18,23 +18,23 @@ class HomeScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
 ) {
 
-    val previousLSyncFilters = PreviousLSyncFilters()
+    val historyFilters = PreviousLSyncFilters()
 
-    val previousLSync = PaginationState(
+    val lSyncHistory = PaginationState(
         initialPageKey = PaginatedResponse.DEFAULT_PAGE,
         onRequestPage = { page ->
-            loadPreviousLSync(
+            loadHistory(
                 page = page
             )
         }
     )
 
-    fun refreshPreviousLSync(
+    fun refreshHistory(
         query: String? = null,
         type: SyncType? = null,
         timeRange: TimeRange? = null
     ) {
-        val filtersUpdated = previousLSyncFilters.updateFilters(
+        val filtersUpdated = historyFilters.updateFilters(
             query = query,
             type = type,
             timeRange = timeRange
@@ -43,23 +43,23 @@ class HomeScreenViewModel : EquinoxViewModel(
         if (!filtersUpdated)
             return
 
-        previousLSync.refresh(
+        lSyncHistory.refresh(
             initialPageKey = 0
         )
     }
 
-    private fun PaginationState<Int, LSync>.loadPreviousLSync(
+    private fun PaginationState<Int, LSyncHistoryRecord>.loadHistory(
         page: Int
     ) {
         viewModelScope.launch {
             // TODO: TO REMOVE 
             delay(1000.milliseconds)
 
-            val pagedLSync = LSyncRepository.retrieveLSyncList(
+            val pagedLSync = LSyncRepository.retrieveLSyncHistory(
                 page = page,
-                query = previousLSyncFilters.query,
-                type = previousLSyncFilters.type,
-                timeRange = previousLSyncFilters.timeRange
+                query = historyFilters.query,
+                type = historyFilters.type,
+                timeRange = historyFilters.timeRange
             )
 
             appendPage(

@@ -16,12 +16,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
-import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.ui.components.DebouncedTextField
 import com.tecknobit.lsync.ui.components.SyncTypeMenu
 import com.tecknobit.lsync.ui.components.TimeRangeMenu
+import com.tecknobit.lsync.ui.components.history.LSyncHistory
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.historic_lsync_query
@@ -30,11 +31,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HistoricLSync(
     modifier: Modifier = Modifier,
-    previousLSync: PaginationState<Int, LSync>,
+    historyRecords: PaginationState<Int, LSyncHistoryRecord>,
     onSearch: (String) -> Unit,
     onTypeSelected: (SyncType) -> Unit,
     onTimeRangeSelected: (TimeRange) -> Unit,
-    onLSyncSelected: (LSync) -> Unit
+    onLSyncSelected: (LSyncHistoryRecord) -> Unit
 ) {
     Column (
         modifier = modifier,
@@ -46,8 +47,8 @@ fun HistoricLSync(
             onTimeRangeSelected = onTimeRangeSelected
         )
 
-        PreviousLSyncList(
-            previousLSync = previousLSync,
+        LSyncHistory(
+            lsyncHistory = historyRecords,
             contentPadding =  PaddingValues(
                 top = 6.dp,
                 start = 16.dp,

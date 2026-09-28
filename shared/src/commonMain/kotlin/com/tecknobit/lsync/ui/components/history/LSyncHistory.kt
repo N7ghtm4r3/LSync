@@ -1,4 +1,4 @@
-package com.tecknobit.lsync.ui.screens.home.components
+package com.tecknobit.lsync.ui.components.history
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
-import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.NewPageProgressIndicator
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
@@ -22,37 +22,37 @@ import lsync.shared.generated.resources.undraw_files_missing_ntwe
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun PreviousLSyncList(
+fun LSyncHistory(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    previousLSync: PaginationState<Int, LSync>,
-    onLSyncSelected: (LSync) -> Unit
+    lsyncHistory: PaginationState<Int, LSyncHistoryRecord>,
+    onLSyncSelected: (LSyncHistoryRecord) -> Unit
 ) {
-    PaginatedLazyColumn (
+    PaginatedLazyColumn(
         modifier = modifier
             .fillMaxSize()
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        paginationState = previousLSync,
+        paginationState = lsyncHistory,
         contentPadding = contentPadding,
         firstPageProgressIndicator = {
             FirstPageProgressIndicator()
         },
         firstPageEmptyIndicator = {
-            NoPreviousSyncAvailable()
+            NoHistoryAvailable()
         },
         newPageProgressIndicator = {
             NewPageProgressIndicator()
         }
     ) {
         items(
-            items = previousLSync.allItems!!,
+            items = lsyncHistory.allItems!!,
             key = { lsync -> lsync.id }
         ) { lsync ->
-            LSyncCard(
+            LSyncHistoryRecordCard(
                 modifier = Modifier
                     .animateItem(),
-                lSync = lsync,
+                lSyncHistoryRecord = lsync,
                 onClick = {
                     onLSyncSelected(lsync)
                 },
@@ -62,7 +62,7 @@ fun PreviousLSyncList(
 }
 
 @Composable
-private fun NoPreviousSyncAvailable() {
+private fun NoHistoryAvailable() {
     val title = stringResource(Res.string.no_syncs_available)
 
     EmptyState(

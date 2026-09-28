@@ -1,4 +1,4 @@
-package com.tecknobit.lsync.ui.screens.home.components
+package com.tecknobit.lsync.ui.components.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcore.time.TimeFormatter.toDateString
-import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.ui.components.SyncTypeBadge
 import com.tecknobit.lsync.ui.components.SyncTypeIcon
 import zed.rainxch.rikkaui.components.ui.card.Card
@@ -20,12 +20,12 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 
 @Composable
-fun LSyncCard(
+fun LSyncHistoryRecordCard(
     modifier: Modifier = Modifier,
-    lSync: LSync,
+    lSyncHistoryRecord: LSyncHistoryRecord,
     onClick: () -> Unit
 ) {
-    val targetDeviceName = lSync.targetDevice.deviceName
+    val targetDeviceName = lSyncHistoryRecord.targetDevice.deviceName
 
     Card (
         modifier = modifier
@@ -44,7 +44,7 @@ fun LSyncCard(
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     SyncTypeBadge(
-                        type = lSync.type
+                        type = lSyncHistoryRecord.type
                     )
 
                     Text(
@@ -61,13 +61,13 @@ fun LSyncCard(
                     horizontalAlignment = Alignment.End
                 ) {
                     SyncTypeIcon(
-                        type = lSync.type
+                        type = lSyncHistoryRecord.type
                     )
                 }
             }
 
             Text(
-                text = lSync.timestamp.toDateString(),
+                text = lSyncHistoryRecord.timestamp.toDateString(),
                 variant = TextVariant.Small
             )
         }
