@@ -11,7 +11,13 @@ actual object CurrentDeviceInfo {
 
     private val operatingSystem = desktopInfo.operatingSystem
 
-    actual val name: String = operatingSystem.versionInfo.codeName ?: ""
+    private val versionInfo = operatingSystem.versionInfo
+
+    actual val deviceId: String = versionInfo.buildNumber ?: versionInfo
+        .hashCode()
+        .toHexString()
+
+    actual val name: String = versionInfo.codeName ?: ""
 
     actual val deviceType: DeviceType = DeviceType.DESKTOP
 }

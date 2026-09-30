@@ -6,8 +6,16 @@ import com.tecknobit.lsync.models.enums.DeviceType
 
 expect object CurrentDeviceInfo {
 
+    val deviceId: String
+
     val name: String
 
     val deviceType: DeviceType
 
+}
+
+fun CurrentDeviceInfo.isCurrentDevice(
+    deviceId: String,
+): Boolean {
+    return this.deviceId == deviceId
 }

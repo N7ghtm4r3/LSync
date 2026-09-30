@@ -61,12 +61,14 @@ object LSyncRepository {
                     sourceDevice = LSync.SyncDevice(
                         deviceName = "SourceDevice $it",
                         folder = "source folder",
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                        deviceId = Uuid.random().toHexString(),
                     ),
                     destinationDevice = LSync.SyncDevice(
                         deviceName = "DestinationDevice $it",
                         folder = "dest folder",
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                        deviceId = Uuid.random().toHexString(),
                     ),
                     timestamp = TimeFormatter.currentTimestamp()
                 )
@@ -88,12 +90,14 @@ object LSyncRepository {
             sourceDevice = LSync.SyncDevice(
                 deviceName = "SourceDevice",
                 folder = "source folder",
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                deviceId = Uuid.random().toHexString(),
             ),
             destinationDevice = LSync.SyncDevice(
                 deviceName = "DestinationDevice",
                 folder = "dest folder",
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                deviceId = Uuid.random().toHexString(),
             ),
             stats = SyncStats(
                 duration = Random.nextLong(1000),

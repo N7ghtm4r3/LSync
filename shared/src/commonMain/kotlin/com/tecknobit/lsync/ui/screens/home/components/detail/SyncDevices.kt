@@ -36,6 +36,8 @@ import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
 import com.tecknobit.lsync.ui.utils.prettyName
 import com.tecknobit.lsync.ui.utils.resolveAccentColor
 import com.tecknobit.lsync.ui.utils.resolveIcon
+import com.tecknobit.lsync.utils.canBeOpen
+import com.tecknobit.lsync.utils.open
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardContent
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
@@ -148,12 +150,20 @@ private fun DeviceDetail(
             position = position,
         ),
     ) {
+        val folder = device.folder
+
         Card(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(paddingValues),
             variant = CardVariant.Elevated,
-            colors = DetailCardColors
+            colors = DetailCardColors,
+            onClick = if (folder.canBeOpen()) {
+                {
+                    folder.open()
+                }
+            } else
+                null
         ) {
             CardHeader {
                 SyncTypeBadge(

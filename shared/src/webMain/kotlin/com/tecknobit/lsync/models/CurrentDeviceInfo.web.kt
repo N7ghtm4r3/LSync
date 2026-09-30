@@ -9,6 +9,8 @@ actual object CurrentDeviceInfo {
 
     private val webInfo = KInfoState().webInfo
 
+    actual val deviceId: String = webInfo.userAgent
+
     actual val name: String = webInfo.device.model
 
     actual val deviceType: DeviceType = DeviceType.WEB

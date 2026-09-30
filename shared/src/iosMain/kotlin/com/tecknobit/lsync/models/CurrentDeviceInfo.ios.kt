@@ -9,6 +9,8 @@ actual object CurrentDeviceInfo {
 
     private val iosInfo = KInfoState().androidInfo
 
+    actual val deviceId: String = iosInfo.id
+
     actual val name: String = iosInfo.device
 
     actual val deviceType: DeviceType = DeviceType.IOS

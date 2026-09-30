@@ -17,9 +17,10 @@ data class LSync(
 
     @Serializable
     data class SyncDevice(
+        val deviceId: String,
         val deviceName: String,
         val folder: String,
-        val type: DeviceType
+        val type: DeviceType,
     )
 
     @Serializable

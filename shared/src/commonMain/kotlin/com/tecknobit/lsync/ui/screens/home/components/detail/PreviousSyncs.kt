@@ -31,12 +31,14 @@ fun PreviousSyncs(
                 sourceDevice = LSync.SyncDevice(
                     deviceName = "SourceDevice $it",
                     folder = "source folder",
-                    type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                    deviceId = Uuid.random().toHexString(),
                 ),
                 destinationDevice = LSync.SyncDevice(
                     deviceName = "DestinationDevice $it",
                     folder = "dest folder",
-                    type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
+                    deviceId = Uuid.random().toHexString(),
                 ),
                 timestamp = TimeFormatter.currentTimestamp()
             )

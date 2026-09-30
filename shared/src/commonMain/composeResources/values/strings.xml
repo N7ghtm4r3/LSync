@@ -21,4 +21,5 @@
     <string name="added_files">Added files</string>
     <string name="removed_files">Removed files</string>
     <string name="previous_syncs">Previous syncs</string>
+    <string name="open">Open</string>
 </resources>
