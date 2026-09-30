@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,17 +34,26 @@ import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.components.SyncTypeBadge
 import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
+import com.tecknobit.lsync.ui.theme.icons.FolderOpen
 import com.tecknobit.lsync.ui.utils.prettyName
 import com.tecknobit.lsync.ui.utils.resolveAccentColor
 import com.tecknobit.lsync.ui.utils.resolveIcon
 import com.tecknobit.lsync.utils.canBeOpen
 import com.tecknobit.lsync.utils.open
+import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.open
+import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.button.Button
+import zed.rainxch.rikkaui.components.ui.button.ButtonSize
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardContent
+import zed.rainxch.rikkaui.components.ui.card.CardFooter
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.card.CardVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaTheme
+import kotlin.random.Random
 
 @Composable
 @LayoutCoordinator
@@ -150,35 +160,53 @@ private fun DeviceDetail(
             position = position,
         ),
     ) {
+        val type = device.type
         val folder = device.folder
+        val syncType = if (isSource)
+            DESTINATION
+        else
+            SyncType.SOURCE
 
         Card(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(paddingValues),
             variant = CardVariant.Elevated,
-            colors = DetailCardColors,
-            onClick = if (folder.canBeOpen()) {
-                {
-                    folder.open()
-                }
-            } else
-                null
+            colors = DetailCardColors
         ) {
             CardHeader {
-                SyncTypeBadge(
-                    type = if (isSource)
-                        DESTINATION
-                    else
-                        SyncType.SOURCE
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        SyncTypeBadge(
+                            type = syncType
+                        )
 
-                Text(
-                    text = device.deviceName,
-                    variant = TextVariant.Large,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-                )
+                        Text(
+                            text = device.deviceName,
+                            variant = TextVariant.Large,
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        LSyncInformativeIcon(
+                            accent = type.resolveAccentColor(),
+                            imageVector = type.resolveIcon(),
+                            infoText = type.prettyName()
+                        )
+                    }
+                }
             }
 
             CardContent {
@@ -186,17 +214,38 @@ private fun DeviceDetail(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    val type = device.type
-                    LSyncInformativeIcon(
-                        accent = type.resolveAccentColor(),
-                        imageVector = type.resolveIcon(),
-                        infoText = type.prettyName()
-                    )
+                    LSyncThemeBridge(
+                        accent = syncType.resolveAccentColor()
+                    ) {
+                        Icon(
+                            imageVector = FolderOpen,
+                            contentDescription = folder,
+                            tint = RikkaTheme.colors.primary
+                        )
+                    }
 
                     Text(
-                        text = device.folder,
+                        text = folder,
                         variant = TextVariant.P
                     )
+                }
+            }
+
+            CardFooter {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    Button(
+                        size = ButtonSize.Lg,
+                        enabled = folder.canBeOpen() || Random.nextBoolean(),
+                        onClick = { folder.open() }
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.open)
+                        )
+                    }
                 }
             }
         }
