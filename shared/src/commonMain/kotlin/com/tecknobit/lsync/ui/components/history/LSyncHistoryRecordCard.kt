@@ -31,7 +31,7 @@ fun LSyncHistoryRecordCard(
     Card (
         modifier = modifier
             .fillMaxWidth(),
-        animation = CardAnimation.Hover,
+        animation = CardAnimation.Press,
         label = targetDeviceName,
         onClick = onClick
     ) {

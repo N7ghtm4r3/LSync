@@ -62,7 +62,9 @@ fun PreviousSyncs(
                 ),
             ) {
                 LSyncHistoryRecordCard(
-                    lSyncHistoryRecord = previousSync
+                    lSyncHistoryRecord = previousSync,
+                    onClick = {
+                    }
                 )
             }
         }
