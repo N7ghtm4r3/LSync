@@ -22,16 +22,19 @@ import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
 import com.tecknobit.lsync.ui.screens.home.components.detail.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
+import com.tecknobit.lsync.ui.screens.home.providers.HomeScreenProvider
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
@@ -53,106 +56,116 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator(
             scaffoldDirective = scaffoldDirective
         )
-        val scope = rememberCoroutineScope()
 
-        Scaffold(
-            containerColor = RikkaTheme.colors.background,
-            topBar = {
-                MediumTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = RikkaTheme.colors.primary
-                    ),
-                    navigationIcon = {
-                        AnimatedVisibility(
-                            visible = listDetailPaneScaffoldNavigator.isListPaneHidden()
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    scope.launch {
-                                        listDetailPaneScaffoldNavigator.navigateBack()
-                                    }
-                                }
+        HomeScreenProvider(
+            viewModel = viewModel,
+            listDetailPaneScaffoldNavigator = listDetailPaneScaffoldNavigator
+        ) {
+            val scope = rememberCoroutineScope()
+
+            Scaffold(
+                containerColor = RikkaTheme.colors.background,
+                topBar = {
+                    MediumTopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = RikkaTheme.colors.primary
+                        ),
+                        navigationIcon = {
+                            AnimatedVisibility(
+                                visible = listDetailPaneScaffoldNavigator.isListPaneHidden()
                             ) {
-                                Icon(
-                                    imageVector = MaterialIconsArrowBackIos,
-                                    contentDescription = stringResource(Res.string.nav_back),
-                                    tint = RikkaTheme.colors.onPrimary
-                                )
-                            }
-                        }
-                    },
-                    title = {
-                        Text(
-                            text = stringResource(Res.string.syncs),
-                            variant = TextVariant.H2,
-                            color = RikkaTheme.colors.onPrimary
-                        )
-                    }
-                )
-            },
-            floatingActionButton = {
-
-            }
-        ) { paddingValues ->
-            ListDetailPaneScaffold(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        top = paddingValues.calculateTopPadding(),
-                    ),
-                directive = listDetailPaneScaffoldNavigator.scaffoldDirective,
-                value = listDetailPaneScaffoldNavigator.scaffoldValue,
-                listPane = {
-                    AnimatedPane {
-                        HistoricLSync(
-                            modifier = Modifier
-                                .padding(
-                                    top = 16.dp
-                                ),
-                            historyRecords = viewModel.lSyncHistory,
-                            onSearch = { searchQuery ->
-                                viewModel.refreshHistory(
-                                    query = searchQuery
-                                )
-                            },
-                            onLSyncSelected = {
-                                scope.launch {
-                                    listDetailPaneScaffoldNavigator.navigateTo(
-                                        pane = ListDetailPaneScaffoldRole.Detail,
-                                        contentKey = it.id
+                                IconButton(
+                                    onClick = {
+                                        scope.launch {
+                                            listDetailPaneScaffoldNavigator.navigateBack()
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = MaterialIconsArrowBackIos,
+                                        contentDescription = stringResource(Res.string.nav_back),
+                                        tint = RikkaTheme.colors.onPrimary
                                     )
                                 }
-                            },
-                            onTypeSelected = { type ->
-                                viewModel.refreshHistory(
-                                    type = type
-                                )
-                            },
-                            onTimeRangeSelected = { timeRange ->
-                                viewModel.refreshHistory(
-                                    timeRange = timeRange
-                                )
                             }
-                        )
-                    }
-                },
-                detailPane = {
-                    AnimatedPane (
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                color = resolveSecondPanelBackground()
+                        },
+                        title = {
+                            Text(
+                                text = stringResource(Res.string.syncs),
+                                variant = TextVariant.H2,
+                                color = RikkaTheme.colors.onPrimary
                             )
-                    ) {
-                        val selectedSyncId: String? = listDetailPaneScaffoldNavigator
-                            .currentDestination?.contentKey as String?
+                        }
+                    )
+                },
+                floatingActionButton = {
 
-                        LSyncDetail(
-                            lSyncId = selectedSyncId
-                        )
-                    }
                 }
-            )
+            ) { paddingValues ->
+                ListDetailPaneScaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            top = paddingValues.calculateTopPadding(),
+                        ),
+                    directive = listDetailPaneScaffoldNavigator.scaffoldDirective,
+                    value = listDetailPaneScaffoldNavigator.scaffoldValue,
+                    listPane = {
+                        AnimatedPane {
+                            HistoricLSync(
+                                modifier = Modifier
+                                    .padding(
+                                        top = 16.dp
+                                    ),
+                                historyRecords = viewModel.lSyncHistory,
+                                onSearch = { searchQuery ->
+                                    viewModel.refreshHistory(
+                                        query = searchQuery
+                                    )
+                                },
+                                onLSyncSelected = { sync ->
+                                    val syncId = sync.id
+                                    viewModel.selectSynchronization(
+                                        selectedSyncId = syncId
+                                    )
+
+                                    scope.launch {
+                                        listDetailPaneScaffoldNavigator.navigateTo(
+                                            pane = ListDetailPaneScaffoldRole.Detail,
+                                            contentKey = syncId
+                                        )
+                                    }
+                                },
+                                onTypeSelected = { type ->
+                                    viewModel.refreshHistory(
+                                        type = type
+                                    )
+                                },
+                                onTimeRangeSelected = { timeRange ->
+                                    viewModel.refreshHistory(
+                                        timeRange = timeRange
+                                    )
+                                }
+                            )
+                        }
+                    },
+                    detailPane = {
+                        AnimatedPane(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    color = resolveSecondPanelBackground()
+                                )
+                        ) {
+                            val syncId by viewModel.selectedSyncId.collectAsStateWithLifecycle()
+
+                            LSyncDetail(
+                                lSyncId = syncId
+                            )
+                        }
+                    }
+                )
+            }
         }
     }
 

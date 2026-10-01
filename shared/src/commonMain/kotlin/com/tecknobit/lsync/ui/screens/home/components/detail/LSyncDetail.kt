@@ -192,7 +192,11 @@ private fun NoLSyncAvailable() {
 
     EmptyState(
         containerModifier = Modifier
-            .fillMaxSize(),
+            .padding(
+                vertical = 16.dp
+            )
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
         resourceSize = responsiveAssignment(
             onExpandedSizeClass = { 300.dp },
             onMediumSizeClass = { 250.dp },
