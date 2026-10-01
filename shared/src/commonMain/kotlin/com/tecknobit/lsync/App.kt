@@ -5,6 +5,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.tecknobit.equinoxcompose.session.screens.equinoxScreen
+import com.tecknobit.equinoxcore.annotations.Attachment
 import com.tecknobit.lsync.helpers.HOME_SCREEN
 import com.tecknobit.lsync.helpers.SPLASHSCREEN
 import com.tecknobit.lsync.helpers.navigator
@@ -39,3 +40,11 @@ fun App() {
         }
     }
 }
+
+/**
+ * Method to manage correctly the back navigation from the current screen
+ */
+@Attachment
+@Composable
+@Suppress("ComposableNaming")
+expect fun closeApplicationOnNavBack()

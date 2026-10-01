@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.lsync.closeApplicationOnNavBack
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
 import com.tecknobit.lsync.ui.screens.home.components.detail.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
@@ -52,6 +53,8 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     @Composable
     @LayoutCoordinator
     override fun ArrangeScreenContent() {
+        closeApplicationOnNavBack()
+
         val scaffoldDirective = resolveScaffoldDirective()
         val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator(
             scaffoldDirective = scaffoldDirective
