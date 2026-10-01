@@ -1,0 +1,10 @@
+import com.tecknobit.lsync.models.enums.DeviceType;
+
+CREATE TABLE SyncDevice (
+    id TEXT PRIMARY KEY,
+    syncId TEXT NOT NULL,
+    name TEXT NOT NULL,
+    folder TEXT NOT NULL,
+    type TEXT AS DeviceType NOT NULL,
+    FOREIGN KEY (syncId) REFERENCES Synchronization(id) ON DELETE CASCADE
+);

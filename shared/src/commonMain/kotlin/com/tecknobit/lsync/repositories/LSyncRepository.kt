@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package com.tecknobit.lsync.repositories
 
 import com.tecknobit.equinoxcore.annotations.Wrapper
@@ -10,6 +12,7 @@ import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import kotlin.random.Random
+import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 object LSyncRepository {

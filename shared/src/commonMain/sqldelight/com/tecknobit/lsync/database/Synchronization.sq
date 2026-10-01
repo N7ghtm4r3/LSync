@@ -1,0 +1,16 @@
+import com.tecknobit.lsync.models.enums.SyncType;
+
+CREATE TABLE Synchronization(
+    id TEXT PRIMARY KEY,
+    destinationDevice TEXT NOT NULL,
+    sourceDevice TEXT NOT NULL,
+    type TEXT AS SyncType NOT NULL,
+    stats TEXT NOT NULL,
+    diff TEXT NOT NULL,
+    timestamp INTEGER DEFAULT 0,
+
+    FOREIGN KEY (destinationDevice) REFERENCES SyncDevice(id),
+    FOREIGN KEY (sourceDevice) REFERENCES SyncDevice(id),
+    FOREIGN KEY (stats) REFERENCES SyncStats(id),
+    FOREIGN KEY (diff) REFERENCES SyncDiff(id)
+);

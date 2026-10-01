@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -24,12 +25,7 @@ kotlin {
             jvmTarget.set(JVM_21)
         }
     }
-    
-//    js {
-//        binaries.executable()
-//        browser()
-//    }
-    
+
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.executable()
@@ -60,10 +56,6 @@ kotlin {
     }
     
     sourceSets {
-        androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.compose.uiTooling)
-        }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
@@ -97,12 +89,30 @@ kotlin {
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
         }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-//        jsMain.dependencies {
-//            implementation(libs.wrappers.browser)
-//        }
+
+        androidMain.dependencies {
+            implementation(libs.compose.uiToolingPreview)
+            implementation(libs.compose.uiTooling)
+            implementation(libs.android.driver)
+        }
+
+        jvmMain.dependencies {
+            implementation(libs.sqlite.driver)
+        }
+
+        iosMain.dependencies {
+            implementation(libs.native.driver)
+        }
+
+        webMain.dependencies {
+            implementation(libs.web.worker.driver)
+            implementation(npm("sql.js", "1.6.2"))
+            implementation(devNpm("copy-webpack-plugin", "9.1.0"))
+        }
     }
 }
 
@@ -116,6 +126,15 @@ compose.desktop {
             linux {
                 modules("jdk.security.auth")
             }
+        }
+    }
+}
+
+sqldelight {
+    databases {
+        register("LSyncDatabase") {
+            packageName.set("com.tecknobit")
+            generateAsync.set(true)
         }
     }
 }
