@@ -9,15 +9,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.tecknobit.equinoxcore.time.TimeFormatter.toDateString
 import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.ui.components.SyncTypeBadge
 import com.tecknobit.lsync.ui.components.SyncTypeIcon
+import nl.jacobras.humanreadable.HumanReadable
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardAnimation
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import kotlin.time.Instant
 
 @Composable
 fun LSyncHistoryRecordCard(
@@ -67,7 +68,11 @@ fun LSyncHistoryRecordCard(
             }
 
             Text(
-                text = lSyncHistoryRecord.timestamp.toDateString(),
+                text = HumanReadable.timeAgo(
+                    instant = Instant.fromEpochMilliseconds(
+                        epochMilliseconds = lSyncHistoryRecord.timestamp
+                    )
+                ),
                 variant = TextVariant.Small
             )
         }

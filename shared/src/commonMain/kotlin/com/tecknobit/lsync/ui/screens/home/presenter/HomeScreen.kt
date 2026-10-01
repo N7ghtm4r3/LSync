@@ -6,6 +6,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
@@ -14,6 +16,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
+import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
@@ -27,11 +30,12 @@ import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
-import com.tecknobit.lsync.ui.screens.home.components.NavBackPanelButton
 import com.tecknobit.lsync.ui.screens.home.components.detail.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
+import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.nav_back
 import lsync.shared.generated.resources.syncs
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.components.ui.text.Text
@@ -60,11 +64,21 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     ),
                     navigationIcon = {
                         AnimatedVisibility(
-                            visible = listDetailPaneScaffoldNavigator.isDetailPaneVisible()
+                            visible = listDetailPaneScaffoldNavigator.isListPaneHidden()
                         ) {
-                            NavBackPanelButton(
-                                navigator = listDetailPaneScaffoldNavigator
-                            )
+                            IconButton(
+                                onClick = {
+                                    scope.launch {
+                                        listDetailPaneScaffoldNavigator.navigateBack()
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = MaterialIconsArrowBackIos,
+                                    contentDescription = stringResource(Res.string.nav_back),
+                                    tint = RikkaTheme.colors.onPrimary
+                                )
+                            }
                         }
                     },
                     title = {
@@ -157,8 +171,10 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         )
     }
 
-    private fun ThreePaneScaffoldNavigator<Any>.isDetailPaneVisible(): Boolean {
-        return currentDestination?.pane == ListDetailPaneScaffoldRole.Detail
+    private fun ThreePaneScaffoldNavigator<Any>.isListPaneHidden(): Boolean {
+        val listPane = scaffoldValue[ListDetailPaneScaffoldRole.List]
+
+        return listPane != PaneAdaptedValue.Expanded
     }
 
     @Composable

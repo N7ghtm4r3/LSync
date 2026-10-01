@@ -53,7 +53,6 @@ import zed.rainxch.rikkaui.components.ui.card.CardVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
-import kotlin.random.Random
 
 @Composable
 @LayoutCoordinator
@@ -239,7 +238,7 @@ private fun DeviceDetail(
                 ) {
                     Button(
                         size = ButtonSize.Lg,
-                        enabled = folder.canBeOpen() || Random.nextBoolean(),
+                        enabled = folder.canBeOpen(),
                         onClick = { folder.open() }
                     ) {
                         Text(
