@@ -16,7 +16,6 @@ import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -56,13 +55,10 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
             listDetailPaneScaffoldNavigator = listDetailPaneScaffoldNavigator
         ) {
             val scope = rememberCoroutineScope()
-            val canGoBack by derivedStateOf {
-                listDetailPaneScaffoldNavigator.isListPaneHidden()
-            }
 
             LSyncScaffold(
                 title = Res.string.syncs,
-                canGoBack = canGoBack,
+                canGoBack = listDetailPaneScaffoldNavigator.isListPaneHidden(),
                 onNavBack = {
                     scope.launch {
                         listDetailPaneScaffoldNavigator.navigateBack()
