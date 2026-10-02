@@ -5,17 +5,14 @@ package com.tecknobit.lsync.repositories
 import com.tecknobit.equinoxcore.annotations.Returner
 import com.tecknobit.equinoxcore.annotations.Wrapper
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
-import com.tecknobit.equinoxcore.time.TimeFormatter
+import com.tecknobit.lsync.database.SelectSync
 import com.tecknobit.lsync.helpers.database.DatabaseManager
 import com.tecknobit.lsync.models.LSync
-import com.tecknobit.lsync.models.LSync.SyncStats
 import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
-import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 object LSyncRepository {
 
@@ -154,6 +151,23 @@ object LSyncRepository {
         )
     }
 
+    suspend fun retrieveLSync(
+        lSyncId: String,
+    ): LSync {
+        val sync = DatabaseManager.queryDatabase { database ->
+            val queries = database.synchronizationQueries
+            val queriedResult = queries.selectSync(
+                syncId = lSyncId
+            )
+
+            queriedResult.executeAsOne()
+        }
+
+        return toLSync(
+            raw = sync
+        )
+    }
+
     @Returner
     private fun toLSyncHistoryRecord(
         id: String,
@@ -170,13 +184,13 @@ object LSyncRepository {
     ): LSyncHistoryRecord {
         return LSyncHistoryRecord(
             id = id,
-            destinationDevice = LSync.SyncDevice(
+            destinationDevice = toSyncDevice(
                 deviceId = destinationId,
                 deviceName = destinationName,
                 folder = destinationFolder,
                 type = destinationType
             ),
-            sourceDevice = LSync.SyncDevice(
+            sourceDevice = toSyncDevice(
                 deviceId = sourceId,
                 deviceName = sourceName,
                 folder = sourceFolder,
@@ -187,34 +201,50 @@ object LSyncRepository {
         )
     }
 
-    suspend fun retrieveLSync(
-        lSyncId: String
+    @Returner
+    private fun toLSync(
+        raw: SelectSync,
     ): LSync {
         return LSync(
-            id = lSyncId,
-            type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
-            sourceDevice = LSync.SyncDevice(
-                deviceName = "SourceDevice",
-                folder = "source folder",
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
-                deviceId = Uuid.random().toHexString(),
+            id = raw.id,
+            destinationDevice = toSyncDevice(
+                deviceId = raw.destinationId,
+                deviceName = raw.destinationName,
+                folder = raw.destinationFolder,
+                type = raw.destinationType
             ),
-            destinationDevice = LSync.SyncDevice(
-                deviceName = "DestinationDevice",
-                folder = "dest folder",
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
-                deviceId = Uuid.random().toHexString(),
+            sourceDevice = toSyncDevice(
+                deviceId = raw.sourceId,
+                deviceName = raw.sourceName,
+                folder = raw.sourceFolder,
+                type = raw.sourceType
             ),
-            stats = SyncStats(
-                duration = Random.nextLong(1000),
-                size = Random.nextLong(10000000000),
-                overwrittenFile = Random.nextLong(10000),
+            type = raw.type,
+            stats = LSync.SyncStats(
+                duration = raw.statsDuration,
+                size = raw.statsSize,
+                overwrittenFile = raw.statsOverwrittenFile
             ),
             diff = LSync.SyncDiff(
-                addedFiles = Random.nextLong(10000),
-                removedFiles = Random.nextLong(10000),
+                addedFiles = raw.diffAddedFiles,
+                removedFiles = raw.diffRemovedFiles
             ),
-            timestamp = TimeFormatter.currentTimestamp(),
+            timestamp = raw.timestamp
+        )
+    }
+
+    @Returner
+    private fun toSyncDevice(
+        deviceId: String,
+        deviceName: String,
+        folder: String,
+        type: DeviceType,
+    ): LSync.SyncDevice {
+        return LSync.SyncDevice(
+            deviceId = deviceId,
+            deviceName = deviceName,
+            folder = folder,
+            type = type
         )
     }
 

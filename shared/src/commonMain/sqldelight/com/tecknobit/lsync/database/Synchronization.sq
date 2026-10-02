@@ -94,3 +94,29 @@ AND (
 AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
 ORDER BY sync.timestamp DESC
 LIMIT :pageSize OFFSET (:page * :pageSize);
+
+selectSync:
+SELECT sync.id, sync.type, timestamp,
+       destinationDevice.id AS destinationId,
+       destinationDevice.name AS destinationName,
+       destinationDevice.folder AS destinationFolder,
+       destinationDevice.type AS destinationType,
+       sourceDevice.id AS sourceId,
+       sourceDevice.name AS sourceName,
+       sourceDevice.folder AS sourceFolder,
+       sourceDevice.type AS sourceType,
+       stats.duration AS statsDuration,
+       stats.size AS statsSize,
+       stats.overwrittenFile AS statsOverwrittenFile,
+       diff.addedFiles AS diffAddedFiles,
+       diff.removedFiles AS diffRemovedFiles
+FROM Synchronization AS sync
+INNER JOIN SyncDevice AS destinationDevice
+ ON sync.destinationDevice = destinationDevice.id
+INNER JOIN SyncDevice AS sourceDevice
+ ON sync.sourceDevice = sourceDevice.id
+INNER JOIN SyncStats AS stats
+ ON sync.stats = stats.id
+INNER JOIN SyncDiff AS diff
+ ON sync.diff = diff.id
+WHERE sync.id = :syncId;

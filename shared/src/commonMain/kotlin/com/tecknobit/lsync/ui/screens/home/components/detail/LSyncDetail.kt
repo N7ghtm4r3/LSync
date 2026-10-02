@@ -22,6 +22,7 @@ import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.Section
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import kotlinx.coroutines.delay
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.devices
 import lsync.shared.generated.resources.diff
@@ -34,6 +35,7 @@ import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
 import zed.rainxch.rikkaui.components.ui.card.CardColorValues
 import zed.rainxch.rikkaui.foundation.RikkaTheme
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun LSyncDetail(
@@ -52,6 +54,8 @@ fun LSyncDetail(
             refreshDeps = arrayOf(lSyncId)
         },
         requestFn = {
+            delay(1.seconds)
+
             LSyncRepository.retrieveLSync(
                 lSyncId = lSyncId
             )

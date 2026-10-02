@@ -30,8 +30,6 @@ fun PreviousSyncs(
         val previousSyncs = LSyncRepository.retrievePreviousSyncs(
             lSync = lSync
         )
-
-        println(previousSyncs.data)
     }
 
     LSyncThemeBridge {
