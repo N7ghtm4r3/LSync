@@ -46,7 +46,7 @@ object DatabaseManager {
             ),
             SyncDeviceAdapter = SyncDevice.Adapter(
                 typeAdapter = DeviceTypeAdapter()
-            ),
+            )
         )
     }
 

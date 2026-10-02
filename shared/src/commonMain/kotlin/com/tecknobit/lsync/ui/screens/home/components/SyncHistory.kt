@@ -3,9 +3,11 @@
 package com.tecknobit.lsync.ui.screens.home.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
@@ -23,43 +25,61 @@ import com.tecknobit.lsync.ui.components.DebouncedTextField
 import com.tecknobit.lsync.ui.components.SyncTypeMenu
 import com.tecknobit.lsync.ui.components.TimeRangeMenu
 import com.tecknobit.lsync.ui.components.history.LSyncHistory
+import com.tecknobit.lsync.ui.screens.home.utils.computePaddingEnd
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.add
 import lsync.shared.generated.resources.historic_lsync_query
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.fab.Fab
+import zed.rainxch.rikkaui.components.ui.icon.RikkaIcons
 
 @Composable
-fun HistoricLSync(
+fun SyncHistory(
     modifier: Modifier = Modifier,
     historyRecords: PaginationState<Int, LSyncHistoryRecord>,
     onSearch: (String) -> Unit,
     onTypeSelected: (SyncType) -> Unit,
     onTimeRangeSelected: (TimeRange) -> Unit,
-    onLSyncSelected: (LSyncHistoryRecord) -> Unit
+    onLSyncSelected: (LSyncHistoryRecord) -> Unit,
+    onSyncAdd: () -> Unit,
 ) {
-    Column (
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
     ) {
-        FiltersRow(
-            onSearch = onSearch,
-            onTypeSelected = onTypeSelected,
-            onTimeRangeSelected = onTimeRangeSelected
-        )
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            FiltersRow(
+                onSearch = onSearch,
+                onTypeSelected = onTypeSelected,
+                onTimeRangeSelected = onTimeRangeSelected
+            )
 
-        LSyncHistory(
-            lsyncHistory = historyRecords,
-            contentPadding =  PaddingValues(
-                top = 6.dp,
-                start = 16.dp,
-                end = responsiveAssignment(
-                    onExpandedSizeClass = { 0.dp },
-                    onMediumSizeClass = { 16.dp },
-                    onCompactSizeClass = { 16.dp }
+            LSyncHistory(
+                lsyncHistory = historyRecords,
+                contentPadding = PaddingValues(
+                    top = 6.dp,
+                    start = 16.dp,
+                    end = computePaddingEnd(),
+                    bottom = 16.dp
                 ),
-                bottom = 16.dp
-            ),
-            onLSyncSelected = onLSyncSelected
+                onLSyncSelected = onLSyncSelected
+            )
+        }
+
+        Fab(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(
+                    end = computePaddingEnd(),
+                    bottom = 16.dp
+                ),
+            label = stringResource(Res.string.add),
+            icon = RikkaIcons.Plus,
+            onClick = onSyncAdd
         )
     }
 }

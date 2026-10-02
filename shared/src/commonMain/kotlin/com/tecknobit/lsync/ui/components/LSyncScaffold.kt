@@ -1,0 +1,61 @@
+package com.tecknobit.lsync.ui.components
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MediumTopAppBar
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import com.tecknobit.lsync.helpers.navBack
+import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
+import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.nav_back
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaTheme
+
+@Composable
+fun LSyncScaffold(
+    title: StringResource,
+    canGoBack: Boolean = true,
+    onNavBack: () -> Unit = { navBack() },
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        containerColor = RikkaTheme.colors.background,
+        topBar = {
+            MediumTopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = RikkaTheme.colors.primary
+                ),
+                navigationIcon = {
+                    AnimatedVisibility(
+                        visible = canGoBack
+                    ) {
+                        IconButton(
+                            onClick = onNavBack
+                        ) {
+                            Icon(
+                                imageVector = MaterialIconsArrowBackIos,
+                                contentDescription = stringResource(Res.string.nav_back),
+                                tint = RikkaTheme.colors.onPrimary
+                            )
+                        }
+                    }
+                },
+                title = {
+                    Text(
+                        text = stringResource(title),
+                        variant = TextVariant.H2,
+                        color = RikkaTheme.colors.onPrimary
+                    )
+                }
+            )
+        },
+        content = content
+    )
+}

@@ -2,15 +2,9 @@
 
 package com.tecknobit.lsync.ui.screens.home.presenter
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MediumTopAppBar
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
@@ -22,6 +16,7 @@ import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.ThreePaneScaffoldNavigator
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -32,18 +27,15 @@ import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.closeApplicationOnNavBack
-import com.tecknobit.lsync.ui.screens.home.components.HistoricLSync
+import com.tecknobit.lsync.helpers.navToDashboardScreen
+import com.tecknobit.lsync.ui.components.LSyncScaffold
+import com.tecknobit.lsync.ui.screens.home.components.SyncHistory
 import com.tecknobit.lsync.ui.screens.home.components.detail.LSyncDetail
 import com.tecknobit.lsync.ui.screens.home.presentation.HomeScreenViewModel
 import com.tecknobit.lsync.ui.screens.home.providers.HomeScreenProvider
-import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import kotlinx.coroutines.launch
 import lsync.shared.generated.resources.Res
-import lsync.shared.generated.resources.nav_back
 import lsync.shared.generated.resources.syncs
-import org.jetbrains.compose.resources.stringResource
-import zed.rainxch.rikkaui.components.ui.text.Text
-import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
@@ -55,9 +47,8 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     override fun ArrangeScreenContent() {
         closeApplicationOnNavBack()
 
-        val scaffoldDirective = resolveScaffoldDirective()
         val listDetailPaneScaffoldNavigator = rememberListDetailPaneScaffoldNavigator(
-            scaffoldDirective = scaffoldDirective
+            scaffoldDirective = resolveScaffoldDirective()
         )
 
         HomeScreenProvider(
@@ -65,44 +56,17 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
             listDetailPaneScaffoldNavigator = listDetailPaneScaffoldNavigator
         ) {
             val scope = rememberCoroutineScope()
+            val canGoBack by derivedStateOf {
+                listDetailPaneScaffoldNavigator.isListPaneHidden()
+            }
 
-            Scaffold(
-                containerColor = RikkaTheme.colors.background,
-                topBar = {
-                    MediumTopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = RikkaTheme.colors.primary
-                        ),
-                        navigationIcon = {
-                            AnimatedVisibility(
-                                visible = listDetailPaneScaffoldNavigator.isListPaneHidden()
-                            ) {
-                                IconButton(
-                                    onClick = {
-                                        scope.launch {
-                                            listDetailPaneScaffoldNavigator.navigateBack()
-                                        }
-                                    }
-                                ) {
-                                    Icon(
-                                        imageVector = MaterialIconsArrowBackIos,
-                                        contentDescription = stringResource(Res.string.nav_back),
-                                        tint = RikkaTheme.colors.onPrimary
-                                    )
-                                }
-                            }
-                        },
-                        title = {
-                            Text(
-                                text = stringResource(Res.string.syncs),
-                                variant = TextVariant.H2,
-                                color = RikkaTheme.colors.onPrimary
-                            )
-                        }
-                    )
-                },
-                floatingActionButton = {
-
+            LSyncScaffold(
+                title = Res.string.syncs,
+                canGoBack = canGoBack,
+                onNavBack = {
+                    scope.launch {
+                        listDetailPaneScaffoldNavigator.navigateBack()
+                    }
                 }
             ) { paddingValues ->
                 ListDetailPaneScaffold(
@@ -115,7 +79,7 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                     value = listDetailPaneScaffoldNavigator.scaffoldValue,
                     listPane = {
                         AnimatedPane {
-                            HistoricLSync(
+                            SyncHistory(
                                 modifier = Modifier
                                     .padding(
                                         top = 16.dp
@@ -148,7 +112,8 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
                                     viewModel.refreshHistory(
                                         timeRange = timeRange
                                     )
-                                }
+                                },
+                                onSyncAdd = { navToDashboardScreen() }
                             )
                         }
                     },

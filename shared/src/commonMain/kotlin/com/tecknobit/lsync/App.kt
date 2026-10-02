@@ -7,10 +7,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.tecknobit.equinoxcompose.session.screens.equinoxScreen
 import com.tecknobit.equinoxcore.annotations.Attachment
+import com.tecknobit.lsync.helpers.DASHBOARD_SCREEN
 import com.tecknobit.lsync.helpers.HOME_SCREEN
 import com.tecknobit.lsync.helpers.SPLASHSCREEN
 import com.tecknobit.lsync.helpers.database.DatabaseManager
 import com.tecknobit.lsync.helpers.navigator
+import com.tecknobit.lsync.ui.screens.dashboard.presenter.DashboardScreen
 import com.tecknobit.lsync.ui.screens.home.presenter.HomeScreen
 import com.tecknobit.lsync.ui.screens.splashscreen.presenter.Splashscreen
 import com.tecknobit.lsync.ui.theme.LSyncTheme
@@ -41,6 +43,14 @@ fun App() {
                 val homeScreen = equinoxScreen { HomeScreen() }
 
                 homeScreen.ShowContent()
+            }
+
+            composable(
+                route = DASHBOARD_SCREEN
+            ) {
+                val dashboardScreen = equinoxScreen { DashboardScreen() }
+
+                dashboardScreen.ShowContent()
             }
         }
     }
