@@ -1,11 +1,11 @@
-package com.tecknobit.lsync.helpers
+@file:OptIn(ExperimentalWasmJsInterop::class)
 
-import app.cash.sqldelight.async.coroutines.synchronous
+package com.tecknobit.lsync.helpers.database
+
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
-import app.cash.sqldelight.driver.native.NativeSqliteDriver
-import com.tecknobit.lsync.helpers.DatabaseManager.DATABASE_NAME
+import app.cash.sqldelight.driver.worker.createDefaultWebWorkerDriver
 
 @Suppress(names = ["EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING"])
 internal actual class DatabaseDriverProvider actual constructor() {
@@ -13,12 +13,11 @@ internal actual class DatabaseDriverProvider actual constructor() {
     actual suspend fun provideDriver(
         schema: SqlSchema<QueryResult.AsyncValue<Unit>>,
     ): SqlDriver {
-        val schemaSync = schema.synchronous()
+        val webWorkerDriver = createDefaultWebWorkerDriver()
 
-        return NativeSqliteDriver(
-            schema = schemaSync,
-            name = DATABASE_NAME
-        )
+        return webWorkerDriver.also {
+            schema.create(it).await()
+        }
     }
 
 }

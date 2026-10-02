@@ -7,10 +7,49 @@ CREATE TABLE Synchronization(
     type TEXT AS SyncType NOT NULL,
     stats TEXT NOT NULL,
     diff TEXT NOT NULL,
-    timestamp INTEGER DEFAULT 0,
+    timestamp INTEGER NOT NULL DEFAULT 0,
 
     FOREIGN KEY (destinationDevice) REFERENCES SyncDevice(id),
     FOREIGN KEY (sourceDevice) REFERENCES SyncDevice(id),
     FOREIGN KEY (stats) REFERENCES SyncStats(id),
     FOREIGN KEY (diff) REFERENCES SyncDiff(id)
 );
+
+countTotalHistoryRecords:
+SELECT COUNT(*)
+FROM Synchronization AS sync
+INNER JOIN SyncDevice AS destinationDevice
+ ON sync.destinationDevice = destinationDevice.id
+INNER JOIN SyncDevice AS sourceDevice
+ ON sync.sourceDevice = sourceDevice.id
+WHERE (:type = "ALL" OR sync.type = :type)
+AND (
+    destinationDevice.name LIKE '%' || :name || '%' OR
+    sourceDevice.name LIKE '%' || :name || '%'
+)
+AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+ORDER BY sync.timestamp DESC;
+
+selectHistory:
+SELECT sync.id, sync.type, timestamp,
+       destinationDevice.id AS destinationId,
+       destinationDevice.name AS destinationName,
+       destinationDevice.folder AS destinationFolder,
+       destinationDevice.type AS destinationType,
+       sourceDevice.id AS sourceId,
+       sourceDevice.name AS sourceName,
+       sourceDevice.folder AS sourceFolder,
+       sourceDevice.type AS sourceType
+FROM Synchronization AS sync
+INNER JOIN SyncDevice AS destinationDevice
+ ON sync.destinationDevice = destinationDevice.id
+INNER JOIN SyncDevice AS sourceDevice
+ ON sync.sourceDevice = sourceDevice.id
+WHERE (:type = "ALL" OR sync.type = :type)
+AND (
+    destinationDevice.name LIKE '%' || :name || '%' OR
+    sourceDevice.name LIKE '%' || :name || '%'
+)
+AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+ORDER BY sync.timestamp DESC
+LIMIT :pageSize OFFSET (:page * :pageSize);

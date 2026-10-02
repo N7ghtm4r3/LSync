@@ -5,8 +5,8 @@ import com.tecknobit.lsync.models.enums.TimeRange
 
 data class PreviousLSyncFilters(
     var query: String = "",
-    var type: SyncType? = null,
-    var timeRange: TimeRange? = null
+    var type: SyncType = SyncType.ALL,
+    var timeRange: TimeRange = TimeRange.ALL,
 ) {
 
     fun updateFilters(

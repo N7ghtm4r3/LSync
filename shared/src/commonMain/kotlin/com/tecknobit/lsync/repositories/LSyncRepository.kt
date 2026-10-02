@@ -5,6 +5,7 @@ package com.tecknobit.lsync.repositories
 import com.tecknobit.equinoxcore.annotations.Wrapper
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
+import com.tecknobit.lsync.helpers.database.DatabaseManager
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.LSync.SyncStats
 import com.tecknobit.lsync.models.LSyncHistoryRecord
@@ -21,8 +22,8 @@ object LSyncRepository {
     suspend fun retrieveLSyncHistory(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
         query: String = "",
-        type: SyncType? = SyncType.ALL,
-        timeRange: TimeRange? = TimeRange.ALL
+        type: SyncType = SyncType.ALL,
+        timeRange: TimeRange = TimeRange.ALL,
     ): PaginatedResponse<LSyncHistoryRecord> {
         return retrieveLSyncHistoryRecords(
             page = page,
@@ -37,8 +38,8 @@ object LSyncRepository {
         page: Int = PaginatedResponse.DEFAULT_PAGE,
         lSyncId: String,
         query: String = "",
-        type: SyncType? = SyncType.ALL,
-        timeRange: TimeRange? = TimeRange.ALL
+        type: SyncType = SyncType.ALL,
+        timeRange: TimeRange = TimeRange.ALL,
     ): PaginatedResponse<LSyncHistoryRecord> {
         return retrieveLSyncHistoryRecords(
             page = page,
@@ -49,38 +50,62 @@ object LSyncRepository {
         )
     }
 
-    private fun retrieveLSyncHistoryRecords(
+    private suspend fun retrieveLSyncHistoryRecords(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
         lSyncId: String? = null,
         query: String = "",
-        type: SyncType? = SyncType.ALL,
-        timeRange: TimeRange? = TimeRange.ALL
+        type: SyncType = SyncType.ALL,
+        timeRange: TimeRange = TimeRange.ALL,
     ): PaginatedResponse<LSyncHistoryRecord> {
+        val totalHistoryRecords = DatabaseManager.queryDatabase { database ->
+            val queries = database.synchronizationQueries
+
+            queries.countTotalHistoryRecords(
+                type = type.name,
+                name = query,
+                fromTimeRange = timeRange.millis
+            ).executeAsOne()
+        }
+
+        val historyRecords = DatabaseManager.queryDatabase { database ->
+            val queries = database.synchronizationQueries
+            queries.selectHistory(
+                type = type.name,
+                name = query,
+                fromTimeRange = timeRange.millis,
+                page = page.toLong(),
+                pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE.toLong(),
+                mapper = {
+                        id, type, timestamp, destinationId, destinationName, destinationFolder,
+                        destinationType, sourceId, sourceName, sourceFolder, sourceType,
+                    ->
+
+                    LSyncHistoryRecord(
+                        id = id,
+                        destinationDevice = LSync.SyncDevice(
+                            deviceId = destinationId,
+                            deviceName = destinationName,
+                            folder = destinationFolder,
+                            type = destinationType
+                        ),
+                        sourceDevice = LSync.SyncDevice(
+                            deviceId = sourceId,
+                            deviceName = sourceName,
+                            folder = sourceFolder,
+                            type = sourceType
+                        ),
+                        type = type,
+                        timestamp = timestamp
+                    )
+                }
+            ).executeAsList()
+        }
+
         return PaginatedResponse(
-            data = List(Random.nextInt(100)) {
-                LSyncHistoryRecord(
-                    id = Uuid.random().toHexString(),
-                    type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
-                    sourceDevice = LSync.SyncDevice(
-                        deviceName = "SourceDevice $it",
-                        folder = "source folder",
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
-                        deviceId = Uuid.random().toHexString(),
-                    ),
-                    destinationDevice = LSync.SyncDevice(
-                        deviceName = "DestinationDevice $it",
-                        folder = "dest folder",
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)],
-                        deviceId = Uuid.random().toHexString(),
-                    ),
-                    timestamp = TimeFormatter.currentTimestamp()
-                )
-            }.filter { it.targetDevice.deviceName.contains(query) || query.isBlank() }
-                .filter { type == null || type == SyncType.ALL || it.type == type }
-                .filter { timeRange == null || (TimeFormatter.currentTimestamp() - it.timestamp) >= timeRange.millis },
-            page = 1,
-            pageSize = 10,
-            isLastPage = false
+            data = historyRecords,
+            page = page,
+            pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE,
+            totalDataCount = totalHistoryRecords
         )
     }
 
