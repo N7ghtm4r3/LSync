@@ -2,6 +2,7 @@
 
 package com.tecknobit.lsync.repositories
 
+import com.tecknobit.equinoxcore.annotations.Returner
 import com.tecknobit.equinoxcore.annotations.Wrapper
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
 import com.tecknobit.equinoxcore.time.TimeFormatter
@@ -36,40 +37,29 @@ object LSyncRepository {
     @Wrapper
     suspend fun retrievePreviousSyncs(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
-        lSyncId: String,
+        lSync: LSync,
         query: String = "",
         type: SyncType = SyncType.ALL,
         timeRange: TimeRange = TimeRange.ALL,
     ): PaginatedResponse<LSyncHistoryRecord> {
-        return retrieveLSyncHistoryRecords(
-            page = page,
-            lSyncId = lSyncId,
-            query = query,
-            type = type,
-            timeRange = timeRange
-        )
-    }
-
-    private suspend fun retrieveLSyncHistoryRecords(
-        page: Int = PaginatedResponse.DEFAULT_PAGE,
-        lSyncId: String? = null,
-        query: String = "",
-        type: SyncType = SyncType.ALL,
-        timeRange: TimeRange = TimeRange.ALL,
-    ): PaginatedResponse<LSyncHistoryRecord> {
-        val totalHistoryRecords = DatabaseManager.queryDatabase { database ->
+        val totalSyncs = DatabaseManager.queryDatabase { database ->
             val queries = database.synchronizationQueries
-
-            queries.countTotalHistoryRecords(
+            val queriedTotal = queries.countTotalHistoryForASyncRecords(
+                destinationName = lSync.destinationDevice.deviceName,
+                sourceName = lSync.sourceDevice.deviceName,
                 type = type.name,
                 name = query,
-                fromTimeRange = timeRange.millis
-            ).executeAsOne()
+                fromTimeRange = timeRange.millis,
+            )
+
+            queriedTotal.executeAsOne()
         }
 
-        val historyRecords = DatabaseManager.queryDatabase { database ->
+        val syncRecords = DatabaseManager.queryDatabase { database ->
             val queries = database.synchronizationQueries
-            queries.selectHistory(
+            val queriedResult = queries.selectHistoryForASync(
+                destinationName = lSync.destinationDevice.deviceName,
+                sourceName = lSync.sourceDevice.deviceName,
                 type = type.name,
                 name = query,
                 fromTimeRange = timeRange.millis,
@@ -80,25 +70,80 @@ object LSyncRepository {
                         destinationType, sourceId, sourceName, sourceFolder, sourceType,
                     ->
 
-                    LSyncHistoryRecord(
+                    toLSyncHistoryRecord(
                         id = id,
-                        destinationDevice = LSync.SyncDevice(
-                            deviceId = destinationId,
-                            deviceName = destinationName,
-                            folder = destinationFolder,
-                            type = destinationType
-                        ),
-                        sourceDevice = LSync.SyncDevice(
-                            deviceId = sourceId,
-                            deviceName = sourceName,
-                            folder = sourceFolder,
-                            type = sourceType
-                        ),
                         type = type,
-                        timestamp = timestamp
+                        timestamp = timestamp,
+                        destinationId = destinationId,
+                        destinationName = destinationName,
+                        destinationFolder = destinationFolder,
+                        destinationType = destinationType,
+                        sourceId = sourceId,
+                        sourceName = sourceName,
+                        sourceFolder = sourceFolder,
+                        sourceType = sourceType
                     )
                 }
-            ).executeAsList()
+            )
+
+            queriedResult.executeAsList()
+        }
+
+        return PaginatedResponse(
+            data = syncRecords,
+            page = page,
+            pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE,
+            totalDataCount = totalSyncs
+        )
+    }
+
+    private suspend fun retrieveLSyncHistoryRecords(
+        page: Int = PaginatedResponse.DEFAULT_PAGE,
+        query: String = "",
+        type: SyncType = SyncType.ALL,
+        timeRange: TimeRange = TimeRange.ALL,
+    ): PaginatedResponse<LSyncHistoryRecord> {
+        val totalHistoryRecords = DatabaseManager.queryDatabase { database ->
+            val queries = database.synchronizationQueries
+            val queriedTotal = queries.countTotalHistoryRecords(
+                type = type.name,
+                name = query,
+                fromTimeRange = timeRange.millis
+            )
+
+            queriedTotal.executeAsOne()
+        }
+
+        val historyRecords = DatabaseManager.queryDatabase { database ->
+            val queries = database.synchronizationQueries
+            val queriedResult = queries.selectHistory(
+                type = type.name,
+                name = query,
+                fromTimeRange = timeRange.millis,
+                page = page.toLong(),
+                pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE.toLong(),
+                mapper = {
+                        id, type, timestamp, destinationId, destinationName, destinationFolder,
+                        destinationType, sourceId, sourceName, sourceFolder, sourceType,
+                    ->
+
+                    toLSyncHistoryRecord(
+                        id = id,
+                        type = type,
+                        timestamp = timestamp,
+                        destinationId = destinationId,
+                        destinationName = destinationName,
+                        destinationFolder = destinationFolder,
+                        destinationType = destinationType,
+                        sourceId = sourceId,
+                        sourceName = sourceName,
+                        sourceFolder = sourceFolder,
+                        sourceType = sourceType
+                    )
+                }
+            )
+
+            queriedResult.executeAsList()
         }
 
         return PaginatedResponse(
@@ -106,6 +151,39 @@ object LSyncRepository {
             page = page,
             pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE,
             totalDataCount = totalHistoryRecords
+        )
+    }
+
+    @Returner
+    private fun toLSyncHistoryRecord(
+        id: String,
+        type: SyncType,
+        timestamp: Long,
+        destinationId: String,
+        destinationName: String,
+        destinationFolder: String,
+        destinationType: DeviceType,
+        sourceId: String,
+        sourceName: String,
+        sourceFolder: String,
+        sourceType: DeviceType,
+    ): LSyncHistoryRecord {
+        return LSyncHistoryRecord(
+            id = id,
+            destinationDevice = LSync.SyncDevice(
+                deviceId = destinationId,
+                deviceName = destinationName,
+                folder = destinationFolder,
+                type = destinationType
+            ),
+            sourceDevice = LSync.SyncDevice(
+                deviceId = sourceId,
+                deviceName = sourceName,
+                folder = sourceFolder,
+                type = sourceType
+            ),
+            type = type,
+            timestamp = timestamp
         )
     }
 

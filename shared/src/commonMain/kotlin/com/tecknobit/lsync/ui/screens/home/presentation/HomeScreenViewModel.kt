@@ -10,11 +10,9 @@ import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFilters
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.milliseconds
 
 class HomeScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
@@ -59,9 +57,6 @@ class HomeScreenViewModel : EquinoxViewModel(
         page: Int
     ) {
         viewModelScope.launch {
-            // TODO: TO REMOVE 
-            delay(1000.milliseconds)
-
             val pagedLSync = LSyncRepository.retrieveLSyncHistory(
                 page = page,
                 query = historyFilters.query,

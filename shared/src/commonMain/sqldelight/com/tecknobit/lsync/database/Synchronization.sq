@@ -53,3 +53,44 @@ AND (
 AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
 ORDER BY sync.timestamp DESC
 LIMIT :pageSize OFFSET (:page * :pageSize);
+
+countTotalHistoryForASyncRecords:
+SELECT COUNT(*)
+FROM Synchronization AS sync
+INNER JOIN SyncDevice AS destinationDevice
+ ON sync.destinationDevice = destinationDevice.id
+INNER JOIN SyncDevice AS sourceDevice
+ ON sync.sourceDevice = sourceDevice.id
+WHERE (destinationDevice.name = :destinationName AND sourceDevice.name = :sourceName)
+AND (:type = "ALL" OR sync.type = :type)
+AND (
+    destinationDevice.name LIKE '%' || :name || '%' OR
+    sourceDevice.name LIKE '%' || :name || '%'
+)
+AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+ORDER BY sync.timestamp DESC;
+
+selectHistoryForASync:
+SELECT sync.id, sync.type, timestamp,
+       destinationDevice.id AS destinationId,
+       destinationDevice.name AS destinationName,
+       destinationDevice.folder AS destinationFolder,
+       destinationDevice.type AS destinationType,
+       sourceDevice.id AS sourceId,
+       sourceDevice.name AS sourceName,
+       sourceDevice.folder AS sourceFolder,
+       sourceDevice.type AS sourceType
+FROM Synchronization AS sync
+INNER JOIN SyncDevice AS destinationDevice
+ ON sync.destinationDevice = destinationDevice.id
+INNER JOIN SyncDevice AS sourceDevice
+ ON sync.sourceDevice = sourceDevice.id
+WHERE (destinationDevice.name = :destinationName AND sourceDevice.name = :sourceName)
+AND (:type = "ALL" OR sync.type = :type)
+AND (
+    destinationDevice.name LIKE '%' || :name || '%' OR
+    sourceDevice.name LIKE '%' || :name || '%'
+)
+AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+ORDER BY sync.timestamp DESC
+LIMIT :pageSize OFFSET (:page * :pageSize);
