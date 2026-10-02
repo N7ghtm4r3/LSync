@@ -5,18 +5,28 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import com.tecknobit.LSyncDatabase
 
-internal const val DATABASE_NAME = "lsync.db"
+object DatabaseManager {
 
-suspend fun createDatabase(): LSyncDatabase {
-    val driver = provideDbDriver(
-        schema = LSyncDatabase.Schema
-    )
+    internal const val DATABASE_NAME = "lsync.db"
 
-    return LSyncDatabase(
-        driver = driver
-    )
+    suspend fun createDatabase(): LSyncDatabase {
+        val databaseDriverProvider = DatabaseDriverProvider()
+        val driver = databaseDriverProvider.provideDriver(
+            schema = LSyncDatabase.Schema
+        )
+
+        return LSyncDatabase(
+            driver = driver
+        )
+    }
+
 }
 
-expect suspend fun provideDbDriver(
-    schema: SqlSchema<QueryResult.AsyncValue<Unit>>
-): SqlDriver
+@Suppress("EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
+internal expect class DatabaseDriverProvider() {
+
+    suspend fun provideDriver(
+        schema: SqlSchema<QueryResult.AsyncValue<Unit>>,
+    ): SqlDriver
+
+}

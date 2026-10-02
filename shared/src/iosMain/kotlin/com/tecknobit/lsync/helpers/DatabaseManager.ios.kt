@@ -5,14 +5,20 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
+import com.tecknobit.lsync.helpers.DatabaseManager.DATABASE_NAME
 
-actual suspend fun provideDbDriver(
-    schema: SqlSchema<QueryResult.AsyncValue<Unit>>
-): SqlDriver {
-    val schemaSync = schema.synchronous()
+@Suppress(names = ["EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING"])
+internal actual class DatabaseDriverProvider actual constructor() {
 
-    return NativeSqliteDriver(
-        schema = schemaSync,
-        name = DATABASE_NAME
-    )
+    actual suspend fun provideDriver(
+        schema: SqlSchema<QueryResult.AsyncValue<Unit>>,
+    ): SqlDriver {
+        val schemaSync = schema.synchronous()
+
+        return NativeSqliteDriver(
+            schema = schemaSync,
+            name = DATABASE_NAME
+        )
+    }
+
 }

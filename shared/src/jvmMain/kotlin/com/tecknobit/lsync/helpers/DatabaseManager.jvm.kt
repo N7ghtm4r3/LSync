@@ -6,16 +6,22 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.tecknobit.LSyncDatabase
+import com.tecknobit.lsync.helpers.DatabaseManager.DATABASE_NAME
 import java.util.Properties
 
-actual suspend fun provideDbDriver(
-    schema: SqlSchema<QueryResult.AsyncValue<Unit>>
-): SqlDriver {
-    val schemaSync = LSyncDatabase.Schema.synchronous()
+@Suppress(names = ["EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING"])
+internal actual class DatabaseDriverProvider actual constructor() {
 
-    return JdbcSqliteDriver(
-        url = "jdbc:sqlite:$DATABASE_NAME",
-        properties = Properties(),
-        schema = schemaSync
-    )
+    actual suspend fun provideDriver(
+        schema: SqlSchema<QueryResult.AsyncValue<Unit>>,
+    ): SqlDriver {
+        val schemaSync = LSyncDatabase.Schema.synchronous()
+
+        return JdbcSqliteDriver(
+            url = "jdbc:sqlite:$DATABASE_NAME",
+            properties = Properties(),
+            schema = schemaSync
+        )
+    }
+
 }

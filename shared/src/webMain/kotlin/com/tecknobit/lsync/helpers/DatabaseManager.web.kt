@@ -7,12 +7,17 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlSchema
 import app.cash.sqldelight.driver.worker.createDefaultWebWorkerDriver
 
-actual suspend fun provideDbDriver(
-    schema: SqlSchema<QueryResult.AsyncValue<Unit>>
-): SqlDriver {
-    val webWorkerDriver = createDefaultWebWorkerDriver()
+@Suppress(names = ["EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING"])
+internal actual class DatabaseDriverProvider actual constructor() {
 
-    return webWorkerDriver.also {
-        schema.create(it).await()
+    actual suspend fun provideDriver(
+        schema: SqlSchema<QueryResult.AsyncValue<Unit>>,
+    ): SqlDriver {
+        val webWorkerDriver = createDefaultWebWorkerDriver()
+
+        return webWorkerDriver.also {
+            schema.create(it).await()
+        }
     }
+
 }
