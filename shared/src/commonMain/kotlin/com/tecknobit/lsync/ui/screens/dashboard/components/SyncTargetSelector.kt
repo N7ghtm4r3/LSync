@@ -1,30 +1,63 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.tecknobit.lsync.ui.screens.dashboard.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
+import com.tecknobit.lsync.models.enums.SyncType.SOURCE
+import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import com.tecknobit.lsync.ui.theme.icons.FolderOpen
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.dialogs.compose.PickerResultLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberDirectoryPickerLauncher
-import io.github.vinceglb.filekit.path
+import io.github.vinceglb.filekit.name
+import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.added_files
+import lsync.shared.generated.resources.estimated_time
+import lsync.shared.generated.resources.removed_files
+import lsync.shared.generated.resources.size_amount
+import lsync.shared.generated.resources.synced_file
+import lsync.shared.generated.resources.total_files
+import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.DrawableResource
 import zed.rainxch.rikkaui.components.ui.card.Card
 import zed.rainxch.rikkaui.components.ui.card.CardAnimation
+import zed.rainxch.rikkaui.components.ui.card.CardColorValues
+import zed.rainxch.rikkaui.components.ui.card.CardContent
+import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.card.CardVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
+import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.foundation.RikkaTheme
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun SyncTargetSelector(
     modifier: Modifier = Modifier,
+    syncType: SyncType,
     title: String,
     initialSelectedTarget: PlatformFile? = null,
     unselectedTargetResource: DrawableResource,
@@ -46,53 +79,197 @@ fun SyncTargetSelector(
         },
     )
 
-    Card(
+    AnimatedContent(
         modifier = modifier,
-        variant = CardVariant.Elevated,
-        animation = CardAnimation.Hover,
-        onClick = { launcher.launch() }
+        targetState = target != null
+    ) { isTargetSelected ->
+        if (isTargetSelected) {
+            SelectedContent(
+                syncType = syncType,
+                target = target!!,
+                launcher = launcher
+            )
+        } else {
+            UnselectedTarget(
+                title = title,
+                resource = unselectedTargetResource,
+                size = unselectedTargetResourceSize,
+                onClick = { launcher.launch() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectedContent(
+    syncType: SyncType,
+    target: PlatformFile,
+    launcher: PickerResultLauncher
+) {
+    when (syncType) {
+        SOURCE -> {
+            FromSelectedTarget(
+                target = target,
+                onClick = { launcher.launch() }
+            )
+        }
+
+        DESTINATION -> {
+            ToSelectedTarget(
+                target = target,
+                onClick = { launcher.launch() }
+            )
+        }
+
+        else -> throw IllegalStateException("Invalid type of sync")
+    }
+}
+
+@Composable
+private fun FromSelectedTarget(
+    modifier: Modifier = Modifier,
+    target: PlatformFile,
+    onClick: () -> Unit
+) {
+    SelectedTargetCard(
+        modifier = modifier,
+        onClick = onClick,
+        target = target
     ) {
-        AnimatedContent(
-            targetState = target != null
-        ) { isTargetSelected ->
-            if (isTargetSelected) {
-                SelectedTarget(
-                    target = target!!
+        StatInfo(
+            header = Res.string.total_files,
+            value = Random.nextLong() // TODO: TO RETRIEVE REAL
+        )
+
+        StatInfo(
+            header = Res.string.size_amount,
+            value = HumanReadable.fileSize(
+                bytes = Random.nextLong()
+            ) // TODO: TO RETRIEVE REAL
+        )
+
+        StatInfo(
+            header = Res.string.estimated_time,
+            value = HumanReadable.duration(
+                duration = Random.nextLong().seconds
+            ) // TODO: TO RETRIEVE REAL
+        )
+    }
+}
+
+@Composable
+private fun ToSelectedTarget(
+    modifier: Modifier = Modifier,
+    target: PlatformFile,
+    onClick: () -> Unit
+) {
+    SelectedTargetCard(
+        modifier = modifier,
+        onClick = onClick,
+        target = target
+    ) {
+        StatInfo(
+            header = Res.string.synced_file,
+            value = Random.nextLong() // TODO: TO RETRIEVE REAL
+        )
+
+        StatInfo(
+            header = Res.string.added_files,
+            value = Random.nextLong() // TODO: TO RETRIEVE REAL
+        )
+
+        StatInfo(
+            header = Res.string.removed_files,
+            value = Random.nextLong() // TODO: TO RETRIEVE REAL
+        )
+    }
+}
+
+@Composable
+private fun SelectedTargetCard(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    target: PlatformFile,
+    infoContent: @Composable ColumnScope.() -> Unit
+) {
+    SelectorWrapper(
+        modifier = modifier,
+        onClick = onClick
+    ) {
+        CardHeader {
+            val folderName = target.name
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LSyncInformativeIcon(
+                    infoText = folderName,
+                    imageVector = FolderOpen,
+                    iconSize = 30.dp,
                 )
-            } else {
-                UnselectedTarget(
-                    title = title,
-                    resource = unselectedTargetResource,
-                    size = unselectedTargetResourceSize
+
+                Text(
+                    text = target.name,
+                    variant = TextVariant.H2,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+        }
+
+        CardContent {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                content = infoContent
+            )
         }
     }
 }
 
 @Composable
 private fun UnselectedTarget(
+    modifier: Modifier = Modifier,
     title: String,
     resource: DrawableResource,
-    size: Dp
+    size: Dp,
+    onClick: () -> Unit
 ) {
-    EmptyState(
-        containerModifier = Modifier
-            .fillMaxSize(),
-        resourceSize = size,
-        verticalSpacing = 16.dp,
-        resource = resource,
-        title = title,
-        titleStyle = EmptyStateTitle,
-        contentDescription = title
-    )
+    SelectorWrapper(
+        modifier = modifier,
+        onClick = onClick
+    ) {
+        EmptyState(
+            containerModifier = Modifier
+                .fillMaxSize(),
+            resourceSize = size,
+            verticalSpacing = 16.dp,
+            resource = resource,
+            title = title,
+            titleStyle = EmptyStateTitle,
+            contentDescription = title
+        )
+    }
 }
 
 @Composable
-private fun SelectedTarget(
-    target: PlatformFile
+private fun SelectorWrapper(
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit
 ) {
-    Text(
-        text = target.path
+    Card(
+        modifier = modifier,
+        variant = CardVariant.Elevated,
+        animation = CardAnimation.Hover,
+        colors = CardColorValues(
+            background = RikkaTheme.colors.secondary,
+            border = RikkaTheme.colors.border,
+            elevation = RikkaTheme.elevation.low,
+        ),
+        onClick = onClick,
+        content = content
     )
 }

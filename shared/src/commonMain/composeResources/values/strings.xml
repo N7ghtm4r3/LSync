@@ -25,4 +25,7 @@
     <string name="add">Add</string>
     <string name="new_sync">New sync</string>
     <string name="select_targets_for_the_sync">Select targets for the synchronization</string>
+    <string name="size_amount">Size amount</string>
+    <string name="estimated_time">Estimated time</string>
+    <string name="synced_file">Synced file</string>
 </resources>

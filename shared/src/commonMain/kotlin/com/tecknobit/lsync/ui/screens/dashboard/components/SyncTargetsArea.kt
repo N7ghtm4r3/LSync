@@ -23,6 +23,7 @@ import com.tecknobit.equinoxcompose.utilities.ResponsiveClass.MEDIUM_CONTENT
 import com.tecknobit.equinoxcompose.utilities.ResponsiveClassComponent
 import com.tecknobit.equinoxcompose.utilities.ResponsiveContent
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.ui.theme.icons.FluentuiSystemIconsArrowSync
 import io.github.vinceglb.filekit.PlatformFile
 import lsync.shared.generated.resources.Res
@@ -122,6 +123,7 @@ private fun HorizontalSyncTargetsArea(
             modifier = Modifier
                 .weight(1.8f)
                 .fillMaxHeight(fractionalHeight),
+            syncType = SyncType.SOURCE,
             initialSelectedTarget = fromTarget.value,
             title = stringResource(Res.string.from),
             unselectedTargetResource = Res.drawable.undraw_upload,
@@ -145,6 +147,7 @@ private fun HorizontalSyncTargetsArea(
             modifier = Modifier
                 .weight(1.8f)
                 .fillMaxHeight(fractionalHeight),
+            syncType = SyncType.DESTINATION,
             initialSelectedTarget = toTarget.value,
             title = stringResource(Res.string.to),
             unselectedTargetResource = Res.drawable.undraw_download,
@@ -184,6 +187,7 @@ private fun VerticalSyncTargetsArea(
                 .heightIn(
                     max = 200.dp
                 ),
+            syncType = SyncType.SOURCE,
             initialSelectedTarget = fromTarget.value,
             title = stringResource(Res.string.from),
             unselectedTargetResource = Res.drawable.undraw_upload,
@@ -209,6 +213,7 @@ private fun VerticalSyncTargetsArea(
                 .heightIn(
                     max = 200.dp
                 ),
+            syncType = SyncType.DESTINATION,
             initialSelectedTarget = toTarget.value,
             title = stringResource(Res.string.to),
             unselectedTargetResource = Res.drawable.undraw_download,

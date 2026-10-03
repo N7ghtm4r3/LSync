@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tecknobit.equinoxcompose.components.InformativeIcon
 import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
@@ -22,6 +23,7 @@ fun LSyncInformativeIcon(
     accent: RikkaAccentPreset = RikkaAccentPreset.Blue,
     imageVector: ImageVector,
     infoText: String,
+    iconSize: Dp = 24.dp
 ) {
     LSyncThemeBridge(
         accent = accent
@@ -41,7 +43,8 @@ fun LSyncInformativeIcon(
                     ),
                 imageVector = imageVector,
                 infoText = infoText,
-                tint = RikkaTheme.colors.onPrimary
+                tint = RikkaTheme.colors.onPrimary,
+                size = iconSize
             )
         }
     }
