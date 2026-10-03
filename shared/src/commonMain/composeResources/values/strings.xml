@@ -23,4 +23,6 @@
     <string name="previous_syncs">Previous syncs</string>
     <string name="open">Open</string>
     <string name="add">Add</string>
+    <string name="new_sync">New sync</string>
+    <string name="select_targets_for_the_sync">Select targets for the synchronization</string>
 </resources>
