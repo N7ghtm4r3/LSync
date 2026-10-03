@@ -24,6 +24,8 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+private val InfoCardHeight = 105.dp
+
 @Composable
 fun StatInfo(
     modifier: Modifier = Modifier,
@@ -80,7 +82,7 @@ private fun StatInfoImpl(
 
     Card(
         modifier = modifier
-            .height(100.dp)
+            .height(InfoCardHeight)
     ) {
         CardHeader {
             Row(

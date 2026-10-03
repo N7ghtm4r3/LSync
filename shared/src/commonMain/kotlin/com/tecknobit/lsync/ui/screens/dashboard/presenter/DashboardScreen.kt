@@ -13,6 +13,7 @@ import com.tecknobit.lsync.ui.components.LSyncScaffold
 import com.tecknobit.lsync.ui.screens.dashboard.components.SyncTargetsArea
 import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenViewModel
 import com.tecknobit.lsync.ui.screens.dashboard.providers.DashboardScreenProvider
+import io.github.vinceglb.filekit.PlatformFile
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.new_sync
 
@@ -35,12 +36,22 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
                 ) {
                     SyncTargetsArea(
                         paddingValues = paddingValues,
+                        onFromTargetSelected = { fromTarget: PlatformFile ->
+                            viewModel.fromTargetSelected(
+                                fromTarget = fromTarget
+                            )
+                        },
+                        onToTargetSelected = { toTarget ->
+                            viewModel.toTargetSelected(
+                                toTarget = toTarget
+                            )
+                        },
                         onSync = { fromTarget, toTarget ->
                             viewModel.startSync(
                                 fromTarget = fromTarget,
                                 toTarget = toTarget
                             )
-                        }
+                        },
                     )
                 }
             }

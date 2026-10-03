@@ -41,7 +41,9 @@ import zed.rainxch.rikkaui.components.ui.fab.FabSize
 fun SyncTargetsArea(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues,
-    onSync: (PlatformFile, PlatformFile) -> Unit
+    onFromTargetSelected: (PlatformFile) -> Unit,
+    onToTargetSelected: (PlatformFile) -> Unit,
+    onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
     val fromTarget = retain { mutableStateOf<PlatformFile?>(null) }
     val toTarget = retain { mutableStateOf<PlatformFile?>(null) }
@@ -56,6 +58,8 @@ fun SyncTargetsArea(
                 fromTarget = fromTarget,
                 toTarget = toTarget,
                 syncAvailable = syncAvailable,
+                onFromTargetSelected = onFromTargetSelected,
+                onToTargetSelected = onToTargetSelected,
                 onSync = onSync
             )
         },
@@ -66,6 +70,8 @@ fun SyncTargetsArea(
                 fromTarget = fromTarget,
                 toTarget = toTarget,
                 syncAvailable = syncAvailable,
+                onFromTargetSelected = onFromTargetSelected,
+                onToTargetSelected = onToTargetSelected,
                 onSync = onSync
             )
         },
@@ -76,6 +82,8 @@ fun SyncTargetsArea(
                 fromTarget = fromTarget,
                 toTarget = toTarget,
                 syncAvailable = syncAvailable,
+                onFromTargetSelected = onFromTargetSelected,
+                onToTargetSelected = onToTargetSelected,
                 onSync = onSync
             )
         },
@@ -86,6 +94,8 @@ fun SyncTargetsArea(
                 fromTarget = fromTarget,
                 toTarget = toTarget,
                 syncAvailable = syncAvailable,
+                onFromTargetSelected = onFromTargetSelected,
+                onToTargetSelected = onToTargetSelected,
                 onSync = onSync
             )
         }
@@ -100,7 +110,9 @@ private fun HorizontalSyncTargetsArea(
     fromTarget: MutableState<PlatformFile?>,
     toTarget: MutableState<PlatformFile?>,
     syncAvailable: Boolean,
-    onSync: (PlatformFile, PlatformFile) -> Unit
+    onFromTargetSelected: (PlatformFile) -> Unit,
+    onToTargetSelected: (PlatformFile) -> Unit,
+    onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
     val fractionalHeight = responsiveAssignment(
         onExpandedSizeClass = { 0.5f },
@@ -129,6 +141,8 @@ private fun HorizontalSyncTargetsArea(
             unselectedTargetResource = Res.drawable.undraw_upload,
             onTargetSelected = { target ->
                 fromTarget.value = target
+
+                onFromTargetSelected(target)
             }
         )
 
@@ -153,6 +167,8 @@ private fun HorizontalSyncTargetsArea(
             unselectedTargetResource = Res.drawable.undraw_download,
             onTargetSelected = { target ->
                 toTarget.value = target
+
+                onToTargetSelected(target)
             }
         )
     }
@@ -166,7 +182,9 @@ private fun VerticalSyncTargetsArea(
     fromTarget: MutableState<PlatformFile?>,
     toTarget: MutableState<PlatformFile?>,
     syncAvailable: Boolean,
-    onSync: (PlatformFile, PlatformFile) -> Unit
+    onFromTargetSelected: (PlatformFile) -> Unit,
+    onToTargetSelected: (PlatformFile) -> Unit,
+    onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
     Column(
         modifier = modifier
@@ -193,6 +211,8 @@ private fun VerticalSyncTargetsArea(
             unselectedTargetResource = Res.drawable.undraw_upload,
             onTargetSelected = { target ->
                 fromTarget.value = target
+
+                onFromTargetSelected(target)
             }
         )
 
@@ -219,6 +239,8 @@ private fun VerticalSyncTargetsArea(
             unselectedTargetResource = Res.drawable.undraw_download,
             onTargetSelected = { target ->
                 toTarget.value = target
+
+                onToTargetSelected(target)
             }
         )
     }
