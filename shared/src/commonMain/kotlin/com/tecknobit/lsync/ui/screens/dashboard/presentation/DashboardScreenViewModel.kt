@@ -46,6 +46,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 syncingProgress = Random.nextFloat(),
                 addedFiles = Random.nextLong(1000000),
                 removedFiles = Random.nextLong(1000000),
+                isSyncing = true
             )
         }
     }

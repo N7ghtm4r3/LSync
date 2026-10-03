@@ -8,4 +8,9 @@ data class DashboardUiState(
     var syncingProgress: Float = 0f,
     var addedFiles: Long = 0,
     var removedFiles: Long = 0,
-)
+    val isSyncing: Boolean = false,
+) {
+
+    val isSyncingCompleted = syncedFiles == totalFiles
+
+}

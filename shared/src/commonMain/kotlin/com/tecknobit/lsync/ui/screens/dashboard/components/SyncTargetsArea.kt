@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.ResponsiveClass.COMPACT_CONTENT
 import com.tecknobit.equinoxcompose.utilities.ResponsiveClass.COMPACT_EXPANDED_CONTENT
@@ -24,6 +26,7 @@ import com.tecknobit.equinoxcompose.utilities.ResponsiveClassComponent
 import com.tecknobit.equinoxcompose.utilities.ResponsiveContent
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.ui.screens.dashboard.providers.LocalDashboardScreen
 import com.tecknobit.lsync.ui.theme.icons.FluentuiSystemIconsArrowSync
 import io.github.vinceglb.filekit.PlatformFile
 import lsync.shared.generated.resources.Res
@@ -47,8 +50,10 @@ fun SyncTargetsArea(
 ) {
     val fromTarget = retain { mutableStateOf<PlatformFile?>(null) }
     val toTarget = retain { mutableStateOf<PlatformFile?>(null) }
-    val syncAvailable = ((fromTarget.value != null && toTarget.value != null) &&
-            (fromTarget.value != toTarget.value))
+    val syncAvailable = canBeSync(
+        fromTarget = fromTarget,
+        toTarget = toTarget
+    )
 
     ResponsiveContent(
         onExpandedSizeClass = {
@@ -100,6 +105,24 @@ fun SyncTargetsArea(
             )
         }
     )
+}
+
+@Composable
+// TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
+private fun canBeSync(
+    fromTarget: MutableState<PlatformFile?>,
+    toTarget: MutableState<PlatformFile?>,
+): Boolean {
+    val localDashboardScreen = LocalDashboardScreen.current
+    val viewModel = localDashboardScreen.viewModel
+    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+
+    val isSyncing = dashboardUiState.isSyncing
+    val isCompleted = dashboardUiState.isSyncingCompleted
+    val areTargetsSelected = fromTarget.value != null && toTarget.value != null
+    val areTargetsDifferent = fromTarget.value != toTarget.value
+
+    return !isSyncing && !isCompleted && areTargetsSelected && areTargetsDifferent
 }
 
 @Composable
