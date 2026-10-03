@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,11 +20,16 @@ import com.tecknobit.equinoxcompose.utilities.ResponsiveClass.EXPANDED_CONTENT
 import com.tecknobit.equinoxcompose.utilities.ResponsiveClass.MEDIUM_CONTENT
 import com.tecknobit.equinoxcompose.utilities.ResponsiveClassComponent
 import com.tecknobit.equinoxcompose.utilities.ResponsiveContent
+import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.theme.icons.FluentuiSystemIconsArrowSync
 import lsync.shared.generated.resources.Res
+import lsync.shared.generated.resources.from
 import lsync.shared.generated.resources.select_targets_for_the_sync
+import lsync.shared.generated.resources.to
+import lsync.shared.generated.resources.undraw_download
+import lsync.shared.generated.resources.undraw_upload
 import org.jetbrains.compose.resources.stringResource
-import zed.rainxch.rikkaui.components.ui.fab.Fab
 import zed.rainxch.rikkaui.components.ui.fab.FabSize
 
 @Composable
@@ -35,7 +41,8 @@ fun SyncTargetsArea(
     ResponsiveContent(
         onExpandedSizeClass = {
             HorizontalSyncTargetsArea(
-                modifier = modifier
+                modifier = modifier,
+                paddingValues = paddingValues
             )
         },
         onMediumSizeClass = {
@@ -44,9 +51,10 @@ fun SyncTargetsArea(
                 paddingValues = paddingValues
             )
         },
-        onExpandedWidthCompactHeight = {
+        onMediumWidthCompactHeight = {
             HorizontalSyncTargetsArea(
-                modifier = modifier
+                modifier = modifier,
+                paddingValues = paddingValues
             )
         },
         onCompactSizeClass = {
@@ -61,10 +69,20 @@ fun SyncTargetsArea(
 @Composable
 @ResponsiveClassComponent(classes = [EXPANDED_CONTENT, COMPACT_EXPANDED_CONTENT])
 private fun HorizontalSyncTargetsArea(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    paddingValues: PaddingValues
 ) {
+    val fractionalHeight = responsiveAssignment(
+        onExpandedSizeClass = { 0.5f },
+        onMediumSizeClass = { 0.8f },
+        onCompactSizeClass = { 0.7f }
+    )
+
     Row(
         modifier = modifier
+            .padding(
+                top = paddingValues.calculateTopPadding()
+            )
             .padding(
                 horizontal = 16.dp
             ),
@@ -74,7 +92,9 @@ private fun HorizontalSyncTargetsArea(
         SyncTargetSelector(
             modifier = Modifier
                 .weight(1.8f)
-                .fillMaxHeight(0.4f)
+                .fillMaxHeight(fractionalHeight),
+            title = stringResource(Res.string.from),
+            unselectedTargetResource = Res.drawable.undraw_upload
         )
 
         SyncIndicator(
@@ -84,7 +104,9 @@ private fun HorizontalSyncTargetsArea(
         SyncTargetSelector(
             modifier = Modifier
                 .weight(1.8f)
-                .fillMaxHeight(0.4f)
+                .fillMaxHeight(fractionalHeight),
+            title = stringResource(Res.string.to),
+            unselectedTargetResource = Res.drawable.undraw_download
         )
     }
 }
@@ -113,7 +135,9 @@ private fun VerticalSyncTargetsArea(
                 .fillMaxWidth()
                 .heightIn(
                     max = 200.dp
-                )
+                ),
+            title = stringResource(Res.string.from),
+            unselectedTargetResource = Res.drawable.undraw_upload
         )
 
         SyncIndicator()
@@ -124,7 +148,9 @@ private fun VerticalSyncTargetsArea(
                 .fillMaxWidth()
                 .heightIn(
                     max = 200.dp
-                )
+                ),
+            title = stringResource(Res.string.to),
+            unselectedTargetResource = Res.drawable.undraw_download
         )
     }
 }
@@ -133,12 +159,10 @@ private fun VerticalSyncTargetsArea(
 private fun SyncIndicator(
     size: FabSize = FabSize.Default
 ) {
-    Fab(
-        label = stringResource(Res.string.select_targets_for_the_sync),
-        size = size,
-        icon = FluentuiSystemIconsArrowSync,
-        onClick = {
-
-        }
+    LSyncInformativeIcon(
+        modifier = Modifier
+            .size(50.dp),
+        imageVector = FluentuiSystemIconsArrowSync,
+        infoText = stringResource(Res.string.select_targets_for_the_sync)
     )
 }
