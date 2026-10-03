@@ -30,7 +30,10 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
                 verticalArrangement = Arrangement.Center
             ) {
                 SyncTargetsArea(
-                    paddingValues = paddingValues
+                    paddingValues = paddingValues,
+                    onSync = { fromTarget, toTarget ->
+
+                    }
                 )
             }
         }
