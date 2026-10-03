@@ -1,11 +1,11 @@
 package com.tecknobit.lsync.ui.screens.dashboard.states
 
 data class DashboardUiState(
-    val totalFiles: Long,
-    val sizeAmount: Long,
-    val estimatedTime: Long,
-    var syncedFile: Long,
-    var syncingProgress: Long,
-    val addedFiles: Long,
-    val removedFiles: Long,
+    var totalFiles: Long = 0,
+    var sizeAmount: Long = 0,
+    var estimatedTime: Long = 0,
+    var syncedFiles: Long = 0,
+    var syncingProgress: Float = 0f,
+    var addedFiles: Long = 0,
+    var removedFiles: Long = 0,
 )

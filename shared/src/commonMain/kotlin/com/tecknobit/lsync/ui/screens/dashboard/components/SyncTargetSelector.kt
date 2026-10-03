@@ -22,12 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
+import com.tecknobit.lsync.ui.screens.dashboard.providers.LocalDashboardScreen
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import com.tecknobit.lsync.ui.theme.icons.Clock
 import com.tecknobit.lsync.ui.theme.icons.FileMinus
@@ -62,10 +64,10 @@ import zed.rainxch.rikkaui.components.ui.progress.ProgressAnimation
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
-import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
+// TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 fun SyncTargetSelector(
     modifier: Modifier = Modifier,
     syncType: SyncType,
@@ -142,6 +144,10 @@ private fun FromSelectedTarget(
     target: PlatformFile,
     onClick: () -> Unit
 ) {
+    val localDashboardScreen = LocalDashboardScreen.current
+    val viewModel = localDashboardScreen.viewModel
+    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+
     SelectedTargetCard(
         modifier = modifier,
         onClick = onClick,
@@ -160,7 +166,7 @@ private fun FromSelectedTarget(
                 StatInfo(
                     icon = Files,
                     header = Res.string.total_files,
-                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                    value = dashboardUiState.totalFiles
                 )
             }
 
@@ -169,8 +175,8 @@ private fun FromSelectedTarget(
                     icon = Package,
                     header = Res.string.size_amount,
                     value = HumanReadable.fileSize(
-                        bytes = Random.nextLong(100000000)
-                    ) // TODO: TO RETRIEVE REAL
+                        bytes = dashboardUiState.sizeAmount
+                    )
                 )
             }
 
@@ -179,8 +185,8 @@ private fun FromSelectedTarget(
                     icon = Clock,
                     header = Res.string.estimated_time,
                     value = HumanReadable.duration(
-                        duration = Random.nextLong().seconds
-                    ) // TODO: TO RETRIEVE REAL
+                        duration = dashboardUiState.estimatedTime.seconds
+                    )
                 )
             }
         }
@@ -193,6 +199,10 @@ private fun ToSelectedTarget(
     target: PlatformFile,
     onClick: () -> Unit
 ) {
+    val localDashboardScreen = LocalDashboardScreen.current
+    val viewModel = localDashboardScreen.viewModel
+    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+
     SelectedTargetCard(
         modifier = modifier,
         onClick = onClick,
@@ -214,7 +224,7 @@ private fun ToSelectedTarget(
                 ) {
                     Row {
                         Text(
-                            text = "${Random.nextLong(10000000)}/", // TODO: TO RETRIEVE REAL,
+                            text = "${dashboardUiState.syncedFiles}/",
                             variant = TextVariant.H4,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -223,7 +233,7 @@ private fun ToSelectedTarget(
                         Text(
                             modifier = Modifier
                                 .align(Alignment.Bottom),
-                            text = Random.nextLong(10000000).toString(), // TODO: TO RETRIEVE REAL,
+                            text = dashboardUiState.totalFiles.toString(),
                             variant = TextVariant.Muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -240,7 +250,7 @@ private fun ToSelectedTarget(
                     header = Res.string.syncing_progress,
                 ) {
                     Progress(
-                        progress = Random.nextFloat(),
+                        progress = dashboardUiState.syncingProgress,
                         animation = ProgressAnimation.Tween,
                     )
                 }
@@ -250,7 +260,7 @@ private fun ToSelectedTarget(
                 StatInfo(
                     icon = FilePlus,
                     header = Res.string.added_files,
-                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                    value = dashboardUiState.addedFiles
                 )
             }
 
@@ -258,7 +268,7 @@ private fun ToSelectedTarget(
                 StatInfo(
                     icon = FileMinus,
                     header = Res.string.removed_files,
-                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                    value = dashboardUiState.removedFiles
                 )
             }
         }
