@@ -3,13 +3,14 @@
 package com.tecknobit.lsync.ui.screens.dashboard.components
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +29,14 @@ import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import com.tecknobit.lsync.ui.theme.icons.Clock
+import com.tecknobit.lsync.ui.theme.icons.FileMinus
+import com.tecknobit.lsync.ui.theme.icons.FilePlus
+import com.tecknobit.lsync.ui.theme.icons.Files
 import com.tecknobit.lsync.ui.theme.icons.FolderOpen
+import com.tecknobit.lsync.ui.theme.icons.IconRotateClockwise2
+import com.tecknobit.lsync.ui.theme.icons.Package
+import com.tecknobit.lsync.ui.theme.icons.TablerProgress
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.PickerResultLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberDirectoryPickerLauncher
@@ -39,6 +47,7 @@ import lsync.shared.generated.resources.estimated_time
 import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.size_amount
 import lsync.shared.generated.resources.synced_file
+import lsync.shared.generated.resources.syncing_progress
 import lsync.shared.generated.resources.total_files
 import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.DrawableResource
@@ -48,6 +57,8 @@ import zed.rainxch.rikkaui.components.ui.card.CardColorValues
 import zed.rainxch.rikkaui.components.ui.card.CardContent
 import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.card.CardVariant
+import zed.rainxch.rikkaui.components.ui.progress.Progress
+import zed.rainxch.rikkaui.components.ui.progress.ProgressAnimation
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
@@ -136,24 +147,43 @@ private fun FromSelectedTarget(
         onClick = onClick,
         target = target
     ) {
-        StatInfo(
-            header = Res.string.total_files,
-            value = Random.nextLong() // TODO: TO RETRIEVE REAL
-        )
+        LazyVerticalGrid(
+            modifier = Modifier
+                .animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            columns = GridCells.Adaptive(
+                minSize = 200.dp
+            )
+        ) {
+            item {
+                StatInfo(
+                    icon = Files,
+                    header = Res.string.total_files,
+                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                )
+            }
 
-        StatInfo(
-            header = Res.string.size_amount,
-            value = HumanReadable.fileSize(
-                bytes = Random.nextLong()
-            ) // TODO: TO RETRIEVE REAL
-        )
+            item {
+                StatInfo(
+                    icon = Package,
+                    header = Res.string.size_amount,
+                    value = HumanReadable.fileSize(
+                        bytes = Random.nextLong(100000000)
+                    ) // TODO: TO RETRIEVE REAL
+                )
+            }
 
-        StatInfo(
-            header = Res.string.estimated_time,
-            value = HumanReadable.duration(
-                duration = Random.nextLong().seconds
-            ) // TODO: TO RETRIEVE REAL
-        )
+            item {
+                StatInfo(
+                    icon = Clock,
+                    header = Res.string.estimated_time,
+                    value = HumanReadable.duration(
+                        duration = Random.nextLong().seconds
+                    ) // TODO: TO RETRIEVE REAL
+                )
+            }
+        }
     }
 }
 
@@ -168,20 +198,70 @@ private fun ToSelectedTarget(
         onClick = onClick,
         target = target
     ) {
-        StatInfo(
-            header = Res.string.synced_file,
-            value = Random.nextLong() // TODO: TO RETRIEVE REAL
-        )
+        LazyVerticalGrid(
+            modifier = Modifier
+                .animateContentSize(),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            columns = GridCells.Adaptive(
+                minSize = 200.dp
+            )
+        ) {
+            item {
+                DynamicStatInfo(
+                    icon = IconRotateClockwise2,
+                    header = Res.string.synced_file,
+                ) {
+                    Row {
+                        Text(
+                            text = "${Random.nextLong(10000000)}/", // TODO: TO RETRIEVE REAL,
+                            variant = TextVariant.H4,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
 
-        StatInfo(
-            header = Res.string.added_files,
-            value = Random.nextLong() // TODO: TO RETRIEVE REAL
-        )
+                        Text(
+                            modifier = Modifier
+                                .align(Alignment.Bottom),
+                            text = Random.nextLong(10000000).toString(), // TODO: TO RETRIEVE REAL,
+                            variant = TextVariant.Muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
 
-        StatInfo(
-            header = Res.string.removed_files,
-            value = Random.nextLong() // TODO: TO RETRIEVE REAL
-        )
+            item {
+                DynamicStatInfo(
+                    modifier = Modifier
+                        .fillMaxHeight(),
+                    icon = TablerProgress,
+                    header = Res.string.syncing_progress,
+                ) {
+                    Progress(
+                        progress = Random.nextFloat(),
+                        animation = ProgressAnimation.Tween,
+                    )
+                }
+            }
+
+            item {
+                StatInfo(
+                    icon = FilePlus,
+                    header = Res.string.added_files,
+                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                )
+            }
+
+            item {
+                StatInfo(
+                    icon = FileMinus,
+                    header = Res.string.removed_files,
+                    value = Random.nextLong(100000000) // TODO: TO RETRIEVE REAL
+                )
+            }
+        }
     }
 }
 
@@ -219,12 +299,7 @@ private fun SelectedTargetCard(
         }
 
         CardContent {
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                content = infoContent
-            )
+            infoContent()
         }
     }
 }

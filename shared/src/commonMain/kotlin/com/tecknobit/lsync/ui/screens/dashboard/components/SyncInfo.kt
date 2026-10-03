@@ -1,10 +1,25 @@
 package com.tecknobit.lsync.ui.screens.dashboard.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcore.annotations.Implementation
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.card.Card
+import zed.rainxch.rikkaui.components.ui.card.CardContent
+import zed.rainxch.rikkaui.components.ui.card.CardHeader
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
@@ -12,34 +27,84 @@ import zed.rainxch.rikkaui.foundation.RikkaTheme
 @Composable
 fun StatInfo(
     modifier: Modifier = Modifier,
+    icon: ImageVector,
     header: StringResource,
-    value: Long
+    value: Any,
 ) {
-    StatInfo(
+    StatInfoImpl(
         modifier = modifier,
+        icon = icon,
+        header = header
+    ) {
+        Text(
+            text = value.toString(),
+            variant = TextVariant.H4,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun DynamicStatInfo(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    header: StringResource,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    StatInfoImpl(
+        modifier = modifier,
+        icon = icon,
         header = header,
-        value = value.toString()
+        content = {
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Center,
+                content = content
+            )
+        }
     )
 }
 
 @Composable
-fun StatInfo(
+@Implementation
+private fun StatInfoImpl(
     modifier: Modifier = Modifier,
+    icon: ImageVector,
     header: StringResource,
-    value: String
+    content: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = modifier
-    ) {
-        Text(
-            text = stringResource(header),
-            variant = TextVariant.Small,
-            color = RikkaTheme.colors.primary
-        )
+    val headerText = stringResource(header)
+    val contentColor = RikkaTheme.colors.primary
 
-        Text(
-            text = value,
-            variant = TextVariant.H4,
-        )
+    Card(
+        modifier = modifier
+            .height(100.dp)
+    ) {
+        CardHeader {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = headerText,
+                    tint = contentColor
+                )
+
+                Text(
+                    text = headerText,
+                    variant = TextVariant.Small,
+                    color = contentColor
+                )
+            }
+        }
+
+        CardContent {
+            content()
+        }
     }
 }
