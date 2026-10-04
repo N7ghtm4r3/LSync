@@ -118,7 +118,7 @@ private fun HorizontalSyncDevices(
         ) { _, device, position ->
             DeviceDetail(
                 modifier = Modifier
-                    .width((cardWidth / 2) - 10.dp),
+                    .width((cardWidth / 2) - 5.dp),
                 position = position,
                 device = device
             )

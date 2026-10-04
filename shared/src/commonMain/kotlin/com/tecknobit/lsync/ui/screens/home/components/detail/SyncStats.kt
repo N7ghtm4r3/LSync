@@ -27,7 +27,7 @@ fun SyncStats(
     LazyVerticalGrid(
         modifier = modifier
             .fillMaxWidth(),
-        columns = GridCells.FixedSize(400.dp),
+        columns = GridCells.Adaptive(375.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(
