@@ -146,7 +146,7 @@ private fun FromSelectedTarget(
 ) {
     val localDashboardScreen = LocalDashboardScreen.current
     val viewModel = localDashboardScreen.viewModel
-    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+    val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
 
     SelectedTargetCard(
         modifier = modifier,
@@ -166,7 +166,7 @@ private fun FromSelectedTarget(
                 StatInfo(
                     icon = Files,
                     header = Res.string.total_files,
-                    value = dashboardUiState.totalFiles
+                    value = syncingState.totalFiles
                 )
             }
 
@@ -175,7 +175,7 @@ private fun FromSelectedTarget(
                     icon = Package,
                     header = Res.string.size_amount,
                     value = HumanReadable.fileSize(
-                        bytes = dashboardUiState.sizeAmount
+                        bytes = syncingState.sizeAmount
                     )
                 )
             }
@@ -185,7 +185,7 @@ private fun FromSelectedTarget(
                     icon = Clock,
                     header = Res.string.estimated_time,
                     value = HumanReadable.duration(
-                        duration = dashboardUiState.estimatedTime.seconds
+                        duration = syncingState.estimatedTime.seconds
                     )
                 )
             }
@@ -201,7 +201,7 @@ private fun ToSelectedTarget(
 ) {
     val localDashboardScreen = LocalDashboardScreen.current
     val viewModel = localDashboardScreen.viewModel
-    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+    val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
 
     SelectedTargetCard(
         modifier = modifier,
@@ -224,7 +224,7 @@ private fun ToSelectedTarget(
                 ) {
                     Row {
                         Text(
-                            text = "${dashboardUiState.syncedFiles}/",
+                            text = "${syncingState.syncedFiles}/",
                             variant = TextVariant.H4,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -233,7 +233,7 @@ private fun ToSelectedTarget(
                         Text(
                             modifier = Modifier
                                 .align(Alignment.Bottom),
-                            text = dashboardUiState.totalFiles.toString(),
+                            text = syncingState.totalFiles.toString(),
                             variant = TextVariant.Muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -250,7 +250,7 @@ private fun ToSelectedTarget(
                     header = Res.string.syncing_progress,
                 ) {
                     Progress(
-                        progress = dashboardUiState.syncingProgress,
+                        progress = syncingState.syncingProgress,
                         animation = ProgressAnimation.Tween,
                     )
                 }
@@ -260,7 +260,7 @@ private fun ToSelectedTarget(
                 StatInfo(
                     icon = FilePlus,
                     header = Res.string.added_files,
-                    value = dashboardUiState.addedFiles
+                    value = syncingState.addedFiles
                 )
             }
 
@@ -268,7 +268,7 @@ private fun ToSelectedTarget(
                 StatInfo(
                     icon = FileMinus,
                     header = Res.string.removed_files,
-                    value = dashboardUiState.removedFiles
+                    value = syncingState.removedFiles
                 )
             }
         }

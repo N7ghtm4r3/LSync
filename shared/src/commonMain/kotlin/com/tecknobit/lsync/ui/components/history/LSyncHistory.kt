@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcompose.annotations.EmptyStateComponent
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.LSyncHistoryRecord
@@ -62,6 +63,7 @@ fun LSyncHistory(
 }
 
 @Composable
+@EmptyStateComponent
 private fun NoHistoryAvailable() {
     val title = stringResource(Res.string.no_syncs_available)
 

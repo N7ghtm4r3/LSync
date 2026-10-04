@@ -1,29 +1,42 @@
 package com.tecknobit.lsync.ui.screens.dashboard.presentation
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
-import com.tecknobit.lsync.ui.screens.dashboard.states.DashboardUiState
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
 ) {
 
-    private val _dashboardUiState = MutableStateFlow(
-        value = DashboardUiState()
+    private val _syncingState = MutableStateFlow(
+        value = SyncingState()
     )
-    val dashboardUiState = _dashboardUiState.asStateFlow()
+    val syncingState = _syncingState.asStateFlow()
+
+    var fromTarget: PlatformFile? = null
+
+    var toTarget: PlatformFile? = null
 
     fun fromTargetSelected(
         fromTarget: PlatformFile,
     ) {
-        _dashboardUiState.update {
+        this.fromTarget = fromTarget
+
+        _syncingState.update {
             it.copy(
-                totalFiles = Random.nextLong(1000000),
+                totalFiles = Random.nextLong(2000),
                 sizeAmount = Random.nextLong(1000000),
                 estimatedTime = Random.nextLong(1000000)
             )
@@ -33,20 +46,57 @@ class DashboardScreenViewModel : EquinoxViewModel(
     fun toTargetSelected(
         toTarget: PlatformFile,
     ) {
-        /* no-op */
+        this.toTarget = toTarget
     }
 
     fun startSync(
         fromTarget: PlatformFile,
         toTarget: PlatformFile,
     ) {
-        _dashboardUiState.update {
+        viewModelScope.launch {
+            fakeLogic()
+        }
+    }
+
+    // TODO: TO REMOVE
+    private suspend fun fakeLogic() {
+        val times = Random.nextInt(10)
+        var j = 0
+
+        while (j < times) {
+            _syncingState.update {
+                it.copy(
+                    syncedFiles = it.syncedFiles + Random.nextLong(100),
+                    addedFiles = it.addedFiles + Random.nextLong(100),
+                    removedFiles = it.removedFiles + Random.nextLong(100),
+                    isSyncing = true
+                )
+            }
+
+            j++
+            delay(1.seconds)
+        }
+
+        _syncingState.update {
             it.copy(
-                syncedFiles = Random.nextLong(1000000),
-                syncingProgress = Random.nextFloat(),
-                addedFiles = Random.nextLong(1000000),
-                removedFiles = Random.nextLong(1000000),
-                isSyncing = true
+                syncedFiles = it.totalFiles,
+                isSyncing = false,
+                status = if (Random.nextBoolean())
+                    SUCCESS
+                else
+                    FAILED
+            )
+        }
+    }
+
+    fun retry() {
+        _syncingState.update {
+            it.copy(
+                syncedFiles = 0,
+                addedFiles = 0,
+                removedFiles = 0,
+                isSyncing = false,
+                status = PENDING
             )
         }
     }

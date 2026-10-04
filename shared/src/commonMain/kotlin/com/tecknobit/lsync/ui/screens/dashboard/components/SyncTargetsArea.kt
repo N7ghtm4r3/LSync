@@ -1,5 +1,10 @@
 package com.tecknobit.lsync.ui.screens.dashboard.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.retain.retain
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
@@ -44,12 +50,14 @@ import zed.rainxch.rikkaui.components.ui.fab.FabSize
 fun SyncTargetsArea(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues,
+    initialFromTarget: PlatformFile? = null,
+    initialToTarget: PlatformFile? = null,
     onFromTargetSelected: (PlatformFile) -> Unit,
     onToTargetSelected: (PlatformFile) -> Unit,
     onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
-    val fromTarget = retain { mutableStateOf<PlatformFile?>(null) }
-    val toTarget = retain { mutableStateOf<PlatformFile?>(null) }
+    val fromTarget = retain { mutableStateOf<PlatformFile?>(initialFromTarget) }
+    val toTarget = retain { mutableStateOf<PlatformFile?>(initialToTarget) }
     val syncAvailable = canBeSync(
         fromTarget = fromTarget,
         toTarget = toTarget
@@ -115,10 +123,10 @@ private fun canBeSync(
 ): Boolean {
     val localDashboardScreen = LocalDashboardScreen.current
     val viewModel = localDashboardScreen.viewModel
-    val dashboardUiState by viewModel.dashboardUiState.collectAsStateWithLifecycle()
+    val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
 
-    val isSyncing = dashboardUiState.isSyncing
-    val isCompleted = dashboardUiState.isSyncingCompleted
+    val isSyncing = syncingState.isSyncing
+    val isCompleted = syncingState.isSyncingCompleted
     val areTargetsSelected = fromTarget.value != null && toTarget.value != null
     val areTargetsDifferent = fromTarget.value != toTarget.value
 
@@ -275,7 +283,30 @@ private fun SyncIndicator(
     syncAvailable: Boolean,
     onSync: () -> Unit
 ) {
+    val localDashboardScreen = LocalDashboardScreen.current
+    val viewModel = localDashboardScreen.viewModel
+    val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
+
+    val infiniteTransition = rememberInfiniteTransition()
+    val angle by infiniteTransition.animateFloat(
+        initialValue = 0F,
+        targetValue = 360F,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = 2000,
+                easing = LinearEasing
+            )
+        )
+    )
+
     Fab(
+        modifier = Modifier
+            .graphicsLayer {
+                rotationZ = if (syncingState.isSyncing)
+                    angle
+                else
+                    0f
+            },
         label = stringResource(Res.string.select_targets_for_the_sync),
         icon = FluentuiSystemIconsArrowSync,
         enabled = syncAvailable,

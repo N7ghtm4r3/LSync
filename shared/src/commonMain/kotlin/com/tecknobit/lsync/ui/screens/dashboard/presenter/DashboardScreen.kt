@@ -2,14 +2,19 @@
 
 package com.tecknobit.lsync.ui.screens.dashboard.presenter
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tecknobit.equinoxcompose.components.ColumnContainer
 import com.tecknobit.equinoxcompose.session.screens.EquinoxScreen
 import com.tecknobit.lsync.ui.components.LSyncScaffold
+import com.tecknobit.lsync.ui.screens.dashboard.components.SyncStatus
 import com.tecknobit.lsync.ui.screens.dashboard.components.SyncTargetsArea
 import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenViewModel
 import com.tecknobit.lsync.ui.screens.dashboard.providers.DashboardScreenProvider
@@ -23,6 +28,8 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
 
     @Composable
     override fun ArrangeScreenContent() {
+        val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
+
         DashboardScreenProvider(
             viewModel = viewModel
         ) {
@@ -34,25 +41,42 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
                         .fillMaxHeight(),
                     verticalArrangement = Arrangement.Center
                 ) {
-                    SyncTargetsArea(
-                        paddingValues = paddingValues,
-                        onFromTargetSelected = { fromTarget: PlatformFile ->
-                            viewModel.fromTargetSelected(
-                                fromTarget = fromTarget
+                    AnimatedContent(
+                        targetState = syncingState.isSyncingCompleted
+                    ) { isSyncingCompleted ->
+                        if (isSyncingCompleted) {
+                            SyncStatus(
+                                modifier = Modifier
+                                    .padding(
+                                        top = paddingValues.calculateTopPadding()
+                                    ),
+                                viewModel = viewModel,
+                                status = syncingState.status
                             )
-                        },
-                        onToTargetSelected = { toTarget ->
-                            viewModel.toTargetSelected(
-                                toTarget = toTarget
+                        } else {
+                            SyncTargetsArea(
+                                paddingValues = paddingValues,
+                                initialFromTarget = viewModel.fromTarget,
+                                initialToTarget = viewModel.toTarget,
+                                onFromTargetSelected = { fromTarget: PlatformFile ->
+                                    viewModel.fromTargetSelected(
+                                        fromTarget = fromTarget
+                                    )
+                                },
+                                onToTargetSelected = { toTarget ->
+                                    viewModel.toTargetSelected(
+                                        toTarget = toTarget
+                                    )
+                                },
+                                onSync = { fromTarget, toTarget ->
+                                    viewModel.startSync(
+                                        fromTarget = fromTarget,
+                                        toTarget = toTarget
+                                    )
+                                },
                             )
-                        },
-                        onSync = { fromTarget, toTarget ->
-                            viewModel.startSync(
-                                fromTarget = fromTarget,
-                                toTarget = toTarget
-                            )
-                        },
-                    )
+                        }
+                    }
                 }
             }
         }

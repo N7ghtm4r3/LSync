@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcompose.annotations.EmptyStateComponent
 import com.tecknobit.equinoxcompose.annotations.ScreenSection
 import com.tecknobit.equinoxcompose.components.EmptyState
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
@@ -191,6 +192,7 @@ private fun PreviousSyncsHistory(
 }
 
 @Composable
+@EmptyStateComponent
 private fun NoLSyncAvailable() {
     val title = stringResource(Res.string.no_selected_lsync)
 
