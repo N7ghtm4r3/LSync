@@ -17,7 +17,7 @@ import lsync.shared.generated.resources.duration
 import lsync.shared.generated.resources.overwritten_files
 import lsync.shared.generated.resources.size
 import nl.jacobras.humanreadable.HumanReadable
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun SyncStats(
@@ -41,7 +41,7 @@ fun SyncStats(
                 icon = Clock,
                 title = Res.string.duration,
                 value = HumanReadable.duration(
-                    duration = stats.duration.minutes
+                    duration = stats.duration.milliseconds
                 )
             )
         }

@@ -19,6 +19,9 @@ data class SyncingState(
     var removedFiles: Long = 0,
     val isSyncing: Boolean = false,
     var status: SyncingStatus = SyncingStatus.PENDING,
+    var overwrittenFiles: Long = 0,
+    var startTimestamp: Long = 0,
+    var endTimestamp: Long = 0,
 ) {
 
     private companion object {
@@ -31,4 +34,5 @@ data class SyncingState(
 
     val isSyncingCompleted = syncingProgress == COMPLETED_SYNCING
 
+    val syncDurationMillis = endTimestamp - startTimestamp
 }

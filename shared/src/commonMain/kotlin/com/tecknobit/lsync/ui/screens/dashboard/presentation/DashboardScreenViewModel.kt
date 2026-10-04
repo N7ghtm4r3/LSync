@@ -3,11 +3,17 @@ package com.tecknobit.lsync.ui.screens.dashboard.presentation
 import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
+import com.tecknobit.equinoxcore.time.TimeFormatter
+import com.tecknobit.lsync.models.LSync
+import com.tecknobit.lsync.models.enums.DeviceType
+import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.name
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,12 +60,26 @@ class DashboardScreenViewModel : EquinoxViewModel(
         destinationTarget: PlatformFile,
     ) {
         viewModelScope.launch {
-            fakeLogic()
+            _syncingState.update {
+                it.copy(
+                    startTimestamp = TimeFormatter.currentTimestamp(),
+                    isSyncing = true
+                )
+            }
+
+            val syncSuccess = fakeLogic()
+            if (!syncSuccess)
+                return@launch
+
+            saveSync(
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget
+            )
         }
     }
 
     // TODO: TO REMOVE
-    private suspend fun fakeLogic() {
+    private suspend fun fakeLogic(): Boolean {
         val times = Random.nextInt(10)
         var j = 0
 
@@ -68,8 +88,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 it.copy(
                     syncedFiles = it.syncedFiles + Random.nextLong(100),
                     addedFiles = it.addedFiles + Random.nextLong(100),
-                    removedFiles = it.removedFiles + Random.nextLong(100),
-                    isSyncing = true
+                    removedFiles = it.removedFiles + Random.nextLong(100)
                 )
             }
 
@@ -84,9 +103,12 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 status = if (Random.nextBoolean())
                     SUCCESS
                 else
-                    FAILED
+                    FAILED,
+                endTimestamp = TimeFormatter.currentTimestamp()
             )
         }
+
+        return _syncingState.value.status == SUCCESS
     }
 
     fun retry() {
@@ -96,9 +118,47 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 addedFiles = 0,
                 removedFiles = 0,
                 isSyncing = false,
-                status = PENDING
+                status = PENDING,
+                startTimestamp = 0,
+                endTimestamp = 0
             )
         }
+    }
+
+    private suspend fun saveSync(
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile,
+    ) {
+        // TODO: TO RETRIEVE REAL VALUE
+        val syncDetails = _syncingState.value
+        val sync = LSync(
+            destinationDevice = LSync.SyncDevice(
+                deviceId = Random.nextLong().toHexString(),
+                deviceName = "DeviceName ${Random.nextLong(1000)}",
+                folder = destinationTarget.name,
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            ),
+            sourceDevice = LSync.SyncDevice(
+                deviceId = Random.nextLong().toHexString(),
+                deviceName = "DeviceName ${Random.nextLong(1000)}",
+                folder = sourceTarget.name,
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            ),
+            type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
+            stats = LSync.SyncStats(
+                duration = syncDetails.syncDurationMillis,
+                size = syncDetails.sizeAmount,
+                overwrittenFile = syncDetails.overwrittenFiles
+            ),
+            diff = LSync.SyncDiff(
+                addedFiles = syncDetails.addedFiles,
+                removedFiles = syncDetails.removedFiles
+            )
+        )
+
+        LSyncRepository.saveSync(
+            lSync = sync
+        )
     }
 
 }

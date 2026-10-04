@@ -15,6 +15,22 @@ data class LSync(
     val timestamp: Long
 ) {
 
+    constructor(
+        destinationDevice: SyncDevice,
+        sourceDevice: SyncDevice,
+        type: SyncType,
+        stats: SyncStats,
+        diff: SyncDiff,
+    ) : this(
+        id = "",
+        destinationDevice = destinationDevice,
+        sourceDevice = sourceDevice,
+        type = type,
+        stats = stats,
+        diff = diff,
+        timestamp = 0
+    )
+
     @Serializable
     data class SyncDevice(
         val deviceId: String,
