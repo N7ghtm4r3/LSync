@@ -17,10 +17,10 @@
         android:fillColor="#e6e6e6" />
     <path
         android:pathData="M498,555.45m-86.72,0a86.72,86.72 0,1 1,173.44 0a86.72,86.72 0,1 1,-173.44 0"
-        android:fillColor="#2563EB" />
+        android:fillColor="#EF4444" />
     <path
         android:pathData="M440.08,462.57a62.17,62.17 0,0 1,-56.8 -36.88L245.68,115.8A82.37,82.37 0,1 1,399.69 58.17l99.64,324.1a62.06,62.06 0,0 1,-59.26 80.31Z"
-        android:fillColor="#2563EB" />
+        android:fillColor="#EF4444" />
     <path
         android:pathData="M145.72,286.7l-8.03,30.6L107.09,311.28s12.04,-22.07 9.03,-32.11l29.6,7.53Z"
         android:fillColor="#ffb6b6" />

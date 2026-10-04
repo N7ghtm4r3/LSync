@@ -15,11 +15,13 @@ import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.NewPageProgressIndicator
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import com.tecknobit.lsync.ui.theme.isDarkTheme
 import io.github.ahmad_hamwi.compose.pagination.PaginatedLazyColumn
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.no_syncs_available
 import lsync.shared.generated.resources.undraw_files_missing_ntwe
+import lsync.shared.generated.resources.undraw_files_missing_ntwe_dark
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -71,12 +73,14 @@ private fun NoHistoryAvailable() {
         containerModifier = Modifier
             .fillMaxSize(),
         resourceSize = responsiveAssignment(
-            onExpandedSizeClass = { 275.dp },
-            onMediumSizeClass = { 225.dp },
-            onCompactSizeClass = { 200.dp }
+            onExpandedSizeClass = { 325.dp },
+            onMediumSizeClass = { 275.dp },
+            onCompactSizeClass = { 250.dp }
         ),
         verticalSpacing = 16.dp,
-        resource = Res.drawable.undraw_files_missing_ntwe,
+        lightResource = Res.drawable.undraw_files_missing_ntwe,
+        darkResource = Res.drawable.undraw_files_missing_ntwe_dark,
+        useDarkResource = isDarkTheme(),
         title = title,
         titleStyle = EmptyStateTitle,
         contentDescription = title

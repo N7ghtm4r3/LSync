@@ -17,13 +17,16 @@ import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import com.tecknobit.lsync.ui.theme.isDarkTheme
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.`continue`
 import lsync.shared.generated.resources.retry
-import lsync.shared.generated.resources.syncing_completed_failed
 import lsync.shared.generated.resources.syncing_completed_successfully
+import lsync.shared.generated.resources.syncing_failed
 import lsync.shared.generated.resources.undraw_certification
+import lsync.shared.generated.resources.undraw_certification_dark
 import lsync.shared.generated.resources.undraw_notify
+import lsync.shared.generated.resources.undraw_notify_dark
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -49,7 +52,7 @@ fun SyncStatus(
         }
 
         FAILED -> {
-            SyncCompletedFailed(
+            SyncFailed(
                 modifier = modifier,
                 viewModel = viewModel
             )
@@ -66,7 +69,8 @@ private fun SyncCompletedSuccessfully(
 ) {
     SyncStatusImpl(
         modifier = modifier,
-        resource = Res.drawable.undraw_certification,
+        lightResource = Res.drawable.undraw_certification,
+        darkResource = Res.drawable.undraw_certification_dark,
         titleRes = Res.string.syncing_completed_successfully,
         action = {
             Button(
@@ -82,7 +86,7 @@ private fun SyncCompletedSuccessfully(
 
 @Composable
 @EmptyStateComponent
-private fun SyncCompletedFailed(
+private fun SyncFailed(
     modifier: Modifier = Modifier,
     viewModel: DashboardScreenViewModel,
 ) {
@@ -93,8 +97,9 @@ private fun SyncCompletedFailed(
             onMediumSizeClass = { 275.dp },
             onCompactSizeClass = { 250.dp }
         ),
-        resource = Res.drawable.undraw_notify,
-        titleRes = Res.string.syncing_completed_failed,
+        lightResource = Res.drawable.undraw_notify,
+        darkResource = Res.drawable.undraw_notify_dark,
+        titleRes = Res.string.syncing_failed,
         action = {
             Button(
                 variant = ButtonVariant.Destructive,
@@ -120,7 +125,8 @@ private fun SyncStatusImpl(
         onMediumSizeClass = { 225.dp },
         onCompactSizeClass = { 200.dp }
     ),
-    resource: DrawableResource,
+    lightResource: DrawableResource,
+    darkResource: DrawableResource,
     titleRes: StringResource,
     action: @Composable () -> Unit,
 ) {
@@ -130,7 +136,9 @@ private fun SyncStatusImpl(
         containerModifier = modifier,
         resourceSize = size,
         verticalSpacing = 16.dp,
-        resource = resource,
+        lightResource = lightResource,
+        darkResource = darkResource,
+        useDarkResource = isDarkTheme(),
         title = title,
         titleStyle = EmptyStateTitle,
         contentDescription = title,

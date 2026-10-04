@@ -39,6 +39,7 @@ import com.tecknobit.lsync.ui.theme.icons.FolderOpen
 import com.tecknobit.lsync.ui.theme.icons.IconRotateClockwise2
 import com.tecknobit.lsync.ui.theme.icons.Package
 import com.tecknobit.lsync.ui.theme.icons.TablerProgress
+import com.tecknobit.lsync.ui.theme.isDarkTheme
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.PickerResultLauncher
 import io.github.vinceglb.filekit.dialogs.compose.rememberDirectoryPickerLauncher
@@ -73,7 +74,8 @@ fun SyncTargetSelector(
     syncType: SyncType,
     title: String,
     initialSelectedTarget: PlatformFile? = null,
-    unselectedTargetResource: DrawableResource,
+    unselectedTargetLightResource: DrawableResource,
+    unselectedTargetDarkResource: DrawableResource,
     unselectedTargetResourceSize: Dp = responsiveAssignment(
         onExpandedSizeClass = { 275.dp },
         onMediumSizeClass = { 225.dp },
@@ -105,7 +107,8 @@ fun SyncTargetSelector(
         } else {
             UnselectedTarget(
                 title = title,
-                resource = unselectedTargetResource,
+                lightResource = unselectedTargetLightResource,
+                darkResource = unselectedTargetDarkResource,
                 size = unselectedTargetResourceSize,
                 onClick = { launcher.launch() }
             )
@@ -318,7 +321,8 @@ private fun SelectedTargetCard(
 private fun UnselectedTarget(
     modifier: Modifier = Modifier,
     title: String,
-    resource: DrawableResource,
+    lightResource: DrawableResource,
+    darkResource: DrawableResource,
     size: Dp,
     onClick: () -> Unit
 ) {
@@ -331,7 +335,9 @@ private fun UnselectedTarget(
                 .fillMaxSize(),
             resourceSize = size,
             verticalSpacing = 16.dp,
-            resource = resource,
+            useDarkResource = isDarkTheme(),
+            lightResource = lightResource,
+            darkResource = darkResource,
             title = title,
             titleStyle = EmptyStateTitle,
             contentDescription = title

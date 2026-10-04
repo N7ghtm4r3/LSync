@@ -30,7 +30,7 @@
     <string name="synced_file">Synced file</string>
     <string name="syncing_progress">Syncing progress</string>
     <string name="syncing_completed_successfully">Syncing completed successfully</string>
-    <string name="syncing_completed_failed">Syncing completed failed</string>
+    <string name="syncing_failed">Syncing failed</string>
     <string name="retry">Retry</string>
     <string name="continue">Continue</string>
 </resources>

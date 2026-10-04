@@ -23,6 +23,7 @@ import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.Section
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
+import com.tecknobit.lsync.ui.theme.isDarkTheme
 import kotlinx.coroutines.delay
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.devices
@@ -31,6 +32,7 @@ import lsync.shared.generated.resources.no_selected_lsync
 import lsync.shared.generated.resources.previous_syncs
 import lsync.shared.generated.resources.stats
 import lsync.shared.generated.resources.undraw_document_review_lfir
+import lsync.shared.generated.resources.undraw_document_review_lfir_dark
 import org.jetbrains.compose.resources.stringResource
 import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
@@ -209,7 +211,9 @@ private fun NoLSyncAvailable() {
             onCompactSizeClass = { 225.dp }
         ),
         verticalSpacing = 16.dp,
-        resource = Res.drawable.undraw_document_review_lfir,
+        lightResource = Res.drawable.undraw_document_review_lfir,
+        darkResource = Res.drawable.undraw_document_review_lfir_dark,
+        useDarkResource = isDarkTheme(),
         title = title,
         titleStyle = EmptyStateTitle,
         contentDescription = title

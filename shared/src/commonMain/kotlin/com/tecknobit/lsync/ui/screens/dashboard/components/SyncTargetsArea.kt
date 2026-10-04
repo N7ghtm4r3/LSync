@@ -40,7 +40,9 @@ import lsync.shared.generated.resources.from
 import lsync.shared.generated.resources.select_targets_for_the_sync
 import lsync.shared.generated.resources.to
 import lsync.shared.generated.resources.undraw_download
+import lsync.shared.generated.resources.undraw_download_dark
 import lsync.shared.generated.resources.undraw_upload
+import lsync.shared.generated.resources.undraw_upload_dark
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.components.ui.fab.Fab
 import zed.rainxch.rikkaui.components.ui.fab.FabSize
@@ -169,7 +171,8 @@ private fun HorizontalSyncTargetsArea(
             syncType = SyncType.SOURCE,
             initialSelectedTarget = fromTarget.value,
             title = stringResource(Res.string.from),
-            unselectedTargetResource = Res.drawable.undraw_upload,
+            unselectedTargetLightResource = Res.drawable.undraw_upload,
+            unselectedTargetDarkResource = Res.drawable.undraw_upload_dark,
             onTargetSelected = { target ->
                 fromTarget.value = target
 
@@ -195,7 +198,8 @@ private fun HorizontalSyncTargetsArea(
             syncType = SyncType.DESTINATION,
             initialSelectedTarget = toTarget.value,
             title = stringResource(Res.string.to),
-            unselectedTargetResource = Res.drawable.undraw_download,
+            unselectedTargetLightResource = Res.drawable.undraw_download,
+            unselectedTargetDarkResource = Res.drawable.undraw_download_dark,
             onTargetSelected = { target ->
                 toTarget.value = target
 
@@ -239,7 +243,8 @@ private fun VerticalSyncTargetsArea(
             syncType = SyncType.SOURCE,
             initialSelectedTarget = fromTarget.value,
             title = stringResource(Res.string.from),
-            unselectedTargetResource = Res.drawable.undraw_upload,
+            unselectedTargetLightResource = Res.drawable.undraw_upload,
+            unselectedTargetDarkResource = Res.drawable.undraw_upload_dark,
             onTargetSelected = { target ->
                 fromTarget.value = target
 
@@ -267,7 +272,8 @@ private fun VerticalSyncTargetsArea(
             syncType = SyncType.DESTINATION,
             initialSelectedTarget = toTarget.value,
             title = stringResource(Res.string.to),
-            unselectedTargetResource = Res.drawable.undraw_download,
+            unselectedTargetLightResource = Res.drawable.undraw_download,
+            unselectedTargetDarkResource = Res.drawable.undraw_download_dark,
             onTargetSelected = { target ->
                 toTarget.value = target
 
