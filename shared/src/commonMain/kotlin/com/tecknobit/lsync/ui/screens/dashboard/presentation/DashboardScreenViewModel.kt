@@ -25,14 +25,14 @@ class DashboardScreenViewModel : EquinoxViewModel(
     )
     val syncingState = _syncingState.asStateFlow()
 
-    var fromTarget: PlatformFile? = null
+    var sourceTarget: PlatformFile? = null
 
-    var toTarget: PlatformFile? = null
+    var destinationTarget: PlatformFile? = null
 
-    fun fromTargetSelected(
-        fromTarget: PlatformFile,
+    fun sourceTargetSelected(
+        sourceTarget: PlatformFile,
     ) {
-        this.fromTarget = fromTarget
+        this.sourceTarget = sourceTarget
 
         _syncingState.update {
             it.copy(
@@ -43,15 +43,15 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
-    fun toTargetSelected(
-        toTarget: PlatformFile,
+    fun destinationTargetSelected(
+        destinationTarget: PlatformFile,
     ) {
-        this.toTarget = toTarget
+        this.destinationTarget = destinationTarget
     }
 
     fun startSync(
-        fromTarget: PlatformFile,
-        toTarget: PlatformFile,
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile,
     ) {
         viewModelScope.launch {
             fakeLogic()

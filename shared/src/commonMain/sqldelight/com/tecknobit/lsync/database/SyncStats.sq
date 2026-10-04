@@ -6,3 +6,6 @@ CREATE TABLE SyncStats(
     overwrittenFile INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (syncId) REFERENCES Synchronization(id) ON DELETE CASCADE
 );
+
+saveStats:
+INSERT INTO SyncStats(id, syncId, duration, size, overwrittenFile) VALUES (:id, :syncId, :duration, :size, :overwrittenFile);

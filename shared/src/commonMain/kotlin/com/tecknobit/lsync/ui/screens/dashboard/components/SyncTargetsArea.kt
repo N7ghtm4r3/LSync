@@ -52,17 +52,17 @@ import zed.rainxch.rikkaui.components.ui.fab.FabSize
 fun SyncTargetsArea(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues,
-    initialFromTarget: PlatformFile? = null,
-    initialToTarget: PlatformFile? = null,
-    onFromTargetSelected: (PlatformFile) -> Unit,
-    onToTargetSelected: (PlatformFile) -> Unit,
+    initialSourceTarget: PlatformFile? = null,
+    initialDestinationTarget: PlatformFile? = null,
+    onSourceTargetSelected: (PlatformFile) -> Unit,
+    onDestinationTargetSelected: (PlatformFile) -> Unit,
     onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
-    val fromTarget = retain { mutableStateOf<PlatformFile?>(initialFromTarget) }
-    val toTarget = retain { mutableStateOf<PlatformFile?>(initialToTarget) }
+    val sourceTarget = retain { mutableStateOf<PlatformFile?>(initialSourceTarget) }
+    val destinationTarget = retain { mutableStateOf<PlatformFile?>(initialDestinationTarget) }
     val syncAvailable = canBeSync(
-        fromTarget = fromTarget,
-        toTarget = toTarget
+        sourceTarget = sourceTarget,
+        destinationTarget = destinationTarget
     )
 
     ResponsiveContent(
@@ -70,11 +70,11 @@ fun SyncTargetsArea(
             HorizontalSyncTargetsArea(
                 modifier = modifier,
                 paddingValues = paddingValues,
-                fromTarget = fromTarget,
-                toTarget = toTarget,
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget,
                 syncAvailable = syncAvailable,
-                onFromTargetSelected = onFromTargetSelected,
-                onToTargetSelected = onToTargetSelected,
+                onSourceTargetSelected = onSourceTargetSelected,
+                onDestinationTargetSelected = onDestinationTargetSelected,
                 onSync = onSync
             )
         },
@@ -82,11 +82,11 @@ fun SyncTargetsArea(
             VerticalSyncTargetsArea(
                 modifier = modifier,
                 paddingValues = paddingValues,
-                fromTarget = fromTarget,
-                toTarget = toTarget,
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget,
                 syncAvailable = syncAvailable,
-                onFromTargetSelected = onFromTargetSelected,
-                onToTargetSelected = onToTargetSelected,
+                onSourceTargetSelected = onSourceTargetSelected,
+                onDestinationTargetSelected = onDestinationTargetSelected,
                 onSync = onSync
             )
         },
@@ -94,11 +94,11 @@ fun SyncTargetsArea(
             HorizontalSyncTargetsArea(
                 modifier = modifier,
                 paddingValues = paddingValues,
-                fromTarget = fromTarget,
-                toTarget = toTarget,
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget,
                 syncAvailable = syncAvailable,
-                onFromTargetSelected = onFromTargetSelected,
-                onToTargetSelected = onToTargetSelected,
+                onSourceTargetSelected = onSourceTargetSelected,
+                onDestinationTargetSelected = onDestinationTargetSelected,
                 onSync = onSync
             )
         },
@@ -106,11 +106,11 @@ fun SyncTargetsArea(
             VerticalSyncTargetsArea(
                 modifier = modifier,
                 paddingValues = paddingValues,
-                fromTarget = fromTarget,
-                toTarget = toTarget,
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget,
                 syncAvailable = syncAvailable,
-                onFromTargetSelected = onFromTargetSelected,
-                onToTargetSelected = onToTargetSelected,
+                onSourceTargetSelected = onSourceTargetSelected,
+                onDestinationTargetSelected = onDestinationTargetSelected,
                 onSync = onSync
             )
         }
@@ -120,8 +120,8 @@ fun SyncTargetsArea(
 @Composable
 // TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 private fun canBeSync(
-    fromTarget: MutableState<PlatformFile?>,
-    toTarget: MutableState<PlatformFile?>,
+    sourceTarget: MutableState<PlatformFile?>,
+    destinationTarget: MutableState<PlatformFile?>,
 ): Boolean {
     val localDashboardScreen = LocalDashboardScreen.current
     val viewModel = localDashboardScreen.viewModel
@@ -129,8 +129,8 @@ private fun canBeSync(
 
     val isSyncing = syncingState.isSyncing
     val isCompleted = syncingState.isSyncingCompleted
-    val areTargetsSelected = fromTarget.value != null && toTarget.value != null
-    val areTargetsDifferent = fromTarget.value != toTarget.value
+    val areTargetsSelected = sourceTarget.value != null && destinationTarget.value != null
+    val areTargetsDifferent = sourceTarget.value != destinationTarget.value
 
     return !isSyncing && !isCompleted && areTargetsSelected && areTargetsDifferent
 }
@@ -140,11 +140,11 @@ private fun canBeSync(
 private fun HorizontalSyncTargetsArea(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues,
-    fromTarget: MutableState<PlatformFile?>,
-    toTarget: MutableState<PlatformFile?>,
+    sourceTarget: MutableState<PlatformFile?>,
+    destinationTarget: MutableState<PlatformFile?>,
     syncAvailable: Boolean,
-    onFromTargetSelected: (PlatformFile) -> Unit,
-    onToTargetSelected: (PlatformFile) -> Unit,
+    onSourceTargetSelected: (PlatformFile) -> Unit,
+    onDestinationTargetSelected: (PlatformFile) -> Unit,
     onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
     val fractionalHeight = responsiveAssignment(
@@ -169,14 +169,14 @@ private fun HorizontalSyncTargetsArea(
                 .weight(1.8f)
                 .fillMaxHeight(fractionalHeight),
             syncType = SyncType.SOURCE,
-            initialSelectedTarget = fromTarget.value,
+            initialSelectedTarget = sourceTarget.value,
             title = stringResource(Res.string.from),
             unselectedTargetLightResource = Res.drawable.undraw_upload,
             unselectedTargetDarkResource = Res.drawable.undraw_upload_dark,
             onTargetSelected = { target ->
-                fromTarget.value = target
+                sourceTarget.value = target
 
-                onFromTargetSelected(target)
+                onSourceTargetSelected(target)
             }
         )
 
@@ -185,8 +185,8 @@ private fun HorizontalSyncTargetsArea(
             syncAvailable = syncAvailable,
             onSync = {
                 onSync(
-                    fromTarget.value!!,
-                    toTarget.value!!
+                    sourceTarget.value!!,
+                    destinationTarget.value!!
                 )
             }
         )
@@ -196,14 +196,14 @@ private fun HorizontalSyncTargetsArea(
                 .weight(1.8f)
                 .fillMaxHeight(fractionalHeight),
             syncType = SyncType.DESTINATION,
-            initialSelectedTarget = toTarget.value,
+            initialSelectedTarget = destinationTarget.value,
             title = stringResource(Res.string.to),
             unselectedTargetLightResource = Res.drawable.undraw_download,
             unselectedTargetDarkResource = Res.drawable.undraw_download_dark,
             onTargetSelected = { target ->
-                toTarget.value = target
+                destinationTarget.value = target
 
-                onToTargetSelected(target)
+                onDestinationTargetSelected(target)
             }
         )
     }
@@ -214,11 +214,11 @@ private fun HorizontalSyncTargetsArea(
 private fun VerticalSyncTargetsArea(
     modifier: Modifier = Modifier,
     paddingValues: PaddingValues,
-    fromTarget: MutableState<PlatformFile?>,
-    toTarget: MutableState<PlatformFile?>,
+    sourceTarget: MutableState<PlatformFile?>,
+    destinationTarget: MutableState<PlatformFile?>,
     syncAvailable: Boolean,
-    onFromTargetSelected: (PlatformFile) -> Unit,
-    onToTargetSelected: (PlatformFile) -> Unit,
+    onSourceTargetSelected: (PlatformFile) -> Unit,
+    onDestinationTargetSelected: (PlatformFile) -> Unit,
     onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
     Column(
@@ -241,14 +241,14 @@ private fun VerticalSyncTargetsArea(
                     max = 200.dp
                 ),
             syncType = SyncType.SOURCE,
-            initialSelectedTarget = fromTarget.value,
+            initialSelectedTarget = sourceTarget.value,
             title = stringResource(Res.string.from),
             unselectedTargetLightResource = Res.drawable.undraw_upload,
             unselectedTargetDarkResource = Res.drawable.undraw_upload_dark,
             onTargetSelected = { target ->
-                fromTarget.value = target
+                sourceTarget.value = target
 
-                onFromTargetSelected(target)
+                onSourceTargetSelected(target)
             }
         )
 
@@ -256,8 +256,8 @@ private fun VerticalSyncTargetsArea(
             syncAvailable = syncAvailable,
             onSync = {
                 onSync(
-                    fromTarget.value!!,
-                    toTarget.value!!
+                    sourceTarget.value!!,
+                    destinationTarget.value!!
                 )
             }
         )
@@ -270,14 +270,14 @@ private fun VerticalSyncTargetsArea(
                     max = 200.dp
                 ),
             syncType = SyncType.DESTINATION,
-            initialSelectedTarget = toTarget.value,
+            initialSelectedTarget = destinationTarget.value,
             title = stringResource(Res.string.to),
             unselectedTargetLightResource = Res.drawable.undraw_download,
             unselectedTargetDarkResource = Res.drawable.undraw_download_dark,
             onTargetSelected = { target ->
-                toTarget.value = target
+                destinationTarget.value = target
 
-                onToTargetSelected(target)
+                onDestinationTargetSelected(target)
             }
         )
     }

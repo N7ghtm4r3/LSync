@@ -8,3 +8,9 @@ CREATE TABLE SyncDevice (
     type TEXT AS DeviceType NOT NULL,
     FOREIGN KEY (syncId) REFERENCES Synchronization(id) ON DELETE CASCADE
 );
+
+saveSyncDevices:
+INSERT INTO SyncDevice(id, syncId, name, folder, type) VALUES
+(:sourceId, :syncId, :sourceName, :sourceFolder, :sourceType),
+ (:destinationId, :syncId, :destinationName, :destinationFolder, :destinationType)
+ ;

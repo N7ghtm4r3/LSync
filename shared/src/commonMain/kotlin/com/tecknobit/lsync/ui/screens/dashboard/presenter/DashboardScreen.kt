@@ -56,22 +56,22 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
                         } else {
                             SyncTargetsArea(
                                 paddingValues = paddingValues,
-                                initialFromTarget = viewModel.fromTarget,
-                                initialToTarget = viewModel.toTarget,
-                                onFromTargetSelected = { fromTarget: PlatformFile ->
-                                    viewModel.fromTargetSelected(
-                                        fromTarget = fromTarget
+                                initialSourceTarget = viewModel.sourceTarget,
+                                initialDestinationTarget = viewModel.destinationTarget,
+                                onSourceTargetSelected = { sourceTarget: PlatformFile ->
+                                    viewModel.sourceTargetSelected(
+                                        sourceTarget = sourceTarget
                                     )
                                 },
-                                onToTargetSelected = { toTarget ->
-                                    viewModel.toTargetSelected(
-                                        toTarget = toTarget
+                                onDestinationTargetSelected = { destinationTarget ->
+                                    viewModel.destinationTargetSelected(
+                                        destinationTarget = destinationTarget
                                     )
                                 },
-                                onSync = { fromTarget, toTarget ->
+                                onSync = { sourceTarget, destinationTarget ->
                                     viewModel.startSync(
-                                        fromTarget = fromTarget,
-                                        toTarget = toTarget
+                                        sourceTarget = sourceTarget,
+                                        destinationTarget = destinationTarget
                                     )
                                 },
                             )

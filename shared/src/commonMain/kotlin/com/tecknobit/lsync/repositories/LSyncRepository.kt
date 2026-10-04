@@ -2,9 +2,11 @@
 
 package com.tecknobit.lsync.repositories
 
+import com.tecknobit.LSyncDatabase
 import com.tecknobit.equinoxcore.annotations.Returner
 import com.tecknobit.equinoxcore.annotations.Wrapper
 import com.tecknobit.equinoxcore.pagination.PaginatedResponse
+import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.database.SelectSync
 import com.tecknobit.lsync.helpers.database.DatabaseManager
 import com.tecknobit.lsync.models.LSync
@@ -13,6 +15,7 @@ import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 object LSyncRepository {
 
@@ -246,6 +249,118 @@ object LSyncRepository {
             folder = folder,
             type = type
         )
+    }
+
+    suspend fun saveSync(
+        lSync: LSync,
+    ) {
+        val syncId = generateId()
+
+        DatabaseManager.mutateDatabase { database ->
+            val synchronizationQueries = database.synchronizationQueries
+
+            database.transaction {
+                synchronizationQueries.saveSync(
+                    id = syncId,
+                    type = lSync.type,
+                    timestamp = TimeFormatter.currentTimestamp()
+                )
+
+                val (sourceDeviceId, destinationDeviceId) = saveSyncDevices(
+                    database = database,
+                    syncId = syncId,
+                    sourceDevice = lSync.sourceDevice,
+                    destinationDevice = lSync.destinationDevice
+                )
+
+                val statsId = saveSyncStats(
+                    database = database,
+                    syncId = syncId,
+                    stats = lSync.stats
+                )
+
+                val diffId = saveSyncDiff(
+                    database = database,
+                    syncId = syncId,
+                    diff = lSync.diff
+                )
+
+                synchronizationQueries.attachExtraSyncInfo(
+                    sourceDeviceId = sourceDeviceId,
+                    destinationDeviceId = destinationDeviceId,
+                    statsId = statsId,
+                    diffId = diffId,
+                    syncId = syncId
+                )
+            }
+        }
+    }
+
+    private suspend fun saveSyncDevices(
+        database: LSyncDatabase,
+        syncId: String,
+        sourceDevice: LSync.SyncDevice,
+        destinationDevice: LSync.SyncDevice,
+    ): Pair<String, String> {
+        val deviceQueries = database.syncDeviceQueries
+
+        val sourceDeviceId = generateId()
+        val destinationDeviceId = generateId()
+        deviceQueries.saveSyncDevices(
+            sourceId = sourceDeviceId,
+            syncId = syncId,
+            sourceName = sourceDevice.deviceName,
+            sourceFolder = sourceDevice.folder,
+            sourceType = sourceDevice.type,
+            destinationId = destinationDeviceId,
+            destinationName = destinationDevice.deviceName,
+            destinationFolder = destinationDevice.folder,
+            destinationType = destinationDevice.type
+        )
+
+        return sourceDeviceId to destinationDeviceId
+    }
+
+    private suspend fun saveSyncStats(
+        database: LSyncDatabase,
+        syncId: String,
+        stats: LSync.SyncStats,
+    ): String {
+        val statsQueries = database.syncStatsQueries
+
+        val statsId = generateId()
+        statsQueries.saveStats(
+            id = statsId,
+            syncId = syncId,
+            duration = stats.duration,
+            size = stats.size,
+            overwrittenFile = stats.overwrittenFile
+        )
+
+        return statsId
+    }
+
+    private suspend fun saveSyncDiff(
+        database: LSyncDatabase,
+        syncId: String,
+        diff: LSync.SyncDiff,
+    ): String {
+        val diffQueries = database.syncDiffQueries
+
+        val diffId = generateId()
+        diffQueries.saveDiff(
+            id = diffId,
+            syncId = syncId,
+            addedFiles = diff.addedFiles,
+            removedFiles = diff.removedFiles
+        )
+
+        return diffId
+    }
+
+    @Returner
+    private fun generateId(): String {
+        return Uuid.generateV7().toHexString()
     }
 
 }

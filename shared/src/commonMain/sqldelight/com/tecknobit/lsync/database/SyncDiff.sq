@@ -1,7 +1,10 @@
-CREATE TABLE SyncDiff (
+CREATE TABLE SyncDiff(
     id TEXT PRIMARY KEY,
     syncId TEXT NOT NULL,
     addedFiles INTEGER NOT NULL DEFAULT 0,
     removedFiles INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (syncId) REFERENCES Synchronization(id) ON DELETE CASCADE
 );
+
+saveDiff:
+INSERT INTO SyncDiff(id, syncId, addedFiles, removedFiles) VALUES (:id, :syncId, :addedFiles, :removedFiles);

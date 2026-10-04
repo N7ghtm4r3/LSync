@@ -28,7 +28,17 @@ object DatabaseManager {
     }
 
     suspend fun <T> queryDatabase(
-        usage: (LSyncDatabase) -> T,
+        usage: suspend (LSyncDatabase) -> T,
+    ): T {
+        val database = obtainDatabase()
+
+        return withContext(Dispatchers.Default) {
+            usage(database)
+        }
+    }
+
+    suspend fun <T> mutateDatabase(
+        usage: suspend (LSyncDatabase) -> T,
     ): T {
         val database = obtainDatabase()
 
