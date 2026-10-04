@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.time.TimeFormatter
+import com.tecknobit.lsync.helpers.SyncManager
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
@@ -39,11 +40,16 @@ class DashboardScreenViewModel : EquinoxViewModel(
         sourceTarget: PlatformFile,
     ) {
         this.sourceTarget = sourceTarget
+        val totalFiles = SyncManager.resolveTotalFiles(
+            folder = sourceTarget
+        )
 
         _syncingState.update {
             it.copy(
-                totalFiles = Random.nextLong(2000),
-                sizeAmount = Random.nextLong(1000000),
+                totalFiles = totalFiles.size.toLong(),
+                sizeAmount = SyncManager.resolveTotalSize(
+                    files = totalFiles
+                ),
                 estimatedTime = Random.nextLong(1000000)
             )
         }
@@ -86,9 +92,9 @@ class DashboardScreenViewModel : EquinoxViewModel(
         while (j < times) {
             _syncingState.update {
                 it.copy(
-                    syncedFiles = it.syncedFiles + Random.nextLong(100),
-                    addedFiles = it.addedFiles + Random.nextLong(100),
-                    removedFiles = it.removedFiles + Random.nextLong(100)
+                    syncedFiles = it.syncedFiles + Random.nextInt(100),
+                    addedFiles = it.addedFiles + Random.nextInt(100),
+                    removedFiles = it.removedFiles + Random.nextInt(100)
                 )
             }
 
