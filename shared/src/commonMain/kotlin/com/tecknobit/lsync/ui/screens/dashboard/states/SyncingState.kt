@@ -1,5 +1,8 @@
 package com.tecknobit.lsync.ui.screens.dashboard.states
 
+import com.tecknobit.lsync.helpers.SyncManager
+import io.github.vinceglb.filekit.PlatformFile
+
 enum class SyncingStatus {
 
     PENDING,
@@ -11,8 +14,7 @@ enum class SyncingStatus {
 }
 
 data class SyncingState(
-    var totalFiles: Long = 0,
-    var sizeAmount: Long = 0,
+    var totalFiles: List<PlatformFile> = emptyList(),
     var estimatedTime: Long = 0,
     var syncedFiles: Long = 0,
     var addedFiles: Long = 0,
@@ -30,7 +32,13 @@ data class SyncingState(
 
     }
 
-    val syncingProgress = (syncedFiles * COMPLETED_SYNCING) / totalFiles
+    val totalFilesCount = totalFiles.size.toLong()
+
+    val sizeAmount = SyncManager.resolveTotalSize(
+        files = totalFiles
+    )
+
+    val syncingProgress = (syncedFiles * COMPLETED_SYNCING) / totalFilesCount
 
     val isSyncingCompleted = syncingProgress == COMPLETED_SYNCING
 

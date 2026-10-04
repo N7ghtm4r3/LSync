@@ -3,6 +3,7 @@ package com.tecknobit.lsync.helpers
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.isDirectory
 import io.github.vinceglb.filekit.list
+import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.size
 
 object SyncManager {
@@ -11,8 +12,8 @@ object SyncManager {
         folder: PlatformFile
     ): List<PlatformFile> {
         val files = mutableListOf<PlatformFile>()
-        val iterativeFiles = folder.list()
 
+        val iterativeFiles = folder.list()
         iterativeFiles.forEach { file ->
             if (file.isDirectory()) {
                 val innerFiles = resolveTotalFiles(
@@ -32,15 +33,30 @@ object SyncManager {
     ): Long {
         var size = 0L
         files.forEach { file ->
-            if (file.isDirectory()) {
-                size += resolveTotalSize(
+            size += if (file.isDirectory()) {
+                resolveTotalSize(
                     files = file.list()
                 )
             } else
-                size += file.size()
+                file.size()
         }
 
         return size
+    }
+
+    fun indexFiles(
+        folder: PlatformFile
+    ): HashMap<String, PlatformFile> {
+        val index = hashMapOf<String, PlatformFile>()
+        val files = resolveTotalFiles(
+            folder = folder
+        )
+
+        files.forEach { file ->
+            index[file.path] = file
+        }
+
+        return index
     }
 
 }

@@ -169,7 +169,7 @@ private fun FromSelectedTarget(
                 StatInfo(
                     icon = Files,
                     header = Res.string.total_files,
-                    value = syncingState.totalFiles
+                    value = syncingState.totalFilesCount
                 )
             }
 
@@ -236,7 +236,7 @@ private fun ToSelectedTarget(
                         Text(
                             modifier = Modifier
                                 .align(Alignment.Bottom),
-                            text = syncingState.totalFiles.toString(),
+                            text = syncingState.totalFilesCount.toString(),
                             variant = TextVariant.Muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis

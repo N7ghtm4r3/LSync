@@ -46,10 +46,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
         _syncingState.update {
             it.copy(
-                totalFiles = totalFiles.size.toLong(),
-                sizeAmount = SyncManager.resolveTotalSize(
-                    files = totalFiles
-                ),
+                totalFiles = totalFiles,
                 estimatedTime = Random.nextLong(1000000)
             )
         }
@@ -94,7 +91,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 it.copy(
                     syncedFiles = it.syncedFiles + Random.nextInt(100),
                     addedFiles = it.addedFiles + Random.nextInt(100),
-                    removedFiles = it.removedFiles + Random.nextInt(100)
+                    removedFiles = it.removedFiles + Random.nextInt(100),
                 )
             }
 
@@ -104,7 +101,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
         _syncingState.update {
             it.copy(
-                syncedFiles = it.totalFiles,
+                syncedFiles = it.totalFilesCount,
                 isSyncing = false,
                 status = if (Random.nextBoolean())
                     SUCCESS
@@ -133,7 +130,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
     private suspend fun saveSync(
         sourceTarget: PlatformFile,
-        destinationTarget: PlatformFile,
+        destinationTarget: PlatformFile
     ) {
         // TODO: TO RETRIEVE REAL VALUE
         val syncDetails = _syncingState.value
