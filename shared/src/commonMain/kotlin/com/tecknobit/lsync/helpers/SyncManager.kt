@@ -3,8 +3,9 @@ package com.tecknobit.lsync.helpers
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.isDirectory
 import io.github.vinceglb.filekit.list
-import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.size
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 object SyncManager {
 
@@ -29,34 +30,26 @@ object SyncManager {
     }
 
     fun resolveTotalSize(
-        files: List<PlatformFile>
+        folder: PlatformFile?
     ): Long {
+        if (folder == null)
+            return 0L
+
+        val files = resolveTotalFiles(
+            folder = folder
+        )
+
         var size = 0L
         files.forEach { file ->
             size += if (file.isDirectory()) {
                 resolveTotalSize(
-                    files = file.list()
+                    folder = file
                 )
             } else
                 file.size()
         }
 
         return size
-    }
-
-    fun indexFiles(
-        folder: PlatformFile
-    ): HashMap<String, PlatformFile> {
-        val index = hashMapOf<String, PlatformFile>()
-        val files = resolveTotalFiles(
-            folder = folder
-        )
-
-        files.forEach { file ->
-            index[file.path] = file
-        }
-
-        return index
     }
 
     suspend fun execSync(
@@ -68,15 +61,17 @@ object SyncManager {
         onFileRemoved: ((PlatformFile) -> Unit)? = null,
         onFileOverwritten: ((PlatformFile) -> Unit)? = null
     ) {
-        handleSync(
-            sourceFolder = sourceFolder,
-            destinationFolder = destinationFolder,
-            overwrite = overwrite,
-            removeStale = removeStale,
-            onFileAdded = onFileAdded,
-            onFileRemoved = onFileRemoved,
-            onFileOverwritten = onFileOverwritten
-        )
+        withContext(Dispatchers.Default) {
+            handleSync(
+                sourceFolder = sourceFolder,
+                destinationFolder = destinationFolder,
+                overwrite = overwrite,
+                removeStale = removeStale,
+                onFileAdded = onFileAdded,
+                onFileRemoved = onFileRemoved,
+                onFileOverwritten = onFileOverwritten
+            )
+        }
     }
 
 }

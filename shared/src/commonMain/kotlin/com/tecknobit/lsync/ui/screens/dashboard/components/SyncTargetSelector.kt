@@ -33,6 +33,7 @@ import com.tecknobit.lsync.ui.screens.dashboard.providers.LocalDashboardScreen
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
 import com.tecknobit.lsync.ui.theme.icons.Clock
 import com.tecknobit.lsync.ui.theme.icons.FileMinus
+import com.tecknobit.lsync.ui.theme.icons.FileOverwrite
 import com.tecknobit.lsync.ui.theme.icons.FilePlus
 import com.tecknobit.lsync.ui.theme.icons.Files
 import com.tecknobit.lsync.ui.theme.icons.FolderOpen
@@ -47,6 +48,7 @@ import io.github.vinceglb.filekit.name
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.added_files
 import lsync.shared.generated.resources.estimated_time
+import lsync.shared.generated.resources.overwritten_files
 import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.size_amount
 import lsync.shared.generated.resources.synced_file
@@ -272,6 +274,14 @@ private fun ToSelectedTarget(
                     icon = FileMinus,
                     header = Res.string.removed_files,
                     value = syncingState.removedFiles
+                )
+            }
+
+            item {
+                StatInfo(
+                    icon = FileOverwrite,
+                    header = Res.string.overwritten_files,
+                    value = syncingState.overwrittenFiles
                 )
             }
         }

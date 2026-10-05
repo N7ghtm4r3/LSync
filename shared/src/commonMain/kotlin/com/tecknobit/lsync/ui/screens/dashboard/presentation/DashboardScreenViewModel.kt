@@ -15,13 +15,11 @@ import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.name
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
-import kotlin.time.Duration.Companion.seconds
 
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
@@ -46,7 +44,10 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
         _syncingState.update {
             it.copy(
-                totalFiles = totalFiles,
+                totalFilesCount = totalFiles.size.toLong(),
+                sizeAmount = SyncManager.resolveTotalSize(
+                    folder = sourceTarget
+                ),
                 estimatedTime = Random.nextLong(1000000)
             )
         }
@@ -84,45 +85,10 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
-    // TODO: TO REMOVE
-    private suspend fun fakeLogic(): Boolean {
-        val times = Random.nextInt(10)
-        var j = 0
-
-        while (j < times) {
-            _syncingState.update {
-                it.copy(
-                    syncedFiles = it.syncedFiles + Random.nextInt(100),
-                    addedFiles = it.addedFiles + Random.nextInt(100),
-                    removedFiles = it.removedFiles + Random.nextInt(100),
-                )
-            }
-
-            j++
-            delay(1.seconds)
-        }
-
-        _syncingState.update {
-            it.copy(
-                syncedFiles = it.totalFilesCount,
-                isSyncing = false,
-                status = if (Random.nextBoolean())
-                    SUCCESS
-                else
-                    FAILED,
-                endTimestamp = TimeFormatter.currentTimestamp()
-            )
-        }
-
-        return _syncingState.value.status == SUCCESS
-    }
-
     private suspend fun execSync(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile,
     ): Boolean {
-        delay(1.seconds)
-
         val status = try {
             SyncManager.execSync(
                 sourceFolder = sourceTarget,
@@ -130,13 +96,28 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 overwrite = true, // TODO USE FROM PREFS
                 removeStale = false, // TODO USE FROM PREFS
                 onFileAdded = {
-
+                    _syncingState.update { current ->
+                        current.copy(
+                            syncedFiles = current.syncedFiles + 1,
+                            addedFiles = current.addedFiles + 1
+                        )
+                    }
                 },
                 onFileOverwritten = {
-
+                    _syncingState.update { current ->
+                        current.copy(
+                            syncedFiles = current.syncedFiles + 1,
+                            overwrittenFiles = current.overwrittenFiles + 1
+                        )
+                    }
                 },
                 onFileRemoved = {
-
+                    _syncingState.update { current ->
+                        current.copy(
+                            syncedFiles = current.syncedFiles + 1,
+                            removedFiles = current.removedFiles + 1
+                        )
+                    }
                 }
             )
 
@@ -147,7 +128,6 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
         _syncingState.update {
             it.copy(
-                syncedFiles = it.totalFilesCount,
                 isSyncing = false,
                 status = status,
                 endTimestamp = TimeFormatter.currentTimestamp()
