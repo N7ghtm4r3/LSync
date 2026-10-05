@@ -70,7 +70,10 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 )
             }
 
-            val syncSuccess = fakeLogic()
+            val syncSuccess = execSync(
+                sourceTarget = sourceTarget,
+                destinationTarget = destinationTarget
+            )
             if (!syncSuccess)
                 return@launch
 
@@ -112,6 +115,46 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
 
         return _syncingState.value.status == SUCCESS
+    }
+
+    private suspend fun execSync(
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile,
+    ): Boolean {
+        delay(1.seconds)
+
+        val status = try {
+            SyncManager.execSync(
+                sourceFolder = sourceTarget,
+                destinationFolder = destinationTarget,
+                overwrite = true, // TODO USE FROM PREFS
+                removeStale = false, // TODO USE FROM PREFS
+                onFileAdded = {
+
+                },
+                onFileOverwritten = {
+
+                },
+                onFileRemoved = {
+
+                }
+            )
+
+            SUCCESS
+        } catch (_: Exception) {
+            FAILED
+        }
+
+        _syncingState.update {
+            it.copy(
+                syncedFiles = it.totalFilesCount,
+                isSyncing = false,
+                status = status,
+                endTimestamp = TimeFormatter.currentTimestamp()
+            )
+        }
+
+        return status == SUCCESS
     }
 
     fun retry() {

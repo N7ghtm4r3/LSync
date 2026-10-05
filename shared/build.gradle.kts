@@ -54,7 +54,9 @@ kotlin {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
     }
-    
+
+    applyDefaultHierarchyTemplate()
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -90,22 +92,38 @@ kotlin {
             implementation(libs.filekit.dialogs.compose)
         }
 
+        val nonWebMain = create("nonWebMain") {
+            dependsOn(getByName("commonMain"))
+        }
+
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
 
-        androidMain.dependencies {
-            implementation(libs.compose.uiToolingPreview)
-            implementation(libs.compose.uiTooling)
-            implementation(libs.android.driver)
+        getByName("androidMain") {
+            dependsOn(nonWebMain)
+
+            dependencies {
+                implementation(libs.compose.uiToolingPreview)
+                implementation(libs.compose.uiTooling)
+                implementation(libs.android.driver)
+            }
         }
 
-        jvmMain.dependencies {
-            implementation(libs.sqlite.driver)
+        getByName("jvmMain") {
+            dependsOn(nonWebMain)
+
+            dependencies {
+                implementation(libs.sqlite.driver)
+            }
         }
 
-        iosMain.dependencies {
-            implementation(libs.native.driver)
+        getByName("iosMain") {
+            dependsOn(nonWebMain)
+
+            dependencies {
+                implementation(libs.native.driver)
+            }
         }
 
         webMain.dependencies {

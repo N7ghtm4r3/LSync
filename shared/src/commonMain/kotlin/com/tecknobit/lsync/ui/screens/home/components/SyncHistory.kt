@@ -28,11 +28,8 @@ import com.tecknobit.lsync.ui.components.history.LSyncHistory
 import com.tecknobit.lsync.ui.screens.home.utils.computePaddingEnd
 import io.github.ahmad_hamwi.compose.pagination.PaginationState
 import lsync.shared.generated.resources.Res
-import lsync.shared.generated.resources.add
 import lsync.shared.generated.resources.historic_lsync_query
 import org.jetbrains.compose.resources.stringResource
-import zed.rainxch.rikkaui.components.ui.fab.Fab
-import zed.rainxch.rikkaui.components.ui.icon.RikkaIcons
 
 @Composable
 fun SyncHistory(
@@ -70,19 +67,23 @@ fun SyncHistory(
             )
         }
 
-        Fab(
+        NewSyncButton(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(
                     end = computePaddingEnd(),
                     bottom = 16.dp
                 ),
-            label = stringResource(Res.string.add),
-            icon = RikkaIcons.Plus,
-            onClick = onSyncAdd
+            onSyncAdd = onSyncAdd
         )
     }
 }
+
+@Composable
+internal expect fun NewSyncButton(
+    modifier: Modifier = Modifier,
+    onSyncAdd: () -> Unit
+)
 
 @Composable
 private fun FiltersRow(

@@ -59,4 +59,34 @@ object SyncManager {
         return index
     }
 
+    suspend fun execSync(
+        sourceFolder: PlatformFile,
+        destinationFolder: PlatformFile,
+        overwrite: Boolean = true,
+        removeStale: Boolean = true,
+        onFileAdded: ((PlatformFile) -> Unit)? = null,
+        onFileRemoved: ((PlatformFile) -> Unit)? = null,
+        onFileOverwritten: ((PlatformFile) -> Unit)? = null
+    ) {
+        handleSync(
+            sourceFolder = sourceFolder,
+            destinationFolder = destinationFolder,
+            overwrite = overwrite,
+            removeStale = removeStale,
+            onFileAdded = onFileAdded,
+            onFileRemoved = onFileRemoved,
+            onFileOverwritten = onFileOverwritten
+        )
+    }
+
 }
+
+internal expect suspend fun handleSync(
+    sourceFolder: PlatformFile,
+    destinationFolder: PlatformFile,
+    overwrite: Boolean = true,
+    removeStale: Boolean = true,
+    onFileAdded: ((PlatformFile) -> Unit)? = null,
+    onFileRemoved: ((PlatformFile) -> Unit)? = null,
+    onFileOverwritten: ((PlatformFile) -> Unit)? = null,
+)
