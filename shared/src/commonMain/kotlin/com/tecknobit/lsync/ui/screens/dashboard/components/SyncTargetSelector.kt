@@ -223,28 +223,11 @@ private fun ToSelectedTarget(
             )
         ) {
             item {
-                DynamicStatInfo(
+                StatInfo(
                     icon = IconRotateClockwise2,
                     header = Res.string.synced_file,
-                ) {
-                    Row {
-                        Text(
-                            text = "${syncingState.syncedFiles}/",
-                            variant = TextVariant.H4,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-
-                        Text(
-                            modifier = Modifier
-                                .align(Alignment.Bottom),
-                            text = syncingState.totalFilesCount.toString(),
-                            variant = TextVariant.Muted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+                    value = syncingState.syncedFiles
+                )
             }
 
             item {
