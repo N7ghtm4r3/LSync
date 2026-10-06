@@ -38,14 +38,14 @@ class DashboardScreenViewModel : EquinoxViewModel(
         sourceTarget: PlatformFile,
     ) {
         this.sourceTarget = sourceTarget
-        val totalFiles = SyncManager.resolveTotalFiles(
+        val totalFiles = SyncManager.resolveFolderFiles(
             folder = sourceTarget
         )
 
         _syncingState.update {
             it.copy(
                 totalFilesCount = totalFiles.size.toLong(),
-                sizeAmount = SyncManager.resolveTotalSize(
+                sizeAmount = SyncManager.resolveFolderTotalSize(
                     folder = sourceTarget
                 ),
                 estimatedTime = Random.nextLong(1000000)
@@ -94,7 +94,14 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 sourceFolder = sourceTarget,
                 destinationFolder = destinationTarget,
                 overwrite = true, // TODO USE FROM PREFS
-                removeStale = false, // TODO USE FROM PREFS
+                removeStale = true, // TODO USE FROM PREFS
+                onFileSkipped = {
+                    _syncingState.update { current ->
+                        current.copy(
+                            syncedFiles = current.syncedFiles + 1
+                        )
+                    }
+                },
                 onFileAdded = {
                     _syncingState.update { current ->
                         current.copy(
@@ -114,7 +121,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 onFileRemoved = {
                     _syncingState.update { current ->
                         current.copy(
-                            syncedFiles = current.syncedFiles + 1,
+                            //syncedFiles = current.syncedFiles + 1,
                             removedFiles = current.removedFiles + 1
                         )
                     }
@@ -174,11 +181,11 @@ class DashboardScreenViewModel : EquinoxViewModel(
             stats = LSync.SyncStats(
                 duration = syncDetails.syncDurationMillis,
                 size = syncDetails.sizeAmount,
-                overwrittenFile = syncDetails.overwrittenFiles
             ),
             diff = LSync.SyncDiff(
                 addedFiles = syncDetails.addedFiles,
-                removedFiles = syncDetails.removedFiles
+                removedFiles = syncDetails.removedFiles,
+                overwrittenFile = syncDetails.overwrittenFiles
             )
         )
 

@@ -10,10 +10,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.FileMinus
+import com.tecknobit.lsync.ui.theme.icons.FileOverwrite
 import com.tecknobit.lsync.ui.theme.icons.FilePlus
 import com.tecknobit.lsync.ui.theme.icons.Files
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.added_files
+import lsync.shared.generated.resources.overwritten_files
 import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.total_files
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
@@ -62,6 +64,16 @@ fun SyncDiff(
                 icon = FileMinus,
                 title = Res.string.removed_files,
                 value = diff.removedFiles
+            )
+        }
+
+        item {
+            LSyncStat(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                icon = FileOverwrite,
+                title = Res.string.overwritten_files,
+                value = diff.overwrittenFile
             )
         }
     }

@@ -107,9 +107,9 @@ SELECT sync.id, sync.type, timestamp,
        sourceDevice.type AS sourceType,
        stats.duration AS statsDuration,
        stats.size AS statsSize,
-       stats.overwrittenFile AS statsOverwrittenFile,
        diff.addedFiles AS diffAddedFiles,
-       diff.removedFiles AS diffRemovedFiles
+       diff.removedFiles AS diffRemovedFiles,
+       diff.overwrittenFile AS statsOverwrittenFile
 FROM Synchronization AS sync
 INNER JOIN SyncDevice AS destinationDevice
  ON sync.destinationDevice = destinationDevice.id

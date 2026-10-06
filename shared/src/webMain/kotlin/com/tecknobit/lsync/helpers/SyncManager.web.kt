@@ -8,7 +8,12 @@ internal actual suspend fun handleSync(
     overwrite: Boolean,
     removeStale: Boolean,
     onFileAdded: ((PlatformFile) -> Unit)?,
-    onFileRemoved: ((PlatformFile) -> Unit)?,
+    onFileSkipped: (PlatformFile) -> Unit,
     onFileOverwritten: ((PlatformFile) -> Unit)?,
+) {
+}
+
+internal actual suspend fun handleStaleFileDeletion(
+    file: PlatformFile
 ) {
 }

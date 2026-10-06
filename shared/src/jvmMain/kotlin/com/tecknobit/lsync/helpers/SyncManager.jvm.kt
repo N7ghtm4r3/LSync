@@ -21,7 +21,7 @@ internal actual suspend fun handleSync(
     overwrite: Boolean,
     removeStale: Boolean,
     onFileAdded: ((PlatformFile) -> Unit)?,
-    onFileRemoved: ((PlatformFile) -> Unit)?,
+    onFileSkipped: (PlatformFile) -> Unit,
     onFileOverwritten: ((PlatformFile) -> Unit)?,
 ) {
     val sourceDirectoryPath = sourceFolder.file.toPath()
@@ -38,18 +38,21 @@ internal actual suspend fun handleSync(
                 )
             }
 
-            if (source.contentEquals(destination))
-                return@copyToRecursively CONTINUE
-
-            val sourcePlatformFile = PlatformFile(
-                file = source.toFile()
+            val destinationFile = PlatformFile(
+                file = destination.toFile()
             )
+
+            if (source.contentEquals(destination)) {
+                onFileSkipped(destinationFile)
+
+                return@copyToRecursively CONTINUE
+            }
 
             if (!destination.exists()) {
                 source.copyAndContinue(
                     destination = destination,
                     onCopy = {
-                        onFileAdded?.invoke(sourcePlatformFile)
+                        onFileAdded?.invoke(destinationFile)
                     }
                 )
             } else {
@@ -57,11 +60,14 @@ internal actual suspend fun handleSync(
                     source.copyAndContinue(
                         destination = destination,
                         onCopy = {
-                            onFileOverwritten?.invoke(sourcePlatformFile)
+                            onFileOverwritten?.invoke(destinationFile)
                         }
                     )
-                } else
+                } else {
+                    onFileSkipped(destinationFile)
+
                     CONTINUE
+                }
             }
         }
     )

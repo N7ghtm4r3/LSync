@@ -225,12 +225,12 @@ object LSyncRepository {
             type = raw.type,
             stats = LSync.SyncStats(
                 duration = raw.statsDuration,
-                size = raw.statsSize,
-                overwrittenFile = raw.statsOverwrittenFile
+                size = raw.statsSize
             ),
             diff = LSync.SyncDiff(
                 addedFiles = raw.diffAddedFiles,
-                removedFiles = raw.diffRemovedFiles
+                removedFiles = raw.diffRemovedFiles,
+                overwrittenFile = raw.statsOverwrittenFile
             ),
             timestamp = raw.timestamp
         )
@@ -333,8 +333,7 @@ object LSyncRepository {
             id = statsId,
             syncId = syncId,
             duration = stats.duration,
-            size = stats.size,
-            overwrittenFile = stats.overwrittenFile
+            size = stats.size
         )
 
         return statsId
@@ -352,7 +351,8 @@ object LSyncRepository {
             id = diffId,
             syncId = syncId,
             addedFiles = diff.addedFiles,
-            removedFiles = diff.removedFiles
+            removedFiles = diff.removedFiles,
+            overwrittenFile = diff.overwrittenFile
         )
 
         return diffId

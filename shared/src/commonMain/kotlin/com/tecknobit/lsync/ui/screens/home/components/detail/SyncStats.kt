@@ -10,11 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.Clock
-import com.tecknobit.lsync.ui.theme.icons.FileOverwrite
 import com.tecknobit.lsync.ui.theme.icons.Package
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.duration
-import lsync.shared.generated.resources.overwritten_files
 import lsync.shared.generated.resources.size
 import nl.jacobras.humanreadable.HumanReadable
 import kotlin.time.Duration.Companion.milliseconds
@@ -55,16 +53,6 @@ fun SyncStats(
                 value = HumanReadable.fileSize(
                     bytes = stats.size
                 )
-            )
-        }
-
-        item {
-            LSyncStat(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                icon = FileOverwrite,
-                title = Res.string.overwritten_files,
-                value = stats.overwrittenFile
             )
         }
     }

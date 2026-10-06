@@ -27,12 +27,6 @@ data class SyncingState(
     var endTimestamp: Long = 0,
 ) {
 
-    private companion object {
-
-        const val COMPLETED_SYNCING = 100f
-
-    }
-
     val syncingProgress = (syncedFiles * 1f) / totalFilesCount
 
     val isSyncingCompleted = syncedFiles > 0 && syncedFiles == totalFilesCount

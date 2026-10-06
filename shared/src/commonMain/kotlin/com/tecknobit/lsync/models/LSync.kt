@@ -42,17 +42,17 @@ data class LSync(
     @Serializable
     data class SyncStats(
         val duration: Long,
-        val size: Long,
-        val overwrittenFile: Long
+        val size: Long
     )
 
     @Serializable
     data class SyncDiff(
         val addedFiles: Long,
-        val removedFiles: Long
+        val removedFiles: Long,
+        val overwrittenFile: Long
     ) {
 
-        val totalFiles = addedFiles + removedFiles
+        val totalFiles = addedFiles + removedFiles + overwrittenFile
 
     }
 
