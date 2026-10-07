@@ -188,12 +188,18 @@ private fun FromSelectedTarget(
             }
 
             item {
+                val estimatedTime = syncingState.estimatedTime
+
                 StatInfo(
                     icon = Clock,
                     header = Res.string.estimated_time,
-                    value = HumanReadable.duration(
-                        duration = syncingState.estimatedTime.seconds
-                    )
+                    value = if (estimatedTime < 0)
+                        "TBD"
+                    else {
+                        HumanReadable.duration(
+                            duration = estimatedTime.seconds
+                        )
+                    }
                 )
             }
         }

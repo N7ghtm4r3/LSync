@@ -15,11 +15,13 @@ import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.name
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
@@ -38,18 +40,20 @@ class DashboardScreenViewModel : EquinoxViewModel(
         sourceTarget: PlatformFile,
     ) {
         this.sourceTarget = sourceTarget
-        val totalFiles = SyncManager.resolveFolderFiles(
-            folder = sourceTarget
-        )
 
-        _syncingState.update {
-            it.copy(
-                totalFilesCount = totalFiles.size.toLong(),
-                sizeAmount = SyncManager.resolveFolderTotalSize(
-                    folder = sourceTarget
-                ),
-                estimatedTime = Random.nextLong(1000000)
+        viewModelScope.launch {
+            val totalFiles = SyncManager.resolveFolderFiles(
+                folder = sourceTarget
             )
+
+            _syncingState.update {
+                it.copy(
+                    totalFilesCount = totalFiles.size.toLong(),
+                    sizeAmount = SyncManager.resolveFolderTotalSize(
+                        folder = sourceTarget
+                    )
+                )
+            }
         }
     }
 
@@ -89,6 +93,8 @@ class DashboardScreenViewModel : EquinoxViewModel(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile,
     ): Boolean {
+        resolveEstimatedTime()
+
         val status = try {
             SyncManager.execSync(
                 sourceFolder = sourceTarget,
@@ -122,7 +128,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 onFileRemoved = {
                     _syncingState.update { current ->
                         current.copy(
-                            //syncedFiles = current.syncedFiles + 1,
+                            removedFiles = current.removedFiles + 1
+                        )
+                    }
+                },
+                onFileProcessed = {
+                    _syncingState.update { current ->
+                        current.copy(
                             removedFiles = current.removedFiles + 1
                         )
                     }
@@ -143,6 +155,31 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
 
         return status == SUCCESS
+    }
+
+    private fun resolveEstimatedTime() {
+        val totalFiles = _syncingState.value.totalFilesCount
+        var previousTrancheSyncedFiles = 0L
+
+        viewModelScope.launch {
+            while (_syncingState.value.isSyncing) {
+                delay(100.milliseconds)
+
+                val currentSyncedFiles = _syncingState.value.syncedFiles
+
+                val incrementalSyncFiles = currentSyncedFiles - previousTrancheSyncedFiles
+                previousTrancheSyncedFiles = currentSyncedFiles
+
+                if (incrementalSyncFiles <= 0)
+                    return@launch
+
+                _syncingState.update { current ->
+                    current.copy(
+                        estimatedTime = ((totalFiles / incrementalSyncFiles) / 10f).toLong()
+                    )
+                }
+            }
+        }
     }
 
     fun retry() {

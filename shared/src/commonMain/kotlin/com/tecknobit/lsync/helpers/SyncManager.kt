@@ -61,7 +61,8 @@ object SyncManager {
         onFileSkipped: ((PlatformFile) -> Unit)? = null,
         onFileAdded: ((PlatformFile) -> Unit)? = null,
         onFileRemoved: ((PlatformFile) -> Unit)? = null,
-        onFileOverwritten: ((PlatformFile) -> Unit)? = null
+        onFileOverwritten: ((PlatformFile) -> Unit)? = null,
+        onFileProcessed: ((PlatformFile) -> Unit)? = null,
     ) {
         val processedFiles = hashSetOf<String>()
         val marksProcessedThen: (PlatformFile, ((PlatformFile) -> Unit)?) -> Unit =

@@ -16,7 +16,7 @@ data class SyncingState(
     var destinationFolder: PlatformFile? = null,
     val sizeAmount: Long = 0L,
     var totalFilesCount: Long = 0,
-    var estimatedTime: Long = 0,
+    var estimatedTime: Long = -1,
     var syncedFiles: Long = 0,
     var addedFiles: Long = 0,
     var removedFiles: Long = 0,
@@ -33,4 +33,5 @@ data class SyncingState(
     val isSyncingCompleted = syncedFiles > 0 && syncedFiles == totalFilesCount
 
     val syncDurationMillis = endTimestamp - startTimestamp
+
 }
