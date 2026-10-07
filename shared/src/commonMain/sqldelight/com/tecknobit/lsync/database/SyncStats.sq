@@ -3,8 +3,9 @@ CREATE TABLE SyncStats(
     syncId TEXT NOT NULL,
     duration INTEGER NOT NULL DEFAULT 0,
     size INTEGER NOT NULL DEFAULT 0,
+    ignoredFiles INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (syncId) REFERENCES Synchronization(id) ON DELETE CASCADE
 );
 
 saveStats:
-INSERT INTO SyncStats(id, syncId, duration, size) VALUES (:id, :syncId, :duration, :size);
+INSERT INTO SyncStats(id, syncId, duration, size, ignoredFiles) VALUES (:id, :syncId, :duration, :size, :ignoredFiles);

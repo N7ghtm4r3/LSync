@@ -42,7 +42,8 @@ data class LSync(
     @Serializable
     data class SyncStats(
         val duration: Long,
-        val size: Long
+        val size: Long,
+        val ignoredFiles: Long
     )
 
     @Serializable

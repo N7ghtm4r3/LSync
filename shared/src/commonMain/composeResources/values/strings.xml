@@ -27,10 +27,11 @@
     <string name="select_targets_for_the_sync">Select targets for the synchronization</string>
     <string name="size_amount">Size amount</string>
     <string name="estimated_time">Estimated time</string>
-    <string name="synced_file">Synced file</string>
+    <string name="synced_files">Synced file</string>
     <string name="syncing_progress">Syncing progress</string>
     <string name="syncing_completed_successfully">Syncing completed successfully</string>
     <string name="syncing_failed">Syncing failed</string>
     <string name="retry">Retry</string>
     <string name="continue">Continue</string>
+    <string name="ignored_files">Ignored files</string>
 </resources>

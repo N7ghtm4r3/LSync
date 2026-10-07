@@ -225,7 +225,8 @@ object LSyncRepository {
             type = raw.type,
             stats = LSync.SyncStats(
                 duration = raw.statsDuration,
-                size = raw.statsSize
+                size = raw.statsSize,
+                ignoredFiles = raw.ignoredFiles
             ),
             diff = LSync.SyncDiff(
                 addedFiles = raw.diffAddedFiles,
@@ -333,7 +334,8 @@ object LSyncRepository {
             id = statsId,
             syncId = syncId,
             duration = stats.duration,
-            size = stats.size
+            size = stats.size,
+            ignoredFiles = stats.ignoredFiles
         )
 
         return statsId

@@ -48,10 +48,11 @@ import io.github.vinceglb.filekit.name
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.added_files
 import lsync.shared.generated.resources.estimated_time
+import lsync.shared.generated.resources.ignored_files
 import lsync.shared.generated.resources.overwritten_files
 import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.size_amount
-import lsync.shared.generated.resources.synced_file
+import lsync.shared.generated.resources.synced_files
 import lsync.shared.generated.resources.syncing_progress
 import lsync.shared.generated.resources.total_files
 import nl.jacobras.humanreadable.HumanReadable
@@ -225,7 +226,7 @@ private fun ToSelectedTarget(
             item {
                 StatInfo(
                     icon = IconRotateClockwise2,
-                    header = Res.string.synced_file,
+                    header = Res.string.synced_files,
                     value = syncingState.syncedFiles
                 )
             }
@@ -265,6 +266,14 @@ private fun ToSelectedTarget(
                     icon = FileOverwrite,
                     header = Res.string.overwritten_files,
                     value = syncingState.overwrittenFiles
+                )
+            }
+
+            item {
+                StatInfo(
+                    icon = IconRotateClockwise2,
+                    header = Res.string.ignored_files,
+                    value = syncingState.ignoredFiles
                 )
             }
         }

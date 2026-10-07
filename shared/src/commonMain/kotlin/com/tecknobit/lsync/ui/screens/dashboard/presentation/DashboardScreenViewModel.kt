@@ -98,7 +98,8 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 onFileSkipped = {
                     _syncingState.update { current ->
                         current.copy(
-                            syncedFiles = current.syncedFiles + 1
+                            syncedFiles = current.syncedFiles + 1,
+                            ignoredFiles = current.ignoredFiles + 1
                         )
                     }
                 },
@@ -181,6 +182,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
             stats = LSync.SyncStats(
                 duration = syncDetails.syncDurationMillis,
                 size = syncDetails.sizeAmount,
+                ignoredFiles = syncDetails.ignoredFiles
             ),
             diff = LSync.SyncDiff(
                 addedFiles = syncDetails.addedFiles,

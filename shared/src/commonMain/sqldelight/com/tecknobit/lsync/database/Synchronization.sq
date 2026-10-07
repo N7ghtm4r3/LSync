@@ -107,6 +107,7 @@ SELECT sync.id, sync.type, timestamp,
        sourceDevice.type AS sourceType,
        stats.duration AS statsDuration,
        stats.size AS statsSize,
+       stats.ignoredFiles AS ignoredFiles,
        diff.addedFiles AS diffAddedFiles,
        diff.removedFiles AS diffRemovedFiles,
        diff.overwrittenFile AS statsOverwrittenFile

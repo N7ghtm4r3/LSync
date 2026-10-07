@@ -20,6 +20,7 @@ data class SyncingState(
     var syncedFiles: Long = 0,
     var addedFiles: Long = 0,
     var removedFiles: Long = 0,
+    var ignoredFiles: Long = 0,
     val isSyncing: Boolean = false,
     var status: SyncingStatus = SyncingStatus.PENDING,
     var overwrittenFiles: Long = 0,
