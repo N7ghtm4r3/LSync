@@ -15,11 +15,13 @@ import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.name
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -42,17 +44,19 @@ class DashboardScreenViewModel : EquinoxViewModel(
         this.sourceTarget = sourceTarget
 
         viewModelScope.launch {
-            val totalFiles = SyncManager.resolveFolderFiles(
-                folder = sourceTarget
-            )
-
-            _syncingState.update {
-                it.copy(
-                    totalFilesCount = totalFiles.size.toLong(),
-                    sizeAmount = SyncManager.resolveFolderTotalSize(
-                        folder = sourceTarget
-                    )
+            withContext(Dispatchers.Default) {
+                val totalFiles = SyncManager.resolveFolderFiles(
+                    folder = sourceTarget
                 )
+
+                _syncingState.update {
+                    it.copy(
+                        totalFilesCount = totalFiles.size.toLong(),
+                        sizeAmount = SyncManager.resolveFolderTotalSize(
+                            folder = sourceTarget
+                        )
+                    )
+                }
             }
         }
     }
@@ -166,16 +170,17 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 delay(100.milliseconds)
 
                 val currentSyncedFiles = _syncingState.value.syncedFiles
+                val remainingFiles = totalFiles - currentSyncedFiles
 
                 val incrementalSyncFiles = currentSyncedFiles - previousTrancheSyncedFiles
                 previousTrancheSyncedFiles = currentSyncedFiles
 
                 if (incrementalSyncFiles <= 0)
-                    return@launch
+                    break
 
                 _syncingState.update { current ->
                     current.copy(
-                        estimatedTime = ((totalFiles / incrementalSyncFiles) / 10f).toLong()
+                        estimatedTime = ((remainingFiles / incrementalSyncFiles) / 10f).toLong()
                     )
                 }
             }

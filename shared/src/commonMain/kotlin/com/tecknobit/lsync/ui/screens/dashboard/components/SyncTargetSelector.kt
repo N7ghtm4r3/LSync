@@ -245,8 +245,13 @@ private fun ToSelectedTarget(
                     icon = TablerProgress,
                     header = Res.string.syncing_progress,
                 ) {
+                    val progress = syncingState.syncingProgress
+
                     Progress(
-                        progress = syncingState.syncingProgress,
+                        progress = if (!progress.isNaN())
+                            progress
+                        else
+                            0f,
                         animation = ProgressAnimation.Tween,
                     )
                 }
