@@ -11,8 +11,10 @@ import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.ui.theme.icons.Clock
 import com.tecknobit.lsync.ui.theme.icons.Package
+import com.tecknobit.lsync.ui.theme.icons.VscodeCodiconsSyncIgnored
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.duration
+import lsync.shared.generated.resources.ignored_files
 import lsync.shared.generated.resources.size
 import nl.jacobras.humanreadable.HumanReadable
 import kotlin.time.Duration.Companion.milliseconds
@@ -52,6 +54,18 @@ fun SyncStats(
                 title = Res.string.size,
                 value = HumanReadable.fileSize(
                     bytes = stats.size
+                )
+            )
+        }
+
+        item {
+            LSyncStat(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                icon = VscodeCodiconsSyncIgnored,
+                title = Res.string.ignored_files,
+                value = HumanReadable.number(
+                    number = stats.ignoredFiles
                 )
             )
         }

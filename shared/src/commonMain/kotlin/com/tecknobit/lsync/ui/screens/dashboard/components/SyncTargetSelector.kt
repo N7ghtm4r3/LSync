@@ -40,6 +40,7 @@ import com.tecknobit.lsync.ui.theme.icons.FolderOpen
 import com.tecknobit.lsync.ui.theme.icons.IconRotateClockwise2
 import com.tecknobit.lsync.ui.theme.icons.Package
 import com.tecknobit.lsync.ui.theme.icons.TablerProgress
+import com.tecknobit.lsync.ui.theme.icons.VscodeCodiconsSyncIgnored
 import com.tecknobit.lsync.ui.theme.isDarkTheme
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.compose.PickerResultLauncher
@@ -271,7 +272,7 @@ private fun ToSelectedTarget(
 
             item {
                 StatInfo(
-                    icon = IconRotateClockwise2,
+                    icon = VscodeCodiconsSyncIgnored,
                     header = Res.string.ignored_files,
                     value = syncingState.ignoredFiles
                 )
