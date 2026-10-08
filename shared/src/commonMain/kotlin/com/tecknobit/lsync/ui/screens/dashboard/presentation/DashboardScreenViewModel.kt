@@ -163,24 +163,24 @@ class DashboardScreenViewModel : EquinoxViewModel(
 
     private fun resolveEstimatedTime() {
         val totalFiles = _syncingState.value.totalFilesCount
-        var previousTrancheSyncedFiles = 0L
+        val startTime = _syncingState.value.startTimestamp
 
         viewModelScope.launch {
             while (_syncingState.value.isSyncing) {
                 delay(100.milliseconds)
 
-                val currentSyncedFiles = _syncingState.value.syncedFiles
-                val remainingFiles = totalFiles - currentSyncedFiles
+                val syncedFiles = _syncingState.value.syncedFiles
+                val now = TimeFormatter.currentTimestamp()
 
-                val incrementalSyncFiles = currentSyncedFiles - previousTrancheSyncedFiles
-                previousTrancheSyncedFiles = currentSyncedFiles
-
-                if (incrementalSyncFiles <= 0)
+                if (syncedFiles == 0 || now == 0)
                     break
+
+                val filesPerSecond = syncedFiles / ((now - startTime) / 1000.0)
+                val remainingFiles = totalFiles - syncedFiles
 
                 _syncingState.update { current ->
                     current.copy(
-                        estimatedTime = ((remainingFiles / incrementalSyncFiles) / 10f).toLong()
+                        estimatedTime = (remainingFiles / filesPerSecond).toLong()
                     )
                 }
             }
