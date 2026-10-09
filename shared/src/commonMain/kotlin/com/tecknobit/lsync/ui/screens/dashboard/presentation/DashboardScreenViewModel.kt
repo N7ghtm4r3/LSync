@@ -10,6 +10,7 @@ import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
@@ -44,33 +45,51 @@ class DashboardScreenViewModel : EquinoxViewModel(
         this.sourceTarget = sourceTarget
 
         viewModelScope.launch {
-            val totalFiles = startLoadSyncingContent(
-                sourceTarget = sourceTarget
-            )
+            handleSyncLifecycle(
+                usage = {
+                    val totalFiles = startLoadSyncingContent(
+                        sourceTarget = sourceTarget
+                    )
 
-            _syncingState.update {
-                it.copy(
-                    totalFilesCount = totalFiles.size.toLong(),
-                    sizeAmount = SyncManager.resolveFolderTotalSize(
-                        folder = sourceTarget
-                    ),
-                    isLoadingSyncingContent = false
-                )
-            }
+                    val sizeAmount = resolveSizeAmount(
+                        sourceTarget = sourceTarget
+                    )
+
+                    _syncingState.update {
+                        it.copy(
+                            totalFilesCount = totalFiles.size.toLong(),
+                            sizeAmount = sizeAmount,
+                            isLoadingSyncingContent = false
+                        )
+                    }
+                }
+            )
         }
     }
 
     private suspend fun startLoadSyncingContent(
         sourceTarget: PlatformFile,
     ): List<PlatformFile> {
-        _syncingState.update {
-            it.copy(
-                isLoadingSyncingContent = true
+        // TODO: TO REPLACE WITH runBackground
+        return withContext(Dispatchers.Default) {
+            _syncingState.update {
+                it.copy(
+                    isLoadingSyncingContent = true
+                )
+            }
+
+            SyncManager.resolveFolderFiles(
+                folder = sourceTarget
             )
         }
+    }
 
+    private suspend fun resolveSizeAmount(
+        sourceTarget: PlatformFile,
+    ): Long {
+        // TODO: TO REPLACE WITH runBackground
         return withContext(Dispatchers.Default) {
-            SyncManager.resolveFolderFiles(
+            SyncManager.resolveFolderTotalSize(
                 folder = sourceTarget
             )
         }
@@ -94,11 +113,11 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 )
             }
 
-            val syncSuccess = execSync(
+            val status = execSync(
                 sourceTarget = sourceTarget,
                 destinationTarget = destinationTarget
             )
-            if (!syncSuccess)
+            if (status != SUCCESS)
                 return@launch
 
             saveSync(
@@ -111,62 +130,61 @@ class DashboardScreenViewModel : EquinoxViewModel(
     private suspend fun execSync(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile,
-    ): Boolean {
-        resolveEstimatedTime()
+    ): SyncingStatus {
+        handleSyncLifecycle(
+            usage = {
+                resolveEstimatedTime()
 
-        val status = try {
-            SyncManager.execSync(
-                sourceFolder = sourceTarget,
-                destinationFolder = destinationTarget,
-                overwrite = true, // TODO USE FROM PREFS
-                removeStale = true, // TODO USE FROM PREFS
-                onFileSkipped = {
-                    _syncingState.update { current ->
-                        current.copy(
-                            syncedFiles = current.syncedFiles + 1,
-                            ignoredFiles = current.ignoredFiles + 1
-                        )
+                SyncManager.execSync(
+                    sourceFolder = sourceTarget,
+                    destinationFolder = destinationTarget,
+                    overwrite = true, // TODO USE FROM PREFS
+                    removeStale = true, // TODO USE FROM PREFS
+                    onFileSkipped = {
+                        _syncingState.update { current ->
+                            current.copy(
+                                syncedFiles = current.syncedFiles + 1,
+                                ignoredFiles = current.ignoredFiles + 1
+                            )
+                        }
+                    },
+                    onFileAdded = {
+                        _syncingState.update { current ->
+                            current.copy(
+                                syncedFiles = current.syncedFiles + 1,
+                                addedFiles = current.addedFiles + 1
+                            )
+                        }
+                    },
+                    onFileOverwritten = {
+                        _syncingState.update { current ->
+                            current.copy(
+                                syncedFiles = current.syncedFiles + 1,
+                                overwrittenFiles = current.overwrittenFiles + 1
+                            )
+                        }
+                    },
+                    onFileRemoved = {
+                        _syncingState.update { current ->
+                            current.copy(
+                                removedFiles = current.removedFiles + 1
+                            )
+                        }
                     }
-                },
-                onFileAdded = {
-                    _syncingState.update { current ->
-                        current.copy(
-                            syncedFiles = current.syncedFiles + 1,
-                            addedFiles = current.addedFiles + 1
-                        )
-                    }
-                },
-                onFileOverwritten = {
-                    _syncingState.update { current ->
-                        current.copy(
-                            syncedFiles = current.syncedFiles + 1,
-                            overwrittenFiles = current.overwrittenFiles + 1
-                        )
-                    }
-                },
-                onFileRemoved = {
-                    _syncingState.update { current ->
-                        current.copy(
-                            removedFiles = current.removedFiles + 1
-                        )
-                    }
+                )
+            },
+            onSuccess = {
+                _syncingState.update {
+                    it.copy(
+                        isSyncing = false,
+                        status = SUCCESS,
+                        endTimestamp = TimeFormatter.currentTimestamp()
+                    )
                 }
-            )
+            }
+        )
 
-            SUCCESS
-        } catch (_: Exception) {
-            FAILED
-        }
-
-        _syncingState.update {
-            it.copy(
-                isSyncing = false,
-                status = status,
-                endTimestamp = TimeFormatter.currentTimestamp()
-            )
-        }
-
-        return status == SUCCESS
+        return _syncingState.value.status
     }
 
     private fun resolveEstimatedTime() {
@@ -213,37 +231,66 @@ class DashboardScreenViewModel : EquinoxViewModel(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile
     ) {
-        // TODO: TO RETRIEVE REAL VALUE
-        val syncDetails = _syncingState.value
-        val sync = LSync(
-            destinationDevice = LSync.SyncDevice(
-                deviceId = Random.nextLong().toHexString(),
-                deviceName = "DeviceName ${Random.nextLong(1000)}",
-                folder = destinationTarget.name,
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
-            ),
-            sourceDevice = LSync.SyncDevice(
-                deviceId = Random.nextLong().toHexString(),
-                deviceName = "DeviceName ${Random.nextLong(1000)}",
-                folder = sourceTarget.name,
-                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
-            ),
-            type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
-            stats = LSync.SyncStats(
-                duration = syncDetails.syncDurationMillis,
-                size = syncDetails.sizeAmount,
-                ignoredFiles = syncDetails.ignoredFiles
-            ),
-            diff = LSync.SyncDiff(
-                addedFiles = syncDetails.addedFiles,
-                removedFiles = syncDetails.removedFiles,
-                overwrittenFile = syncDetails.overwrittenFiles
-            )
-        )
+        handleSyncLifecycle(
+            usage = {
+                // TODO: TO RETRIEVE REAL VALUE
+                val syncDetails = _syncingState.value
+                val sync = LSync(
+                    destinationDevice = LSync.SyncDevice(
+                        deviceId = Random.nextLong().toHexString(),
+                        deviceName = "DeviceName ${Random.nextLong(1000)}",
+                        folder = destinationTarget.name,
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    ),
+                    sourceDevice = LSync.SyncDevice(
+                        deviceId = Random.nextLong().toHexString(),
+                        deviceName = "DeviceName ${Random.nextLong(1000)}",
+                        folder = sourceTarget.name,
+                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    ),
+                    type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
+                    stats = LSync.SyncStats(
+                        duration = syncDetails.syncDurationMillis,
+                        size = syncDetails.sizeAmount,
+                        ignoredFiles = syncDetails.ignoredFiles
+                    ),
+                    diff = LSync.SyncDiff(
+                        addedFiles = syncDetails.addedFiles,
+                        removedFiles = syncDetails.removedFiles,
+                        overwrittenFile = syncDetails.overwrittenFiles
+                    )
+                )
 
-        LSyncRepository.saveSync(
-            lSync = sync
+                LSyncRepository.saveSync(
+                    lSync = sync
+                )
+            }
         )
+    }
+
+    private inline fun <T> handleSyncLifecycle(
+        usage: () -> T,
+        noinline onSuccess: ((T) -> T)? = null,
+        noinline onFail: ((Exception) -> T)? = null,
+    ): T? {
+        return try {
+            val result = usage()
+
+            if (onSuccess != null)
+                onSuccess(result)
+            else
+                result
+        } catch (e: Exception) {
+            _syncingState.update {
+                it.copy(
+                    status = FAILED,
+                    isSyncing = false,
+                    isLoadingSyncingContent = false
+                )
+            }
+
+            onFail?.invoke(e)
+        }
     }
 
 }
