@@ -58,8 +58,8 @@ fun SyncTargetsArea(
     onDestinationTargetSelected: (PlatformFile) -> Unit,
     onSync: (PlatformFile, PlatformFile) -> Unit,
 ) {
-    val sourceTarget = retain { mutableStateOf<PlatformFile?>(initialSourceTarget) }
-    val destinationTarget = retain { mutableStateOf<PlatformFile?>(initialDestinationTarget) }
+    val sourceTarget = retain { mutableStateOf(initialSourceTarget) }
+    val destinationTarget = retain { mutableStateOf(initialDestinationTarget) }
     val syncAvailable = canBeSync(
         sourceTarget = sourceTarget,
         destinationTarget = destinationTarget
@@ -128,11 +128,12 @@ private fun canBeSync(
     val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
 
     val isSyncing = syncingState.isSyncing
+    val isLoading = syncingState.isLoadingSyncingContent
     val isCompleted = syncingState.isSyncingCompleted
     val areTargetsSelected = sourceTarget.value != null && destinationTarget.value != null
     val areTargetsDifferent = sourceTarget.value != destinationTarget.value
 
-    return !isSyncing && !isCompleted && areTargetsSelected && areTargetsDifferent
+    return !isSyncing && !isLoading && !isCompleted && areTargetsSelected && areTargetsDifferent
 }
 
 @Composable

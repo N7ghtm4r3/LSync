@@ -44,20 +44,35 @@ class DashboardScreenViewModel : EquinoxViewModel(
         this.sourceTarget = sourceTarget
 
         viewModelScope.launch {
-            withContext(Dispatchers.Default) {
-                val totalFiles = SyncManager.resolveFolderFiles(
-                    folder = sourceTarget
-                )
+            val totalFiles = startLoadSyncingContent(
+                sourceTarget = sourceTarget
+            )
 
-                _syncingState.update {
-                    it.copy(
-                        totalFilesCount = totalFiles.size.toLong(),
-                        sizeAmount = SyncManager.resolveFolderTotalSize(
-                            folder = sourceTarget
-                        )
-                    )
-                }
+            _syncingState.update {
+                it.copy(
+                    totalFilesCount = totalFiles.size.toLong(),
+                    sizeAmount = SyncManager.resolveFolderTotalSize(
+                        folder = sourceTarget
+                    ),
+                    isLoadingSyncingContent = false
+                )
             }
+        }
+    }
+
+    private suspend fun startLoadSyncingContent(
+        sourceTarget: PlatformFile,
+    ): List<PlatformFile> {
+        _syncingState.update {
+            it.copy(
+                isLoadingSyncingContent = true
+            )
+        }
+
+        return withContext(Dispatchers.Default) {
+            SyncManager.resolveFolderFiles(
+                folder = sourceTarget
+            )
         }
     }
 
@@ -135,13 +150,6 @@ class DashboardScreenViewModel : EquinoxViewModel(
                             removedFiles = current.removedFiles + 1
                         )
                     }
-                },
-                onFileProcessed = {
-                    _syncingState.update { current ->
-                        current.copy(
-                            removedFiles = current.removedFiles + 1
-                        )
-                    }
                 }
             )
 
@@ -172,7 +180,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 val syncedFiles = _syncingState.value.syncedFiles
                 val now = TimeFormatter.currentTimestamp()
 
-                if (syncedFiles == 0 || now == 0)
+                if (syncedFiles == 0L || now == 0L)
                     break
 
                 val filesPerSecond = syncedFiles / ((now - startTime) / 1000.0)

@@ -28,6 +28,7 @@ import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.models.enums.SyncType.SOURCE
+import com.tecknobit.lsync.ui.components.FirstPageProgressIndicator
 import com.tecknobit.lsync.ui.components.LSyncInformativeIcon
 import com.tecknobit.lsync.ui.screens.dashboard.providers.LocalDashboardScreen
 import com.tecknobit.lsync.ui.theme.EmptyStateTitle
@@ -160,47 +161,56 @@ private fun FromSelectedTarget(
         onClick = onClick,
         target = target
     ) {
-        LazyVerticalGrid(
-            modifier = Modifier
-                .animateContentSize(),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            columns = GridCells.Adaptive(
-                minSize = 200.dp
-            )
-        ) {
-            item {
-                StatInfo(
-                    icon = Files,
-                    header = Res.string.total_files,
-                    value = syncingState.totalFilesCount
-                )
-            }
+        AnimatedContent(
+            targetState = syncingState.isLoadingSyncingContent
+        ) { isLoading ->
+            if (isLoading)
+                LoadingTargetContent()
+            else {
 
-            item {
-                StatInfo(
-                    icon = Package,
-                    header = Res.string.size_amount,
-                    value = HumanReadable.fileSize(
-                        bytes = syncingState.sizeAmount
+                LazyVerticalGrid(
+                    modifier = Modifier
+                        .animateContentSize(),
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    columns = GridCells.Adaptive(
+                        minSize = 200.dp
                     )
-                )
-            }
-
-            item {
-                val estimatedTime = syncingState.estimatedTime
-
-                StatInfo(
-                    icon = Clock,
-                    header = Res.string.estimated_time,
-                    value = if (estimatedTime < 0)
-                        "TBD"
-                    else {
-                        HumanReadable.duration(
-                            duration = estimatedTime.seconds
+                ) {
+                    item {
+                        StatInfo(
+                            icon = Files,
+                            header = Res.string.total_files,
+                            value = syncingState.totalFilesCount
                         )
                     }
-                )
+
+                    item {
+                        StatInfo(
+                            icon = Package,
+                            header = Res.string.size_amount,
+                            value = HumanReadable.fileSize(
+                                bytes = syncingState.sizeAmount
+                            )
+                        )
+                    }
+
+                    item {
+                        val estimatedTime = syncingState.estimatedTime
+
+                        StatInfo(
+                            icon = Clock,
+                            header = Res.string.estimated_time,
+                            value = if (estimatedTime < 0)
+                                "TBD"
+                            else {
+                                HumanReadable.duration(
+                                    duration = estimatedTime.seconds
+                                )
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -290,6 +300,15 @@ private fun ToSelectedTarget(
             }
         }
     }
+}
+
+@Composable
+private fun LoadingTargetContent(
+    modifier: Modifier = Modifier,
+) {
+    FirstPageProgressIndicator(
+        modifier = modifier
+    )
 }
 
 @Composable
