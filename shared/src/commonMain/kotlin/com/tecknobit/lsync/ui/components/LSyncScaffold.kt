@@ -8,12 +8,17 @@ import androidx.compose.material3.MediumTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.tecknobit.lsync.helpers.navBack
+import com.tecknobit.lsync.ui.screens.settings.presenter.SettingsDialog
 import com.tecknobit.lsync.ui.theme.icons.MaterialIconsArrowBackIos
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.nav_back
+import lsync.shared.generated.resources.settings
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import zed.rainxch.rikkaui.components.ui.icon.RikkaIcons
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
@@ -52,6 +57,25 @@ fun LSyncScaffold(
                         text = stringResource(title),
                         variant = TextVariant.H2,
                         color = RikkaTheme.colors.onPrimary
+                    )
+                },
+                actions = {
+                    val openSettings = rememberSaveable { mutableStateOf(false) }
+
+                    IconButton(
+                        onClick = {
+                            openSettings.value = true
+                        }
+                    ) {
+                        Icon(
+                            imageVector = RikkaIcons.Settings,
+                            contentDescription = stringResource(Res.string.settings),
+                            tint = RikkaTheme.colors.onPrimary
+                        )
+                    }
+
+                    SettingsDialog(
+                        show = openSettings
                     )
                 }
             )

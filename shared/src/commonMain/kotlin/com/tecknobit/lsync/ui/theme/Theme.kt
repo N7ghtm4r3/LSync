@@ -12,8 +12,15 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
+import com.tecknobit.equinoxcompose.session.EquinoxLocalUser.ApplicationTheme
+import com.tecknobit.equinoxcompose.session.EquinoxLocalUser.ApplicationTheme.Auto
+import com.tecknobit.equinoxcompose.session.EquinoxLocalUser.ApplicationTheme.Dark
+import com.tecknobit.equinoxcompose.session.EquinoxLocalUser.ApplicationTheme.Light
+import com.tecknobit.equinoxcore.helpers.THEME_KEY
+import com.tecknobit.lsync.localUser
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 import zed.rainxch.rikkaui.foundation.RikkaPalette
 import zed.rainxch.rikkaui.foundation.RikkaStylePreset
@@ -154,8 +161,13 @@ fun LSyncThemeBridge(
     }
 }
 
-// TODO: TO ADOPT WITH USER THEME ALSO 
 @Composable
 fun isDarkTheme(): Boolean {
-    return isSystemInDarkTheme()
+    val theme by localUser.observe<ApplicationTheme>(THEME_KEY)
+
+    return when (theme) {
+        Dark -> true
+        Light -> false
+        Auto -> isSystemInDarkTheme()
+    }
 }
