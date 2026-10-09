@@ -5,15 +5,18 @@ import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.openFileWithDefaultApplication
 import io.github.vinceglb.filekit.exists
 
+actual fun String.toPlatformFile(): PlatformFile {
+    return PlatformFile(this)
+}
+
 actual fun String.canBeOpen(): Boolean {
-    val file = PlatformFile(this)
+    val file = toPlatformFile()
 
     return file.exists()
 }
 
-// TODO: TO REMOVE IF FileKit exposes it
 actual fun String.open() {
-    val file = PlatformFile(this)
+    val file = toPlatformFile()
 
     FileKit.openFileWithDefaultApplication(file)
 }

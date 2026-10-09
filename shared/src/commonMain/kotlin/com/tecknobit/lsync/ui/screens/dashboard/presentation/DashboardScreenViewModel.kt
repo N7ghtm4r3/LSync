@@ -15,7 +15,7 @@ import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.name
+import io.github.vinceglb.filekit.path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -239,13 +239,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
                     destinationDevice = LSync.SyncDevice(
                         deviceId = Random.nextLong().toHexString(),
                         deviceName = "DeviceName ${Random.nextLong(1000)}",
-                        folder = destinationTarget.name,
+                        folder = destinationTarget.path,
                         type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
                     ),
                     sourceDevice = LSync.SyncDevice(
                         deviceId = Random.nextLong().toHexString(),
                         deviceName = "DeviceName ${Random.nextLong(1000)}",
-                        folder = sourceTarget.name,
+                        folder = sourceTarget.path,
                         type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
                     ),
                     type = SyncType.entries[Random.nextInt(SyncType.entries.size)],

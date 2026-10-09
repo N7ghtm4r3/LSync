@@ -103,7 +103,6 @@ private fun HorizontalSyncDevices(
         modifier = Modifier
             .fillMaxWidth()
             .onGloballyPositioned {
-                it
                 val size = it.size
 
                 with(density) {
@@ -225,7 +224,9 @@ private fun DeviceDetail(
 
                     Text(
                         text = folder,
-                        variant = TextVariant.P
+                        variant = TextVariant.Muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.MiddleEllipsis
                     )
                 }
             }
