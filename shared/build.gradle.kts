@@ -27,6 +27,7 @@ kotlin {
         testRuns.named("test") {
             executionTask.configure {
                 useJUnitPlatform()
+                workingDir = temporaryDir
             }
         }
         compilerOptions {
@@ -37,7 +38,14 @@ kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.executable()
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                    useConfigDirectory(file("src/wasmJsTest/karma.config.d"))
+                }
+            }
+        }
     }
 
     jvmToolchain(21)
@@ -108,6 +116,15 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+        }
+
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testExt.junit)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation("org.robolectric:robolectric:4.16.1")
         }
 
         jvmTest.dependencies {
