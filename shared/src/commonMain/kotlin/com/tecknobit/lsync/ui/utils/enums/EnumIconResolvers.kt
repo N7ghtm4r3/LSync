@@ -15,6 +15,14 @@ import com.tecknobit.lsync.ui.theme.icons.Globe
 import com.tecknobit.lsync.ui.theme.icons.IPhone
 import com.tecknobit.lsync.ui.theme.icons.PhoneAndroid
 
+/**
+ * Method used to resolve the representative icon for a device platform
+ *
+ * @receiver The platform category to represent
+ *
+ * @return the Android, desktop, or web icon for those categories, or the iPhone icon otherwise, as
+ *     [ImageVector]
+ */
 @Returner
 @Composable
 fun DeviceType.resolveIcon(): ImageVector {

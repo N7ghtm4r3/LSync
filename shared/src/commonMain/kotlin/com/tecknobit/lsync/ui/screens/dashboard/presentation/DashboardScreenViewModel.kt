@@ -33,19 +33,44 @@ import kotlinx.coroutines.withContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * The **DashboardScreenViewModel** class is the support class used to manage folder selection,
+ * synchronization progress, and history persistence
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxViewModel
+ */
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
 ) {
 
+    /**
+     * `_syncingState` the mutable state used to track synchronization progress and outcome
+     */
     private val _syncingState = MutableStateFlow(
         value = SyncingState()
     )
+    /**
+     * `syncingState` the read-only flow exposing synchronization progress and outcome
+     */
     val syncingState = _syncingState.asStateFlow()
 
+    /**
+     * `sourceTarget` the selected source folder, or `null` before selection
+     */
     var sourceTarget: PlatformFile? = null
 
+    /**
+     * `destinationTarget` the selected destination folder, or `null` before selection
+     */
     var destinationTarget: PlatformFile? = null
 
+    /**
+     * Method used to select a source folder and asynchronously load its file count and total size
+     *
+     * @param sourceTarget The source folder selected for synchronization
+     */
     fun sourceTargetSelected(
         sourceTarget: PlatformFile,
     ) {
@@ -74,6 +99,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to mark source loading as active and retrieve the source files
+     *
+     * @param sourceTarget The source folder to traverse recursively
+     *
+     * @return the source files as [List] of [PlatformFile]
+     */
     private suspend fun startLoadSyncingContent(
         sourceTarget: PlatformFile,
     ): List<PlatformFile> {
@@ -92,6 +124,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to calculate the source folder size on the default dispatcher
+     *
+     * @param sourceTarget The source folder to inspect
+     *
+     * @return the total source file size in bytes as [Long]
+     */
     private suspend fun resolveSizeAmount(
         sourceTarget: PlatformFile,
     ): Long {
@@ -103,12 +142,24 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to store the selected destination folder
+     *
+     * @param destinationTarget The destination folder selected for synchronization
+     */
     fun destinationTargetSelected(
         destinationTarget: PlatformFile,
     ) {
         this.destinationTarget = destinationTarget
     }
 
+    /**
+     * Method used to start synchronization asynchronously and save its details after successful file
+     * processing
+     *
+     * @param sourceTarget The source folder providing the files
+     * @param destinationTarget The destination folder receiving the files
+     */
     fun startSync(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile,
@@ -135,6 +186,17 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to execute synchronization with overwrite and stale-file removal enabled
+     *
+     * File callbacks update the progress counters. Successful completion records the end timestamp; caught
+     * exceptions mark the state as failed
+     *
+     * @param sourceTarget The source folder providing the files
+     * @param destinationTarget The destination folder receiving the files
+     *
+     * @return the resulting synchronization status as [SyncingStatus]
+     */
     private suspend fun execSync(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile,
@@ -195,6 +257,12 @@ class DashboardScreenViewModel : EquinoxViewModel(
         return _syncingState.value.status
     }
 
+    /**
+     * Method used to start a remaining-time estimate based on the processed file count and elapsed time
+     *
+     * The estimate is expressed in seconds and sampled at 100-millisecond intervals while synchronization is
+     * active. Sampling ends when no processed files are available
+     */
     private fun resolveEstimatedTime() {
         val totalFiles = _syncingState.value.totalFilesCount
         val startTime = _syncingState.value.startTimestamp
@@ -221,6 +289,11 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to reset synchronization progress, outcome, and timing for another attempt
+     *
+     * The selected folders and loaded source details are retained
+     */
     fun retry() {
         _syncingState.update {
             it.copy(
@@ -238,6 +311,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to persist the selected folder paths with the collected synchronization statistics and file
+     * changes
+     *
+     * @param sourceTarget The source folder providing the files
+     * @param destinationTarget The destination folder receiving the files
+     */
     private suspend fun saveSync(
         sourceTarget: PlatformFile,
         destinationTarget: PlatformFile
@@ -354,6 +434,17 @@ class DashboardScreenViewModel : EquinoxViewModel(
         )
     }
 
+    /**
+     * Method used to execute an operation and update synchronization failure state when an exception is
+     * caught
+     *
+     * @param T The result type of the operation and callbacks
+     * @param usage The operation to execute
+     * @param onSuccess The optional callback transforming the successful operation result
+     * @param onFail The optional callback producing a result from a caught exception
+     *
+     * @return the operation or callback result, or `null` after a failure without a callback, as [T]
+     */
     private inline fun <T> handleSyncLifecycle(
         usage: () -> T,
         noinline onSuccess: ((T) -> T)? = null,

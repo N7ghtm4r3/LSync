@@ -59,6 +59,11 @@ import zed.rainxch.rikkaui.foundation.LocalTextStyle
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 // TODO: WHEN AVAILABLE THINK TO MIGRATE TO EquinoxSheet
+/**
+ * Dialog used to display application appearance and synchronization preference sections
+ *
+ * @param show The visibility state, set to `false` when the dialog is dismissed
+ */
 @Composable
 fun SettingsDialog(
     show: MutableState<Boolean>,
@@ -143,6 +148,9 @@ private fun LanguageSubsection() {
     }
 }
 
+/**
+ * Section used to display application appearance settings
+ */
 @Composable
 private fun AppearanceSection() {
     Section(
@@ -154,6 +162,9 @@ private fun AppearanceSection() {
     }
 }
 
+/**
+ * Subsection used to select and apply the local application theme
+ */
 @Composable
 private fun ThemeSubsection() {
     Subsection(
@@ -170,6 +181,9 @@ private fun ThemeSubsection() {
     }
 }
 
+/**
+ * Section used to display the synchronization preferences area
+ */
 @Composable
 private fun SyncSection() {
     Section(

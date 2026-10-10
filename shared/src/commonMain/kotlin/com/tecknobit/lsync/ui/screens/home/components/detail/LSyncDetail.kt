@@ -39,6 +39,11 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val CACHE_TAG = "sync_detail"
 
+/**
+ * Section used to retrieve and display the selected synchronization details with loading and empty states
+ *
+ * @param lSyncId The synchronization identifier to retrieve, or `null` to display the empty state
+ */
 @Composable
 fun LSyncDetail(
     lSyncId: String?
@@ -85,6 +90,11 @@ fun LSyncDetail(
     }
 }
 
+/**
+ * Section used to display the synchronization devices, statistics, file changes, and related-history sections
+ *
+ * @param lSync The synchronization whose details are displayed
+ */
 @Composable
 private fun LSyncAvailable(
     lSync: LSync
@@ -116,6 +126,11 @@ private fun LSyncAvailable(
     }
 }
 
+/**
+ * Section used to display the synchronization devices and their folder paths
+ *
+ * @param lSync The synchronization whose details are displayed
+ */
 @Composable
 @ScreenSection
 private fun SyncDevicesSection(
@@ -135,6 +150,11 @@ private fun SyncDevicesSection(
     )
 }
 
+/**
+ * Section used to display the synchronization duration, source size, and skipped-file count
+ *
+ * @param lSync The synchronization whose details are displayed
+ */
 @Composable
 @ScreenSection
 private fun SyncStatSection(
@@ -154,6 +174,11 @@ private fun SyncStatSection(
     )
 }
 
+/**
+ * Section used to display the synchronization file-change counts
+ *
+ * @param lSync The synchronization whose details are displayed
+ */
 @Composable
 @ScreenSection
 private fun SyncDiffSection(
@@ -173,6 +198,11 @@ private fun SyncDiffSection(
     )
 }
 
+/**
+ * Section used to display the related synchronization history area
+ *
+ * @param lSync The synchronization whose details are displayed
+ */
 @Composable
 @ScreenSection
 private fun PreviousSyncsHistory(
@@ -192,6 +222,9 @@ private fun PreviousSyncsHistory(
     )
 }
 
+/**
+ * The empty-state content displayed when synchronization details are unavailable
+ */
 @Composable
 @EmptyStateComponent
 private fun NoLSyncAvailable() {
@@ -219,6 +252,9 @@ private fun NoLSyncAvailable() {
     )
 }
 
+/**
+ * `DetailCardColors` the current application colors and flat elevation used by synchronization detail cards
+ */
 internal val DetailCardColors: CardColorValues
     @Composable get() = CardColorValues(
         background = RikkaTheme.colors.secondary,

@@ -209,6 +209,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `IPhone` the lazily cached vector icon representing iPhone device
+ */
 val IPhone: ImageVector
     get() {
         if (_MaterialIconsPhoneIphone != null) return _MaterialIconsPhoneIphone!!
@@ -261,4 +264,7 @@ val IPhone: ImageVector
         return _MaterialIconsPhoneIphone!!
     }
 
+/**
+ * `_MaterialIconsPhoneIphone` the cached [IPhone] vector initialized on first access
+ */
 private var _MaterialIconsPhoneIphone: ImageVector? = null

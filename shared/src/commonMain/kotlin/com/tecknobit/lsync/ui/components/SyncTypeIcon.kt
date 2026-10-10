@@ -12,6 +12,12 @@ import com.tecknobit.lsync.ui.theme.icons.SourceDevice
 import com.tecknobit.lsync.ui.utils.prettyName
 import com.tecknobit.lsync.ui.utils.resolveAccentColor
 
+/**
+ * Representative icon based on the synchronization role
+ *
+ * @param modifier The modifier supplied for the component
+ * @param type The synchronization role represented by the icon
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SyncTypeIcon(

@@ -24,6 +24,14 @@ import lsync.shared.generated.resources.undraw_files_missing_ntwe
 import lsync.shared.generated.resources.undraw_files_missing_ntwe_dark
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Component used to display paginated synchronization history with loading and empty states
+ *
+ * @param modifier The modifier to apply to the component
+ * @param contentPadding The padding applied around the history items
+ * @param lsyncHistory The pagination state supplying history records and page requests
+ * @param onLSyncSelected The callback invoked when a history record is selected
+ */
 @Composable
 fun LSyncHistory(
     modifier: Modifier = Modifier,
@@ -64,6 +72,9 @@ fun LSyncHistory(
     }
 }
 
+/**
+ * The empty-state content displayed when no synchronization history is available
+ */
 @Composable
 @EmptyStateComponent
 private fun NoHistoryAvailable() {

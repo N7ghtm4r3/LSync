@@ -17,8 +17,27 @@ import com.tecknobit.lsync.models.enums.TimeRange
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+/**
+ * The `LSyncRepository` object allows to retrieve and persist local synchronization records
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ */
 object LSyncRepository {
 
+    /**
+     * Method used to retrieve a filtered page of synchronization history
+     *
+     * Records are ordered from newest to oldest. The result includes the total matching count and uses
+     * [PaginatedResponse.DEFAULT_PAGE_SIZE]
+     *
+     * @param page The zero-based page index
+     * @param query The SQL `LIKE` pattern matched within source or destination device names; an empty value
+     *     matches all names
+     * @param type The synchronization role to include, or [SyncType.ALL] for every role
+     * @param timeRange The rolling time window applied to synchronization timestamps
+     *
+     * @return the matching history page as [PaginatedResponse] of [LSyncHistoryRecord]
+     */
     @Wrapper
     suspend fun retrieveLSyncHistory(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
@@ -34,6 +53,21 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to retrieve a filtered history page for the same source and destination device names
+     *
+     * Matching uses the device names in [lSync]. Records are ordered from newest to oldest and may include
+     * the supplied synchronization
+     *
+     * @param page The zero-based page index
+     * @param lSync The synchronization providing the source and destination names
+     * @param query The SQL `LIKE` pattern matched within source or destination device names; an empty value
+     *     matches all names
+     * @param type The synchronization role to include, or [SyncType.ALL] for every role
+     * @param timeRange The rolling time window applied to synchronization timestamps
+     *
+     * @return the matching history page as [PaginatedResponse] of [LSyncHistoryRecord]
+     */
     @Wrapper
     suspend fun retrievePreviousSyncs(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
@@ -99,6 +133,20 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to retrieve a filtered page of synchronization history
+     *
+     * Records are ordered from newest to oldest. The result includes the total matching count and uses
+     * [PaginatedResponse.DEFAULT_PAGE_SIZE]
+     *
+     * @param page The zero-based page index
+     * @param query The SQL `LIKE` pattern matched within source or destination device names; an empty value
+     *     matches all names
+     * @param type The synchronization role to include, or [SyncType.ALL] for every role
+     * @param timeRange The rolling time window applied to synchronization timestamps
+     *
+     * @return the matching history page as [PaginatedResponse] of [LSyncHistoryRecord]
+     */
     private suspend fun retrieveLSyncHistoryRecords(
         page: Int = PaginatedResponse.DEFAULT_PAGE,
         query: String = "",
@@ -156,6 +204,13 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to retrieve the complete details of a stored synchronization
+     *
+     * @param lSyncId The identifier of the stored synchronization
+     *
+     * @return the synchronization with its devices, statistics, and file changes as [LSync]
+     */
     suspend fun retrieveLSync(
         lSyncId: String,
     ): LSync {
@@ -173,6 +228,23 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to assemble a synchronization history record from database values
+     *
+     * @param id The synchronization identifier
+     * @param type The synchronization role
+     * @param timestamp The record timestamp in milliseconds since the Unix epoch
+     * @param destinationId The destination device record identifier
+     * @param destinationName The destination device name
+     * @param destinationFolder The destination folder path
+     * @param destinationType The destination platform category
+     * @param sourceId The source device record identifier
+     * @param sourceName The source device name
+     * @param sourceFolder The source folder path
+     * @param sourceType The source platform category
+     *
+     * @return the assembled history record as [LSyncHistoryRecord]
+     */
     @Returner
     private fun toLSyncHistoryRecord(
         id: String,
@@ -206,6 +278,13 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to map a detailed database result to a synchronization model
+     *
+     * @param raw The database result containing devices, statistics, and file changes
+     *
+     * @return the mapped synchronization as [LSync]
+     */
     @Returner
     private fun toLSync(
         raw: SelectSync,
@@ -239,6 +318,16 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to assemble a synchronization device from database values
+     *
+     * @param deviceId The device record identifier
+     * @param deviceName The device name
+     * @param folder The synchronization folder path
+     * @param type The platform category of the device
+     *
+     * @return the assembled device as [LSync.SyncDevice]
+     */
     @Returner
     private fun toSyncDevice(
         deviceId: String,
@@ -254,6 +343,14 @@ object LSyncRepository {
         )
     }
 
+    /**
+     * Method used to persist a synchronization and its associated device, statistics, and file-change records
+     *
+     * All records are saved in one transaction. New identifiers and the save-time timestamp are generated for
+     * storage; the supplied model remains unchanged
+     *
+     * @param lSync The synchronization details to persist
+     */
     suspend fun saveSync(
         lSync: LSync,
     ) {
@@ -299,6 +396,17 @@ object LSyncRepository {
         }
     }
 
+    /**
+     * Method used to persist the source and destination devices for a synchronization
+     *
+     * @param database The database used by the surrounding save transaction
+     * @param syncId The identifier of the synchronization owning the device records
+     * @param sourceDevice The source device details
+     * @param destinationDevice The destination device details
+     *
+     * @return the generated source and destination record identifiers, in that order, as [Pair] of [String]
+     *     and [String]
+     */
     private suspend fun saveSyncDevices(
         database: LSyncDatabase,
         syncId: String,
@@ -324,6 +432,15 @@ object LSyncRepository {
         return sourceDeviceId to destinationDeviceId
     }
 
+    /**
+     * Method used to persist the statistics associated with a synchronization
+     *
+     * @param database The database used by the surrounding save transaction
+     * @param syncId The identifier of the synchronization owning the statistics
+     * @param stats The synchronization statistics to persist
+     *
+     * @return the generated statistics record identifier as [String]
+     */
     private suspend fun saveSyncStats(
         database: LSyncDatabase,
         syncId: String,
@@ -343,6 +460,15 @@ object LSyncRepository {
         return statsId
     }
 
+    /**
+     * Method used to persist the file changes associated with a synchronization
+     *
+     * @param database The database used by the surrounding save transaction
+     * @param syncId The identifier of the synchronization owning the file changes
+     * @param diff The file-change counts to persist
+     *
+     * @return the generated file-change record identifier as [String]
+     */
     private suspend fun saveSyncDiff(
         database: LSyncDatabase,
         syncId: String,
@@ -362,6 +488,11 @@ object LSyncRepository {
         return diffId
     }
 
+    /**
+     * Method used to generate a hexadecimal version-7 UUID for a database record
+     *
+     * @return the generated record identifier as [String]
+     */
     @Returner
     private fun generateId(): String {
         return Uuid.generateV7().toHexString()

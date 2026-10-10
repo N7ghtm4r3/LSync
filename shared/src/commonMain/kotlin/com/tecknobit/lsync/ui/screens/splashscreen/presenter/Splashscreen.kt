@@ -21,8 +21,18 @@ import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * The [Splashscreen] displays the application branding before navigating to synchronization history
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxNoModelScreen
+ */
 class Splashscreen : EquinoxNoModelScreen() {
 
+    /**
+     * The splash content used to display application branding and navigate to history after 1.5 seconds
+     */
     @Composable
     override fun ArrangeScreenContent() {
         LaunchedEffect(Unit) {
@@ -67,6 +77,9 @@ class Splashscreen : EquinoxNoModelScreen() {
         }
     }
 
+    /**
+     * Method used to provide the screen state-collection hook
+     */
     @Composable
     override fun CollectStates() {
     }

@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FileMinus` the lazily cached vector icon representing removed file
+ */
 val FileMinus: ImageVector
     get() {
         if (_FileMinus != null) {
@@ -71,5 +74,8 @@ val FileMinus: ImageVector
         return _FileMinus!!
     }
 
+/**
+ * `_FileMinus` the cached [FileMinus] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _FileMinus: ImageVector? = null

@@ -14,17 +14,38 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/**
+ * The **HomeScreenViewModel** class is the support class used to manage paginated synchronization history,
+ * filters, and selection
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxViewModel
+ */
 class HomeScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
 ) {
 
+    /**
+     * `_selectedSyncId` the mutable state used to track the selected synchronization identifier
+     */
     private val _selectedSyncId = MutableStateFlow<String?>(
         value = null
     )
+    /**
+     * `selectedSyncId` the read-only flow exposing the selected synchronization identifier, or `null` when
+     * none is selected
+     */
     val selectedSyncId = _selectedSyncId.asStateFlow()
 
+    /**
+     * `historyFilters` the filters applied to synchronization history requests
+     */
     val historyFilters = PreviousLSyncFilters()
 
+    /**
+     * `lSyncHistory` the paginated synchronization history loaded using the current filters
+     */
     val lSyncHistory = PaginationState(
         initialPageKey = PaginatedResponse.DEFAULT_PAGE,
         onRequestPage = { page ->
@@ -34,6 +55,13 @@ class HomeScreenViewModel : EquinoxViewModel(
         }
     )
 
+    /**
+     * Method used to apply supplied filters and refresh history from the first page when a filter changes
+     *
+     * @param query The device-name query, or `null` to preserve the current query
+     * @param type The synchronization role, or `null` to preserve the current role
+     * @param timeRange The time window, or `null` to preserve the current window
+     */
     fun refreshHistory(
         query: String? = null,
         type: SyncType? = null,
@@ -53,6 +81,12 @@ class HomeScreenViewModel : EquinoxViewModel(
         )
     }
 
+    /**
+     * Method used to load a history page asynchronously and append its pagination metadata
+     *
+     * @receiver The pagination state receiving the loaded page
+     * @param page The zero-based page index to retrieve
+     */
     private fun PaginationState<Int, LSyncHistoryRecord>.loadHistory(
         page: Int
     ) {
@@ -72,6 +106,12 @@ class HomeScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to update the selected synchronization and notify the caller
+     *
+     * @param selectedSyncId The synchronization identifier to select, or `null` to clear the selection
+     * @param onSelect The optional callback invoked immediately after the selection state is updated
+     */
     fun selectSynchronization(
         selectedSyncId: String?,
         onSelect: (() -> Unit)? = null

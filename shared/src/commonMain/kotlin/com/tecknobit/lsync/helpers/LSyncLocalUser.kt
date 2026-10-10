@@ -8,6 +8,13 @@ import com.tecknobit.lsycn.LSyncConfig
 import com.tecknobit.lsync.constants.DELETE_STALE_FILES_KEY
 import com.tecknobit.lsync.constants.OVERWRITE_FILES_KEY
 
+/**
+ * The `LSyncLocalUser` class is useful to manage local application preferences and observe theme changes
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxLocalUser
+ */
 class LSyncLocalUser : EquinoxLocalUser(
     localStoragePath = LSyncConfig.LOCAL_STORAGE_PATH,
     observableKeys = setOf(THEME_KEY, LANGUAGE_KEY)

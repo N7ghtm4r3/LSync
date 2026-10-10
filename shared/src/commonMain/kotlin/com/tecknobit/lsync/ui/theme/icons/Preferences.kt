@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Preferences` the lazily cached vector icon representing synchronization preferences
+ */
 val Preferences: ImageVector
     get() {
         if (_Preferences != null) {
@@ -65,5 +68,8 @@ val Preferences: ImageVector
         return _Preferences!!
     }
 
+/**
+ * `_Preferences` the cached [Preferences] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _Preferences: ImageVector? = null

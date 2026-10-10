@@ -17,6 +17,15 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.LocalContentColor
 
+/**
+ * Section used to group related content under a compact title
+ *
+ * @param icon The optional icon displayed beside the title
+ * @param title The resource used for the section title
+ * @param titleVariant The typography variant applied to the title
+ * @param verticalArrangement The vertical arrangement of the title and content
+ * @param content The content displayed below the section title
+ */
 @Composable
 fun Subsection(
     icon: ImageVector? = null,
@@ -34,6 +43,15 @@ fun Subsection(
     )
 }
 
+/**
+ * Section used to display a title, an optional icon, and related content
+ *
+ * @param icon The optional icon displayed beside the title
+ * @param title The resource used for the section title
+ * @param titleVariant The typography variant applied to the title
+ * @param verticalArrangement The vertical arrangement of the title and content
+ * @param content The content displayed below the section title
+ */
 @Composable
 fun Section(
     icon: ImageVector? = null,

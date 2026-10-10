@@ -12,6 +12,13 @@ import com.tecknobit.lsync.models.enums.DeviceType.WEB
 import com.tecknobit.lsync.models.enums.SyncType
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 
+/**
+ * Method used to resolve the accent preset for a synchronization role
+ *
+ * @receiver The synchronization role to represent
+ *
+ * @return the blue preset for [SyncType.SOURCE], or the violet preset otherwise, as [RikkaAccentPreset]
+ */
 @Returner
 @Composable
 fun SyncType.resolveAccentColor(): RikkaAccentPreset {
@@ -24,6 +31,13 @@ fun SyncType.resolveAccentColor(): RikkaAccentPreset {
     }
 }
 
+/**
+ * Method used to resolve the accent preset for a device platform
+ *
+ * @receiver The platform category to represent
+ *
+ * @return the preset assigned to the platform category as [RikkaAccentPreset]
+ */
 @Returner
 @Composable
 fun DeviceType.resolveAccentColor(): RikkaAccentPreset {

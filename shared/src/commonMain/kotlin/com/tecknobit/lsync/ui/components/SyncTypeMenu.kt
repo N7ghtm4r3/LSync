@@ -18,6 +18,12 @@ import zed.rainxch.rikkaui.components.ui.dropdown.DropdownMenuItem
 import zed.rainxch.rikkaui.components.ui.fab.Fab
 import zed.rainxch.rikkaui.components.ui.fab.FabSize
 
+/**
+ * Component used to select the synchronization role applied to history filtering
+ *
+ * @param modifier The modifier to apply to the component
+ * @param onTypeSelected The callback invoked when a synchronization role is selected
+ */
 @Composable
 fun SyncTypeMenu(
     modifier: Modifier = Modifier,

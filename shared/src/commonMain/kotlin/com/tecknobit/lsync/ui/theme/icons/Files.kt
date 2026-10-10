@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Files` the lazily cached vector icon representing file collection
+ */
 val Files: ImageVector
     get() {
         if (_Files != null) {
@@ -77,5 +80,8 @@ val Files: ImageVector
         return _Files!!
     }
 
+/**
+ * `_Files` the cached [Files] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _Files: ImageVector? = null

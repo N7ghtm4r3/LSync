@@ -209,6 +209,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `PhoneAndroid` the lazily cached vector icon representing Android device
+ */
 val PhoneAndroid: ImageVector
     get() {
         if (_PhoneAndroid != null) return _PhoneAndroid!!
@@ -261,4 +264,7 @@ val PhoneAndroid: ImageVector
         return _PhoneAndroid!!
     }
 
+/**
+ * `_PhoneAndroid` the cached [PhoneAndroid] vector initialized on first access
+ */
 private var _PhoneAndroid: ImageVector? = null

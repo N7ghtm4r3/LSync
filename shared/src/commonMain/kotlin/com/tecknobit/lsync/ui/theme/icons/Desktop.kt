@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Desktop` the lazily cached vector icon representing desktop device
+ */
 val Desktop: ImageVector
     get() {
         if (_RadixDesktop != null) return _RadixDesktop!!
@@ -84,4 +87,7 @@ val Desktop: ImageVector
         return _RadixDesktop!!
     }
 
+/**
+ * `_RadixDesktop` the cached [Desktop] vector initialized on first access
+ */
 private var _RadixDesktop: ImageVector? = null

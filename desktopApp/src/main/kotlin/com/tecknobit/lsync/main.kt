@@ -8,6 +8,9 @@ import lsync.desktopapp.generated.resources.Res
 import lsync.desktopapp.generated.resources.lsync_icon
 import org.jetbrains.compose.resources.painterResource
 
+/**
+ * Method used to launch the desktop application in a maximized window
+ */
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,

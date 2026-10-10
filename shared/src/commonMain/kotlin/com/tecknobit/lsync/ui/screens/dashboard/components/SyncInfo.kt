@@ -24,8 +24,19 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * `InfoCardHeight` the shared height of dashboard statistic cards
+ */
 private val InfoCardHeight = 105.dp
 
+/**
+ * Component used to display a dashboard statistic as text in a titled card
+ *
+ * @param modifier The modifier to apply to the component
+ * @param icon The icon representing the statistic
+ * @param header The resource used for the statistic header
+ * @param value The value displayed using its string representation
+ */
 @Composable
 fun StatInfo(
     modifier: Modifier = Modifier,
@@ -47,6 +58,14 @@ fun StatInfo(
     }
 }
 
+/**
+ * Component used to display custom dashboard statistic content in a titled card
+ *
+ * @param modifier The modifier to apply to the component
+ * @param icon The icon representing the statistic
+ * @param header The resource used for the statistic header
+ * @param content The content displayed in the vertically centered statistic column
+ */
 @Composable
 fun DynamicStatInfo(
     modifier: Modifier = Modifier,
@@ -69,6 +88,14 @@ fun DynamicStatInfo(
     )
 }
 
+/**
+ * Component used to provide the shared header and content layout for dashboard statistics
+ *
+ * @param modifier The modifier to apply to the component
+ * @param icon The icon representing the statistic
+ * @param header The resource used for the statistic header
+ * @param content The content displayed below the statistic header
+ */
 @Composable
 @Implementation
 private fun StatInfoImpl(

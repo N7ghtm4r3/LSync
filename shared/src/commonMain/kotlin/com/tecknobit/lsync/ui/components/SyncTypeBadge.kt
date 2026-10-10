@@ -13,6 +13,12 @@ import zed.rainxch.rikkaui.components.ui.badge.BadgeVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * Badge used as a marker for the synchronization direction and accent
+ *
+ * @param modifier The modifier to apply to the component
+ * @param type The synchronization role represented by the badge
+ */
 @Composable
 fun SyncTypeBadge(
     modifier: Modifier = Modifier,

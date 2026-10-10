@@ -18,6 +18,19 @@ import zed.rainxch.rikkaui.components.ui.input.InputAnimation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Component used to collect a single-line search query and notify changes after a debounce delay
+ *
+ * The initial value does not trigger [onDebounce]. Each subsequent value change
+ * restarts the pending delay, and the callback receives the value when that delay elapses
+ *
+ * @param modifier The modifier to apply to the component
+ * @param value The mutable text state displayed and updated by the input
+ * @param label The label displayed by the input
+ * @param placeholder The text displayed when the input is empty
+ * @param onDebounce The callback to invoke after the debounce delay elapses without another value change
+ * @param delay The debounce duration, defaulting to 500 milliseconds
+ */
 @Composable
 fun DebouncedTextField(
     modifier: Modifier = Modifier,

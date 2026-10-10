@@ -9,8 +9,21 @@ import io.github.vinceglb.filekit.walk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * The `SyncManager` object allows to inspect synchronization folders and coordinate platform file operations
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ */
 object SyncManager {
 
+    /**
+     * Method used to retrieve the entries contained in a folder and its subfolders
+     *
+     * @param folder The folder to traverse
+     * @param countDirectories Whether directories should be included in the returned entries
+     *
+     * @return the recursively collected entries as [List] of [PlatformFile]
+     */
     fun resolveFolderFiles(
         folder: PlatformFile,
         countDirectories: Boolean = true
@@ -23,6 +36,13 @@ object SyncManager {
         }
     }
 
+    /**
+     * Method used to calculate the total size of the files contained in a folder
+     *
+     * @param folder The folder to inspect, or `null` to return zero
+     *
+     * @return the total file size in bytes as [Long]
+     */
     suspend fun resolveFolderTotalSize(
         folder: PlatformFile?
     ): Long {
@@ -32,6 +52,21 @@ object SyncManager {
         return folder.sizeRecursively()
     }
 
+    /**
+     * Method used to coordinate synchronization and optional stale-file removal
+     *
+     * File operations and callbacks run on the default dispatcher. Paths reported as processed, added,
+     * skipped, or overwritten are retained when stale-file removal is enabled
+     *
+     * @param source The folder providing the files to synchronize
+     * @param destination The folder receiving the synchronized files
+     * @param overwrite Whether existing destination files may be replaced
+     * @param removeStale Whether destination files outside the processed paths should be removed
+     * @param onFileSkipped The optional callback for a destination file retained without copying
+     * @param onFileAdded The optional callback invoked after a file is added to the destination
+     * @param onFileRemoved The optional callback invoked after the platform deletion handler returns
+     * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+     */
     suspend fun execSync(
         source: PlatformFile,
         destination: PlatformFile,
@@ -85,6 +120,13 @@ object SyncManager {
         }
     }
 
+    /**
+     * Method used to process destination files whose paths were not retained during synchronization
+     *
+     * @param integratedFiles The destination paths to retain
+     * @param destinationFolder The folder to inspect recursively
+     * @param onFileRemoved The optional callback invoked after the platform deletion handler returns
+     */
     private suspend fun execStaleFilesDeletion(
         integratedFiles: HashSet<String>,
         destinationFolder: PlatformFile,
@@ -109,6 +151,17 @@ object SyncManager {
 
 }
 
+/**
+ * Method used to provide the platform synchronization hook for the selected entries
+ *
+ * @param source The source entry to synchronize recursively
+ * @param destination The destination entry receiving the synchronized content
+ * @param overwrite Whether existing destination files may be replaced
+ * @param onDirectoryProcessed The optional callback marking processed directories and preserved entries
+ * @param onFileAdded The optional callback invoked after a file is added to the destination
+ * @param onFileSkipped The callback receiving a destination file retained without copying
+ * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+ */
 internal expect suspend fun handleSync(
     source: PlatformFile,
     destination: PlatformFile,
@@ -142,6 +195,11 @@ internal fun PlatformFile.preserveDirectoryAsOriginal(
     }
 }
 
+/**
+ * Method used to provide the platform deletion hook for a stale destination file
+ *
+ * @param file The destination file selected for removal
+ */
 internal expect suspend fun handleStaleFileDeletion(
     file: PlatformFile
 )

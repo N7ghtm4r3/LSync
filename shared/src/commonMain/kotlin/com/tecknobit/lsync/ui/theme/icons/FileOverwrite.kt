@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FileOverwrite` the lazily cached vector icon representing overwritten file
+ */
 val FileOverwrite: ImageVector
     get() {
         if (_FileOverwrite != null) {
@@ -75,5 +78,8 @@ val FileOverwrite: ImageVector
         return _FileOverwrite!!
     }
 
+/**
+ * `_FileOverwrite` the cached [FileOverwrite] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _FileOverwrite: ImageVector? = null

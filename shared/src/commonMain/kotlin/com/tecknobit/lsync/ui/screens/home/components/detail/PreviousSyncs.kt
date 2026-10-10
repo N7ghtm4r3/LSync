@@ -20,6 +20,12 @@ import xyz.junerver.compose.hooks.utils.asBoolean
 
 private const val CACHE_TAG = "previous_syncs"
 
+/**
+ * Section used to host the synchronization history for a source and destination device pair
+ *
+ * @param modifier The modifier to apply to the component
+ * @param lSync The synchronization used to request related device-pair history
+ */
 @Composable
 // TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 fun PreviousSyncs(

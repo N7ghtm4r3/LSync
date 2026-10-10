@@ -407,6 +407,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FilterFilled` the lazily cached vector icon representing history filter
+ */
 val FilterFilled: ImageVector
     get() {
         if (_FilterFilled != null) return _FilterFilled!!
@@ -444,4 +447,7 @@ val FilterFilled: ImageVector
         return _FilterFilled!!
     }
 
+/**
+ * `_FilterFilled` the cached [FilterFilled] vector initialized on first access
+ */
 private var _FilterFilled: ImageVector? = null

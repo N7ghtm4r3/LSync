@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `DestinationDevice` the lazily cached vector icon representing destination device
+ */
 val DestinationDevice: ImageVector
     get() {
         if (_DestinationDevice != null) {
@@ -55,5 +58,8 @@ val DestinationDevice: ImageVector
         return _DestinationDevice!!
     }
 
+/**
+ * `_DestinationDevice` the cached [DestinationDevice] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _DestinationDevice: ImageVector? = null

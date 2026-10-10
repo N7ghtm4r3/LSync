@@ -13,6 +13,9 @@ import zed.rainxch.rikkaui.components.ui.PopupAnimation
 import zed.rainxch.rikkaui.components.ui.select.Select
 import zed.rainxch.rikkaui.components.ui.select.SelectOption
 
+/**
+ * `themeOptions` the selectable application themes paired with their display names
+ */
 private val themeOptions = ApplicationTheme.entries.map { entry ->
     SelectOption(
         value = entry.name,
@@ -21,6 +24,12 @@ private val themeOptions = ApplicationTheme.entries.map { entry ->
 }.toList()
 
 
+/**
+ * Component used to select an application theme
+ *
+ * @param initialValue The theme used to initialize the remembered selection
+ * @param onThemeSelected The callback invoked after the local selection changes to the chosen theme
+ */
 @Composable
 fun ThemeMenu(
     initialValue: ApplicationTheme = ApplicationTheme.Auto,

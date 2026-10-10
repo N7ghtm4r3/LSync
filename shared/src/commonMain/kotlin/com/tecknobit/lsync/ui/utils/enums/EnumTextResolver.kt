@@ -14,12 +14,27 @@ import lsync.shared.generated.resources.internal
 import lsync.shared.generated.resources.to
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Method used to format an enum name with a capitalized first character and lowercase remaining characters
+ *
+ * @receiver The enum entry whose name is formatted
+ *
+ * @return the formatted enum name as [String]
+ */
 fun Enum<*>.prettyName(): String {
     return name
         .lowercase()
         .replaceFirstChar { it.uppercase() }
 }
 
+/**
+ * Method used to resolve the localized direction label for a synchronization role
+ *
+ * @receiver The role represented by the label
+ *
+ * @return the destination direction label for [SyncType.SOURCE], or the source direction label otherwise, as
+ *     [String]
+ */
 @Returner
 @Composable
 fun SyncType.resolveText(): String {

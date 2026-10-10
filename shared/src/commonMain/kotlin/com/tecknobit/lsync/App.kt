@@ -25,8 +25,14 @@ import io.github.sudarshanmhasrup.localina.annoations.ExperimentalLocalinaApi
 import io.github.sudarshanmhasrup.localina.api.LocaleUpdater
 import io.github.sudarshanmhasrup.localina.api.LocalinaApp
 
+/**
+ * `localUser` the local preference holder shared by the application theme and settings
+ */
 val localUser = LSyncLocalUser()
 
+/**
+ * The root application content used to initialize the database, theme, and navigation graph
+ */
 @Composable
 fun App() {
     monitorUserLocale()
@@ -70,7 +76,7 @@ fun App() {
 }
 
 /**
- * Method to manage correctly the back navigation from the current screen
+ * Method used to attach platform back-navigation behavior to the current application content
  */
 @Attachment
 @Composable

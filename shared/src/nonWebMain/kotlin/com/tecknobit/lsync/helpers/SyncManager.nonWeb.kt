@@ -13,6 +13,20 @@ import io.github.vinceglb.filekit.parent
 import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.walk
 
+/**
+ * Method used to synchronize files and directories on native and desktop platforms
+ *
+ * Existing files are overwritten only when [overwrite] is enabled. Conflicting destination entries are
+ * preserved, and content copied beside them uses a name derived from the destination path hash
+ *
+ * @param source The source entry to synchronize recursively
+ * @param destination The destination entry receiving the synchronized content
+ * @param overwrite Whether existing destination files may be replaced
+ * @param onDirectoryProcessed The optional callback marking processed directories and preserved entries
+ * @param onFileAdded The optional callback invoked after a file is added to the destination
+ * @param onFileSkipped The callback reporting a skipped file at its resolved destination path
+ * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+ */
 internal actual suspend fun handleSync(
     source: PlatformFile,
     destination: PlatformFile,
@@ -113,6 +127,11 @@ internal fun PlatformFile.asUniqueNamedFile(): PlatformFile {
     return container / "${this.name}-${this.path.hashCode()}"
 }
 
+/**
+ * Method used to delete a stale destination file on native and desktop platforms
+ *
+ * @param file The destination entry to delete recursively
+ */
 internal actual suspend fun handleStaleFileDeletion(
     file: PlatformFile
 ) {

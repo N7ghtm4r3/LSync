@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `ListClocks` the lazily cached vector icon representing history time filter
+ */
 val ListClocks: ImageVector
     get() {
         if (_ListClocks != null) {
@@ -73,5 +76,8 @@ val ListClocks: ImageVector
         return _ListClocks!!
     }
 
+/**
+ * `_ListClocks` the cached [ListClocks] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _ListClocks: ImageVector? = null

@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `TablerProgress` the lazily cached vector icon representing synchronization progress
+ */
 val TablerProgress: ImageVector
     get() {
         if (_TablerProgress != null) return _TablerProgress!!
@@ -96,4 +99,7 @@ val TablerProgress: ImageVector
         return _TablerProgress!!
     }
 
+/**
+ * `_TablerProgress` the cached [TablerProgress] vector initialized on first access
+ */
 private var _TablerProgress: ImageVector? = null

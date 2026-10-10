@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FluentuiSystemIconsArrowSync` the lazily cached vector icon representing synchronization action
+ */
 val FluentuiSystemIconsArrowSync: ImageVector
     get() {
         if (_FluentuiSystemIconsArrowSync != null) return _FluentuiSystemIconsArrowSync!!
@@ -84,4 +87,8 @@ val FluentuiSystemIconsArrowSync: ImageVector
         return _FluentuiSystemIconsArrowSync!!
     }
 
+/**
+ * `_FluentuiSystemIconsArrowSync` the cached [FluentuiSystemIconsArrowSync] vector initialized on first
+ * access
+ */
 private var _FluentuiSystemIconsArrowSync: ImageVector? = null
