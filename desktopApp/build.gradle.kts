@@ -1,3 +1,4 @@
+import org.gradle.jvm.tasks.Jar
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -36,3 +37,13 @@ compose.desktop {
         }
     }
 }
+
+tasks.withType<Jar>()
+    .matching { it.name == "packageUberJarForCurrentOS" }
+    .configureEach {
+        exclude(
+            "META-INF/*.SF",
+            "META-INF/*.RSA",
+            "META-INF/*.DSA"
+        )
+    }

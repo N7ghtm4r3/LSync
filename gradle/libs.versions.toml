@@ -32,6 +32,7 @@ lazyPaginationCompose = "1.7.3"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.10.0"
 buildkonfig = "0.23.0"
+parikshan = "0.0.10"
 
 [libraries]
 adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
@@ -53,6 +54,7 @@ equinoxmisc-lazy-pagination-compose-ops = { module = "io.github.n7ghtm4r3:equino
 rikkaui-foundation = { module = "dev.rikkaui:foundation", version.ref = "rikkaui" }
 hooks2 = { module = "xyz.junerver.compose:hooks2", version.ref = "hooks2" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-testJunit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
@@ -85,3 +87,4 @@ kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
+parikshan = { id = "io.github.aryapreetam.parikshan", version.ref = "parikshan" }

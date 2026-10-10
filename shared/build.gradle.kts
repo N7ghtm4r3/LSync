@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqldelight)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.parikshan)
 }
 
 kotlin {
@@ -23,6 +24,11 @@ kotlin {
     }
 
     jvm {
+        testRuns.named("test") {
+            executionTask.configure {
+                useJUnitPlatform()
+            }
+        }
         compilerOptions {
             jvmTarget.set(JVM_21)
         }
@@ -104,6 +110,11 @@ kotlin {
             implementation(libs.kotlin.test)
         }
 
+        jvmTest.dependencies {
+            implementation(libs.kotlin.testJunit5)
+            runtimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
+        }
+
         getByName("androidMain") {
             dependsOn(nonWebMain)
 
@@ -132,7 +143,8 @@ kotlin {
 
         webMain.dependencies {
             implementation(libs.web.worker.driver)
-            implementation(npm("sql.js", "1.6.2"))
+            implementation(npm("@cashapp/sqldelight-sqljs-worker", "2.4.0"))
+            implementation(npm("sql.js", "1.8.0"))
             implementation(devNpm("copy-webpack-plugin", "9.1.0"))
         }
     }
@@ -172,4 +184,11 @@ buildkonfig {
             value = project.findProperty("localStoragePath").toString()
         )
     }
+}
+
+parikshan {
+    desktopAppProjectPath.set(":desktopApp")
+    wasmAppProjectPath.set(":webApp")
+    desktopWindowTitle.set("LSync")
+    startupTimeoutMs.set(90_000L)
 }

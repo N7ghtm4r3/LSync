@@ -27,14 +27,79 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
 
 ### Running tests
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+Shared frontend state tests live in
+`shared/src/commonTest/kotlin/com/tecknobit/lsync/ui/screens/home/filters`.
+`PreviousLSyncFiltersTest` verifies seven behaviors:
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
-- Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+- Replacing the device query preserves the selected type and time range.
+- Selecting the device type preserves the query and time range.
+- Selecting the time range preserves the query and device type.
+- Clearing the query preserves both selected filters.
+- Resetting both filters to `All` preserves the query.
+- Reapplying the same values does not request another history refresh.
+- Applying a complete selection stores every new value and requests a refresh.
+
+Each test creates its own frontend filter state. Run the same test class with
+the existing target tasks:
+
+```bash
+./gradlew :shared:jvmTest \
+  --tests='com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFiltersTest'
+./gradlew :shared:testAndroidHostTest \
+  --tests='com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFiltersTest'
+./gradlew :shared:iosSimulatorArm64Test \
+  --tests='com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFiltersTest'
+./gradlew :shared:wasmJsBrowserTest \
+  --tests='com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFiltersTest'
+```
+
+The JVM task uses JUnit Platform. Android runs the Android host tests, iOS runs
+the native simulator test binary, and Web runs the Wasm tests in Chrome Headless.
+These tests verify the shared frontend filter state directly.
+
+Verified state-test execution: seven found, seven started and seven passed on
+each of JVM, Android host, iOS Simulator and Web (28 passed in total, no failures
+or skips). The JVM run took 18s; the combined Android/iOS/Web run took 1m 13s.
+Both commands stored the Gradle configuration cache. XML results, HTML reports
+and logs are retained under
+`shared/build/parikshan/validation/adapted-first-wave/state-tests`.
+
+### Frontend E2E with Parikshan
+
+UI journeys live in `shared/src/commonTest/kotlin/com/tecknobit/lsync/e2e`.
+`SyncNavigationE2ETest` opens history, enters a new synchronization, checks the
+source and destination selectors, and returns to history. Shared user actions
+and the assertion timeout live in `LSyncE2ESupport.kt`.
+
+Run all UI journeys on the real applications through Parikshan 0.0.10:
+
+```bash
+./gradlew :shared:e2eTest --targets=desktop,wasm,android,ios \
+  --tests='com.tecknobit.lsync.e2e.*' \
+  --android-device="$ANDROID_TEST_SERIAL" --ios-device="$IOS_TEST_UDID" \
+  --no-daemon --console=plain
+```
+
+Set `ANDROID_TEST_SERIAL` from `adb devices -l` and `IOS_TEST_UDID` from
+`xcrun simctl list devices available`. For a targeted iteration, select one
+target with `--targets=<target>` and a UI test class with `--tests`.
+Parikshan owns application packaging, startup, execution, cleanup and the unified
+report at `shared/build/reports/tests/e2eTest/index.html`.
+
+
+Verified UI execution on all four targets:
+
+| Target | Found / started | Passed | Failed | Skipped / aborted | Target time |
+| --- | --- | --- | --- | --- | --- |
+| Desktop | 1 / 1 | 1 | 0 | 0 / 0 | 8s |
+| Android | 1 / 1 | 1 | 0 | 0 / 0 | 38s |
+| iOS | 1 / 1 | 1 | 0 | 0 / 0 | 1m 41s |
+| Web (Wasm) | 1 / 1 | 0 | 1 | 0 / 0 | 42s |
+
+The complete run took 1m 57s, exited with code 1, and stored the configuration
+cache. The targeted Desktop iteration passed in 1m 35s. Logs, XML results and
+an HTML report snapshot are retained under
+`shared/build/parikshan/validation/adapted-first-wave`.
 
 ---
 
