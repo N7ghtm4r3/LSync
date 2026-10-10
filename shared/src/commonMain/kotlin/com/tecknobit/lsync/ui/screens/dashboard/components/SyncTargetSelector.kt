@@ -158,6 +158,7 @@ private fun FromSelectedTarget(
 
     SelectedTargetCard(
         modifier = modifier,
+        enabled = !syncingState.isSyncing,
         onClick = onClick,
         target = target
     ) {
@@ -228,6 +229,7 @@ private fun ToSelectedTarget(
 
     SelectedTargetCard(
         modifier = modifier,
+        enabled = !syncingState.isSyncing,
         onClick = onClick,
         target = target
     ) {
@@ -314,12 +316,14 @@ private fun LoadingTargetContent(
 @Composable
 private fun SelectedTargetCard(
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
     target: PlatformFile,
     infoContent: @Composable ColumnScope.() -> Unit
 ) {
     SelectorWrapper(
         modifier = modifier,
+        enabled = enabled,
         onClick = onClick
     ) {
         CardHeader {
@@ -381,6 +385,7 @@ private fun UnselectedTarget(
 @Composable
 private fun SelectorWrapper(
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -393,7 +398,10 @@ private fun SelectorWrapper(
             border = RikkaTheme.colors.border,
             elevation = RikkaTheme.elevation.low,
         ),
-        onClick = onClick,
+        onClick = if (enabled) {
+            onClick
+        } else
+            null,
         content = content
     )
 }
