@@ -2,9 +2,11 @@ package com.tecknobit.lsync.integration
 
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.lsync.helpers.database.DatabaseManager
+import com.tecknobit.lsync.models.LSyncHistoryRecord
 import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenViewModel
+import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.isDirectory
@@ -17,6 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -110,6 +113,176 @@ abstract class SynchronizationIntegrationScenarios {
                 }
             }
         }
+    }
+
+    protected fun synchronizeMixedDestinationAndPersistItsDiff() = runTest(timeout = 30.seconds) {
+        val unchangedBytes = byteArrayOf(0, 1, -128, -1)
+        val sourceFiles = mapOf(
+            "reports/current.txt" to "Revision two\n".encodeToByteArray(),
+            "reports/stable.bin" to unchangedBytes,
+            "reports/new.txt" to "New report\n".encodeToByteArray(),
+            "empty.txt" to byteArrayOf(),
+        )
+        val destinationFiles = mapOf(
+            "reports/current.txt" to "Revision one\n".encodeToByteArray(),
+            "reports/stable.bin" to unchangedBytes,
+            "empty.txt" to byteArrayOf(),
+            "obsolete.txt" to "Old root report\n".encodeToByteArray(),
+            "archive/obsolete.txt" to "Old nested report\n".encodeToByteArray(),
+        )
+        withSyncFixture(sourceFiles, destinationFiles) { folders, dashboard ->
+            dashboard.startSync(folders.source, folders.destination)
+            awaitWork(dashboard)
+
+            assertFiles(folders.destination, sourceFiles, "Updated destination")
+            assertFiles(folders.source, sourceFiles, "Unmodified source")
+            assertCompletedSync(dashboard.syncingState.value, added = 1, removed = 2, overwritten = 1, ignored = 2)
+            val records = retrieveFixtureHistory(folders)
+            assertEquals(1, records.size, "One history record must describe the mixed synchronization")
+            assertSavedResult(records.single().id, folders, dashboard.syncingState.value)
+        }
+    }
+
+    protected fun repeatAlignedSynchronizationWithoutAccumulatingCounters() = runTest(timeout = 30.seconds) {
+        val files = mapOf(
+            "reports/unchanged.txt" to "Already synchronized\n".encodeToByteArray(),
+            "payload.bin" to byteArrayOf(0, 1, 127, -128, -1),
+            "empty.txt" to byteArrayOf(),
+        )
+        withSyncFixture(files, files) { folders, dashboard ->
+            dashboard.startSync(folders.source, folders.destination)
+            awaitWork(dashboard)
+
+            assertFiles(folders.destination, files, "Already aligned destination")
+            assertFiles(folders.source, files, "Unmodified source")
+            val firstResult = dashboard.syncingState.value
+            assertCompletedSync(firstResult, added = 0, removed = 0, overwritten = 0, ignored = 3)
+            val firstRecords = retrieveFixtureHistory(folders)
+            assertEquals(1, firstRecords.size, "One record must describe the first aligned synchronization")
+            val firstId = firstRecords.single().id
+            assertSavedResult(firstId, folders, firstResult)
+
+            dashboard.retry()
+
+            val pending = dashboard.syncingState.value
+            assertEquals(SyncingStatus.PENDING, pending.status)
+            assertTrue(!pending.isSyncingCompleted)
+            assertTrue(!pending.isSyncing)
+            assertTrue(!pending.isLoadingSyncingContent)
+            assertEquals(0f, pending.syncingProgress)
+            assertEquals(0L, pending.syncedFiles)
+            assertEquals(0L, pending.addedFiles)
+            assertEquals(0L, pending.removedFiles)
+            assertEquals(0L, pending.overwrittenFiles)
+            assertEquals(0L, pending.ignoredFiles)
+            assertEquals(-1L, pending.estimatedTime)
+            assertEquals(0L, pending.startTimestamp)
+            assertEquals(0L, pending.endTimestamp)
+            assertEquals(firstResult.totalFilesCount, pending.totalFilesCount)
+            assertEquals(firstResult.sizeAmount, pending.sizeAmount)
+            assertEquals(folders.source, dashboard.sourceTarget)
+            assertEquals(folders.destination, dashboard.destinationTarget)
+            assertEquals(listOf(firstId), retrieveFixtureHistory(folders).map { it.id })
+            assertFiles(folders.destination, files, "Destination after retry")
+
+            dashboard.startSync(folders.source, folders.destination)
+            awaitWork(dashboard)
+
+            assertFiles(folders.destination, files, "Destination after repeated synchronization")
+            assertFiles(folders.source, files, "Source after repeated synchronization")
+            val secondResult = dashboard.syncingState.value
+            assertCompletedSync(secondResult, added = 0, removed = 0, overwritten = 0, ignored = 3)
+            val records = retrieveFixtureHistory(folders)
+            assertEquals(2, records.size, "Each completed synchronization must have its own history record")
+            assertEquals(2, records.map { it.id }.toSet().size)
+            assertTrue(records.any { it.id == firstId }, "The first history record must remain available")
+            val secondId = records.single { it.id != firstId }.id
+            assertSavedResult(firstId, folders, firstResult)
+            assertSavedResult(secondId, folders, secondResult)
+        }
+    }
+
+    private suspend fun TestScope.withSyncFixture(
+        sourceFiles: Map<String, ByteArray>,
+        destinationFiles: Map<String, ByteArray>,
+        verify: suspend (SyncFoldersFixture, DashboardScreenViewModel) -> Unit,
+    ) {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        var folders: SyncFoldersFixture? = null
+        var viewModel: DashboardScreenViewModel? = null
+        try {
+            val selected = createSyncFoldersFixture(sourceFiles, destinationFiles)
+            folders = selected
+            assertFiles(selected.source, sourceFiles, "Fixture source")
+            assertFiles(selected.destination, destinationFiles, "Fixture destination")
+            DatabaseManager.createDatabase()
+            val dashboard = DashboardScreenViewModel()
+            viewModel = dashboard
+            dashboard.sourceTargetSelected(selected.source)
+            dashboard.destinationTargetSelected(selected.destination)
+            awaitWork(dashboard)
+            assertEquals(selected.source, dashboard.sourceTarget)
+            assertEquals(selected.destination, dashboard.destinationTarget)
+            assertEquals(sourceFiles.size.toLong(), dashboard.syncingState.value.totalFilesCount)
+            assertEquals(sourceFiles.values.sumOf { it.size.toLong() }, dashboard.syncingState.value.sizeAmount)
+            assertEquals(SyncingStatus.PENDING, dashboard.syncingState.value.status)
+            assertTrue(!dashboard.syncingState.value.isLoadingSyncingContent)
+            verify(selected, dashboard)
+        } finally {
+            withContext(NonCancellable) {
+                viewModel?.viewModelScope?.coroutineContext?.get(Job)?.cancelAndJoin()
+                try {
+                    folders?.close()
+                } finally {
+                    Dispatchers.resetMain()
+                }
+            }
+        }
+    }
+
+    private fun assertCompletedSync(
+        result: SyncingState,
+        added: Long,
+        removed: Long,
+        overwritten: Long,
+        ignored: Long,
+    ) {
+        assertEquals(SyncingStatus.SUCCESS, result.status)
+        assertTrue(result.isSyncingCompleted)
+        assertTrue(!result.isSyncing)
+        assertTrue(!result.isLoadingSyncingContent)
+        assertEquals(1f, result.syncingProgress)
+        assertEquals(added + overwritten + ignored, result.syncedFiles)
+        assertEquals(added, result.addedFiles)
+        assertEquals(removed, result.removedFiles)
+        assertEquals(overwritten, result.overwrittenFiles)
+        assertEquals(ignored, result.ignoredFiles)
+    }
+
+    private suspend fun retrieveFixtureHistory(folders: SyncFoldersFixture): List<LSyncHistoryRecord> {
+        val records = mutableListOf<LSyncHistoryRecord>()
+        var page = 0
+        do {
+            val history = LSyncRepository.retrieveLSyncHistory(page = page++, timeRange = TimeRange.ALL)
+            records.addAll(history.data.filter {
+                it.sourceDevice.folder == folders.source.path &&
+                    it.destinationDevice.folder == folders.destination.path
+            })
+        } while (history.data.size == history.pageSize)
+        return records
+    }
+
+    private suspend fun assertSavedResult(id: String, folders: SyncFoldersFixture, result: SyncingState) {
+        val saved = LSyncRepository.retrieveLSync(id)
+        assertEquals(id, saved.id)
+        assertEquals(folders.source.path, saved.sourceDevice.folder)
+        assertEquals(folders.destination.path, saved.destinationDevice.folder)
+        assertEquals(result.sizeAmount, saved.stats.size)
+        assertEquals(result.syncDurationMillis, saved.stats.duration)
+        assertEquals(result.ignoredFiles, saved.stats.ignoredFiles)
+        assertEquals(result.addedFiles, saved.diff.addedFiles)
+        assertEquals(result.removedFiles, saved.diff.removedFiles)
+        assertEquals(result.overwrittenFiles, saved.diff.overwrittenFile)
     }
 
     private suspend fun awaitWork(viewModel: DashboardScreenViewModel) {

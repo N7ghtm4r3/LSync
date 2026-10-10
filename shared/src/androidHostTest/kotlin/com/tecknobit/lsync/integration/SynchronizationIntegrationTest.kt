@@ -22,4 +22,14 @@ class SynchronizationIntegrationTest : SynchronizationIntegrationScenarios() {
     fun firstSynchronizationCopiesRealFilesAndCreatesMatchingHistory() {
         firstSynchronizationCopiesRealFilesAndPersistsItsResult()
     }
+
+    @Test
+    fun synchronizationUpdatesChangedFilesPreservesIdenticalFilesAndRemovesObsoleteFiles() {
+        synchronizeMixedDestinationAndPersistItsDiff()
+    }
+
+    @Test
+    fun repeatedAlignedSynchronizationResetsCountersAndCreatesSeparateHistoryRecords() {
+        repeatAlignedSynchronizationWithoutAccumulatingCounters()
+    }
 }
