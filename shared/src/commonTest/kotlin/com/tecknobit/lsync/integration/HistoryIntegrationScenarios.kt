@@ -123,6 +123,61 @@ abstract class HistoryIntegrationScenarios {
         }
     }
 
+    protected fun filterAndPaginateInternalHistoryWithMatchingDeviceNames() = runTest(timeout = 30.seconds) {
+        withHistoryFixture { fixture ->
+            val localName = "${fixture.prefix} Local device"
+            val pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE
+            val records = (0 until pageSize + 2).map { index ->
+                fixture.record(
+                    label = "internal$index", type = SyncType.INTERNAL,
+                    sourceName = localName, destinationName = localName,
+                    stats = LSync.SyncStats(duration = index.toLong(), size = 4096, ignoredFiles = 1),
+                )
+            }
+            records.forEach { LSyncRepository.saveSync(it) }
+            listOf(SyncType.SOURCE, SyncType.DESTINATION).forEach { type ->
+                LSyncRepository.saveSync(fixture.record(
+                    "excluded$type", type = type, sourceName = localName, destinationName = localName,
+                ))
+            }
+            val all = (0..1).flatMap { page ->
+                LSyncRepository.retrieveLSyncHistory(page = page, query = localName).data
+            }
+            assertEquals(records.size + 2, all.size)
+            assertEquals(setOf(SyncType.SOURCE, SyncType.DESTINATION, SyncType.INTERNAL), all.map { it.type }.toSet())
+
+            val pages = (0..1).map { page ->
+                LSyncRepository.retrieveLSyncHistory(
+                    page = page, query = localName, type = SyncType.INTERNAL, timeRange = TimeRange.TODAY,
+                )
+            }
+            assertEquals(pageSize, pages.first().dataSize)
+            assertTrue(!pages.first().isLastPage)
+            assertEquals(2, pages.last().dataSize)
+            assertTrue(pages.last().isLastPage)
+            val internal = pages.flatMap { it.data }
+            assertEquals(records.size, internal.size)
+            assertEquals(internal.size, internal.map { it.id }.toSet().size)
+            assertTrue(internal.all { it.type == SyncType.INTERNAL })
+            val details = internal.map { LSyncRepository.retrieveLSync(it.id) }
+            assertEquals(records.map { it.stats.duration }.toSet(), details.map { it.stats.duration }.toSet())
+            details.forEach { saved ->
+                assertEquals(SyncType.INTERNAL, saved.type)
+                assertEquals(localName, saved.sourceDevice.deviceName)
+                assertEquals(localName, saved.destinationDevice.deviceName)
+                assertEquals(records.first().sourceDevice.folder, saved.sourceDevice.folder)
+                assertEquals(records.first().destinationDevice.folder, saved.destinationDevice.folder)
+                assertEquals(records.first().stats.size, saved.stats.size)
+                assertEquals(records.first().diff, saved.diff)
+            }
+            val missing = LSyncRepository.retrieveLSyncHistory(query = "${fixture.prefix} Missing", type = SyncType.INTERNAL)
+            assertTrue(missing.data.isEmpty())
+            val beyondLast = LSyncRepository.retrieveLSyncHistory(page = 2, query = localName, type = SyncType.INTERNAL)
+            assertTrue(beyondLast.data.isEmpty())
+            assertTrue(beyondLast.isLastPage)
+        }
+    }
+
     protected fun selectHistoryAndReadItsPersistedDetails() = runTest(timeout = 30.seconds) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val home = HomeScreenViewModel()

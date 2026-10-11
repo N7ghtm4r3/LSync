@@ -70,4 +70,21 @@ class PreviousLSyncFiltersTest {
 
         assertEquals(PreviousLSyncFilters("iPhone", SyncType.DESTINATION, TimeRange.LAST_YEAR), filters)
     }
+    @Test
+    fun selectingInternalTypeKeepsTheSearchAndTimeRange() {
+        val filters = PreviousLSyncFilters("Local device", SyncType.ALL, TimeRange.LAST_WEEK)
+
+        assertTrue(filters.updateFilters(type = SyncType.INTERNAL))
+
+        assertEquals(PreviousLSyncFilters("Local device", SyncType.INTERNAL, TimeRange.LAST_WEEK), filters)
+    }
+
+    @Test
+    fun reapplyingInternalTypeDoesNotRequestAnotherRefresh() {
+        val filters = PreviousLSyncFilters("Local device", SyncType.INTERNAL, TimeRange.TODAY)
+
+        assertFalse(filters.updateFilters(type = SyncType.INTERNAL))
+
+        assertEquals(PreviousLSyncFilters("Local device", SyncType.INTERNAL, TimeRange.TODAY), filters)
+    }
 }

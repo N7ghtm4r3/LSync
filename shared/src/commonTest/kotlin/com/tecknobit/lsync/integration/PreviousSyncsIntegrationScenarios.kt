@@ -132,4 +132,55 @@ abstract class PreviousSyncsIntegrationScenarios {
             assertTrue(beyondLast.isLastPage)
         }
     }
+    protected fun filterAndPaginatePreviousInternalSyncsWithMatchingDeviceNames() = runTest(timeout = 30.seconds) {
+        withHistoryFixture { fixture ->
+            val localName = "${fixture.prefix} Local device"
+            val pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE
+            val records = (0 until pageSize + 2).map { index ->
+                fixture.record(
+                    label = "internal$index", type = SyncType.INTERNAL,
+                    sourceName = localName, destinationName = localName,
+                    stats = LSync.SyncStats(duration = index.toLong(), size = 4096, ignoredFiles = 1),
+                )
+            }
+            records.forEach { LSyncRepository.saveSync(it) }
+            listOf(
+                fixture.record("source", type = SyncType.SOURCE, sourceName = localName, destinationName = localName),
+                fixture.record("destination", type = SyncType.DESTINATION, sourceName = localName, destinationName = localName),
+                fixture.record("other", type = SyncType.INTERNAL, sourceName = "${fixture.prefix} Other", destinationName = localName),
+            ).forEach { LSyncRepository.saveSync(it) }
+            val seeded = (0..1).flatMap { page ->
+                LSyncRepository.retrieveLSyncHistory(page = page, query = fixture.prefix).data
+            }
+            assertEquals(records.size + 3, seeded.size)
+            val expectedIds = seeded.filter {
+                it.type == SyncType.INTERNAL && it.sourceDevice.deviceName == localName
+            }.map { it.id }.toSet()
+            assertEquals(records.size, expectedIds.size)
+            val selected = LSyncRepository.retrieveLSync(expectedIds.first())
+
+            val pages = (0..1).map { page ->
+                LSyncRepository.retrievePreviousSyncs(
+                    page = page, lSync = selected, query = localName,
+                    type = SyncType.INTERNAL, timeRange = TimeRange.TODAY,
+                )
+            }
+            assertEquals(pageSize, pages.first().dataSize)
+            assertTrue(!pages.first().isLastPage)
+            assertEquals(2, pages.last().dataSize)
+            assertTrue(pages.last().isLastPage)
+            val previous = pages.flatMap { it.data }
+            assertEquals(expectedIds, previous.map { it.id }.toSet())
+            assertEquals(expectedIds.size, previous.size)
+            assertTrue(previous.all {
+                it.type == SyncType.INTERNAL && it.sourceDevice.deviceName == localName &&
+                    it.destinationDevice.deviceName == localName
+            })
+            val beyondLast = LSyncRepository.retrievePreviousSyncs(
+                page = 2, lSync = selected, query = localName, type = SyncType.INTERNAL,
+            )
+            assertTrue(beyondLast.data.isEmpty())
+            assertTrue(beyondLast.isLastPage)
+        }
+    }
 }

@@ -14,4 +14,8 @@ class HistoryIntegrationTest : HistoryIntegrationScenarios() {
     @Test
     fun selectedHistoryReturnsTheCorrectPersistedDevicesStatisticsAndDiff() =
         selectHistoryAndReadItsPersistedDetails()
+
+    @Test
+    fun internalHistoryFiltersAndPaginatesRecordsWithMatchingDeviceNames() =
+        filterAndPaginateInternalHistoryWithMatchingDeviceNames()
 }

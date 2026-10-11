@@ -27,4 +27,9 @@ class PreviousSyncsIntegrationTest : PreviousSyncsIntegrationScenarios() {
     fun previousHistoryFiltersAndPaginatesOnlyMatchingSourceRecords() {
         filterAndPaginatePreviousSyncsForTheSelectedPair()
     }
+
+    @Test
+    fun previousInternalHistoryFiltersAndPaginatesRecordsWithMatchingDeviceNames() {
+        filterAndPaginatePreviousInternalSyncsWithMatchingDeviceNames()
+    }
 }

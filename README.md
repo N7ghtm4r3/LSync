@@ -29,7 +29,7 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
 
 Shared frontend state tests live in
 `shared/src/commonTest/kotlin/com/tecknobit/lsync/ui/screens/home/filters`.
-`PreviousLSyncFiltersTest` verifies seven behaviors:
+`PreviousLSyncFiltersTest` verifies nine behaviors:
 
 - Replacing the device query preserves the selected type and time range.
 - Selecting the device type preserves the query and time range.
@@ -38,6 +38,8 @@ Shared frontend state tests live in
 - Resetting both filters to `All` preserves the query.
 - Reapplying the same values does not request another history refresh.
 - Applying a complete selection stores every new value and requests a refresh.
+- Selecting `Internal` preserves the query and time range.
+- Reapplying `Internal` does not request another history refresh.
 
 Each test creates its own frontend filter state. Run the same test class with
 the existing target tasks:
@@ -57,12 +59,72 @@ The JVM task uses JUnit Platform. Android runs the Android host tests, iOS runs
 the native simulator test binary, and Web runs the Wasm tests in Chrome Headless.
 These tests verify the shared frontend filter state directly.
 
-Verified state-test execution: seven found, seven started and seven passed on
+Earlier state-test execution, before the Internal cases were added: seven found,
+seven started and seven passed on
 each of JVM, Android host, iOS Simulator and Web (28 passed in total, no failures
 or skips). The JVM run took 18s; the combined Android/iOS/Web run took 1m 13s.
 Both commands stored the Gradle configuration cache. XML results, HTML reports
 and logs are retained under
 `shared/build/parikshan/validation/adapted-first-wave/state-tests`.
+
+### Synchronization and history integration tests
+
+The shared integration scenarios use real platform folders, the dashboard
+ViewModel and the SQLDelight repository. Target test classes register the same
+contracts on JVM, Android host/device, iOS Simulator and Wasm:
+
+- Synchronization copies nested files, preserves matching files and records the
+  result. Existing mirror scenarios explicitly enable overwrite and deletion.
+- Four preference scenarios independently verify overwrite and stale-file
+  deletion, including destination bytes, unchanged source bytes, counters and
+  persisted differences.
+- Preference scenarios verify disabled defaults, independent changes,
+  reinitialization and reconstruction from stored values. The preference
+  fixture restores both runtime values and stored keys even after failure.
+- Internal synchronizations retain local device names/types and distinct source
+  and destination paths. History and previous-history cases filter and paginate
+  Internal records with equal device names while excluding other types/pairs.
+- Existing folder reselection, history search, selection and persistence cases
+  remain part of the suite.
+
+Run the integration and filter-state tests on JVM:
+
+```bash
+./gradlew :shared:jvmTest \
+  --tests='com.tecknobit.lsync.integration.*IntegrationTest' \
+  --tests='com.tecknobit.lsync.ui.screens.home.filters.PreviousLSyncFiltersTest' \
+  --no-daemon --console=plain
+```
+
+Use the same class filters with `:shared:testAndroidHostTest`,
+`:shared:iosSimulatorArm64Test` or `:shared:wasmJsBrowserTest`. Device tests use
+`:shared:connectedAndroidDeviceTest` and the Android instrumentation class/package
+filter. A native integration pass does not establish a UI journey pass.
+Product failures are retained as failed assertions; test adaptation does not
+replace incomplete platform synchronization implementations.
+
+### Post-rebase targeted validation (2026-10-11)
+
+The selected final scope was the modified JVM tests and Desktop UI journeys:
+
+| Run | Found / started | Passed | Failed | Skipped / aborted | Build time |
+| --- | --- | --- | --- | --- | --- |
+| JVM integration and filter state | 31 / 31 | 31 | 0 | 0 / 0 | 18s |
+| Desktop settings | 3 / 3 | 2 | 1 | 0 / 0 | 26s |
+| Desktop Internal filter | 1 / 1 | 1 | 0 | 0 / 0 | 17s |
+
+All three commands stored the configuration cache. Desktop target execution
+was 15s for settings and 8s for the Internal filter. The settings failure is
+`userCanChangeThemeAndKeepItWhenReopeningSettings`: selecting `Light` returns to
+`Auto` after reopening. The installed Equinox Compose 1.2.0 implementation of
+`initTheme` assigns `Auto` to the runtime theme. The assertion remains failed;
+this test change does not patch that dependency.
+
+XML, HTML reports, runner/Gradle logs and the commands/counts in `validation.json`
+are retained separately under
+`shared/build/parikshan/validation/post-rebase-2026-10-11`. Android host/device,
+iOS and Wasm registrations were updated but were not executed in this final
+scope. The older cross-target results below do not validate these additions.
 
 ### Frontend E2E with Parikshan
 
@@ -70,6 +132,14 @@ UI journeys live in `shared/src/commonTest/kotlin/com/tecknobit/lsync/e2e`.
 `SyncNavigationE2ETest` opens history, enters a new synchronization, checks the
 source and destination selectors, and returns to history. Shared user actions
 and the assertion timeout live in `LSyncE2ESupport.kt`.
+
+`SettingsE2ETest` verifies the settings sections, changing language/theme,
+reopening the dialog and restoring the initial selection after each journey.
+`SyncTypeFilterE2ETest` selects `Internal` through the history filter menu and
+returns the filter to `All`. These journeys use the packaged application and
+public UI semantics. Toggle interactions and Internal history detail rendering
+are not covered by these journeys: the former need exported control semantics,
+and the latter need a supported fixture path into the running application.
 
 Run all UI journeys on the real applications through Parikshan 0.0.10:
 
@@ -87,7 +157,7 @@ Parikshan owns application packaging, startup, execution, cleanup and the unifie
 report at `shared/build/reports/tests/e2eTest/index.html`.
 
 
-Verified UI execution on all four targets:
+Earlier UI execution of the navigation journey on all four targets:
 
 | Target | Found / started | Passed | Failed | Skipped / aborted | Target time |
 | --- | --- | --- | --- | --- | --- |
