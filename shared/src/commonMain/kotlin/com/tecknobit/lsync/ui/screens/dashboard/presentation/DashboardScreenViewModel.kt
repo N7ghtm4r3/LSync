@@ -3,18 +3,24 @@ package com.tecknobit.lsync.ui.screens.dashboard.presentation
 import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
+import com.tecknobit.equinoxcore.annotations.Returner
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.helpers.SyncManager
 import com.tecknobit.lsync.localUser
+import com.tecknobit.lsync.models.CurrentDeviceInfo
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
+import com.tecknobit.lsync.models.enums.SyncType.INTERNAL
+import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.FAILED
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.PENDING
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus.SUCCESS
+import com.tecknobit.lsync.utils.canBeOpen
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.path
 import kotlinx.coroutines.Dispatchers
@@ -237,22 +243,24 @@ class DashboardScreenViewModel : EquinoxViewModel(
     ) {
         handleSyncLifecycle(
             usage = {
-                // TODO: TO RETRIEVE REAL VALUE
                 val syncDetails = _syncingState.value
+                val syncType = resolveSyncType(
+                    sourceTarget = sourceTarget,
+                    destinationTarget = destinationTarget
+                )
+
                 val sync = LSync(
-                    destinationDevice = LSync.SyncDevice(
-                        deviceId = Random.nextLong().toHexString(),
-                        deviceName = "DeviceName ${Random.nextLong(1000)}",
-                        folder = destinationTarget.path,
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    destinationDevice = resolveDestinationSyncDevice(
+                        syncType = syncType,
+                        sourceTarget = sourceTarget,
+                        destinationTarget = destinationTarget
                     ),
-                    sourceDevice = LSync.SyncDevice(
-                        deviceId = Random.nextLong().toHexString(),
-                        deviceName = "DeviceName ${Random.nextLong(1000)}",
-                        folder = sourceTarget.path,
-                        type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+                    sourceDevice = resolveSourceSyncDevice(
+                        syncType = syncType,
+                        sourceTarget = sourceTarget,
+                        destinationTarget = destinationTarget
                     ),
-                    type = SyncType.entries[Random.nextInt(SyncType.entries.size)],
+                    type = syncType,
                     stats = LSync.SyncStats(
                         duration = syncDetails.syncDurationMillis,
                         size = syncDetails.sizeAmount,
@@ -269,6 +277,79 @@ class DashboardScreenViewModel : EquinoxViewModel(
                     lSync = sync
                 )
             }
+        )
+    }
+
+    @Returner
+    private fun resolveSyncType(
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile
+    ): SyncType {
+        val sourceTargetCanBeOpened = sourceTarget.canBeOpen()
+        val destinationTargetCanBeOpened = destinationTarget.canBeOpen()
+
+        return when {
+            sourceTargetCanBeOpened && destinationTargetCanBeOpened -> INTERNAL
+
+            sourceTargetCanBeOpened -> SOURCE
+
+            destinationTargetCanBeOpened -> DESTINATION
+
+            else -> throw IllegalStateException("Invalid scenario")
+        }
+    }
+
+    @Returner
+    private fun resolveDestinationSyncDevice(
+        syncType: SyncType,
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile
+    ): LSync.SyncDevice {
+        return when (syncType) {
+            // TODO: TO RETRIEVE REAL VALUE
+            SOURCE -> LSync.SyncDevice(
+                deviceId = Random.nextLong().toHexString(),
+                deviceName = "DeviceName ${Random.nextLong(1000)}",
+                folder = sourceTarget.path,
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            )
+
+            else -> resolveLocalDevice(
+                folder = destinationTarget
+            )
+        }
+    }
+
+    @Returner
+    private fun resolveSourceSyncDevice(
+        syncType: SyncType,
+        sourceTarget: PlatformFile,
+        destinationTarget: PlatformFile
+    ): LSync.SyncDevice {
+        return when (syncType) {
+            // TODO: TO RETRIEVE REAL VALUE
+            DESTINATION -> LSync.SyncDevice(
+                deviceId = Random.nextLong().toHexString(),
+                deviceName = "DeviceName ${Random.nextLong(1000)}",
+                folder = destinationTarget.path,
+                type = DeviceType.entries[Random.nextInt(DeviceType.entries.size)]
+            )
+
+            else -> resolveLocalDevice(
+                folder = sourceTarget
+            )
+        }
+    }
+
+    @Returner
+    private fun resolveLocalDevice(
+        folder: PlatformFile
+    ): LSync.SyncDevice {
+        return LSync.SyncDevice(
+            deviceId = CurrentDeviceInfo.deviceId,
+            deviceName = CurrentDeviceInfo.name,
+            folder = folder.path,
+            type = CurrentDeviceInfo.deviceType
         )
     }
 

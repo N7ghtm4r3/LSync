@@ -4,8 +4,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.tecknobit.lsync.models.enums.SyncType
+import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
 import com.tecknobit.lsync.models.enums.SyncType.SOURCE
 import com.tecknobit.lsync.ui.theme.icons.DestinationDevice
+import com.tecknobit.lsync.ui.theme.icons.SimpleIconsLocal
 import com.tecknobit.lsync.ui.theme.icons.SourceDevice
 import com.tecknobit.lsync.ui.utils.prettyName
 import com.tecknobit.lsync.ui.utils.resolveAccentColor
@@ -21,7 +23,9 @@ fun SyncTypeIcon(
         imageVector = when (type) {
             SOURCE -> SourceDevice
 
-            else -> DestinationDevice
+            DESTINATION -> DestinationDevice
+
+            else -> SimpleIconsLocal
         },
         infoText = type.prettyName(),
     )

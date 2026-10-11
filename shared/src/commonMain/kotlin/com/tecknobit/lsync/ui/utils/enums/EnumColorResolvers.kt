@@ -18,7 +18,9 @@ fun SyncType.resolveAccentColor(): RikkaAccentPreset {
     return when (this) {
         SyncType.SOURCE -> RikkaAccentPreset.Blue
 
-        else -> RikkaAccentPreset.Violet
+        SyncType.DESTINATION -> RikkaAccentPreset.Violet
+
+        else -> RikkaAccentPreset.Green
     }
 }
 

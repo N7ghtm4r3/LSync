@@ -28,6 +28,7 @@ import com.pushpal.jetlime.JetLimeRow
 import com.tecknobit.equinoxcompose.utilities.LayoutCoordinator
 import com.tecknobit.equinoxcompose.utilities.ResponsiveContent
 import com.tecknobit.equinoxcompose.utilities.responsiveAssignment
+import com.tecknobit.equinoxcore.annotations.Returner
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.SyncType.DESTINATION
@@ -113,7 +114,12 @@ private fun HorizontalSyncDevices(
         JetLimeRow(
             modifier = modifier,
             itemsList = devices,
-            key = { _, device -> device.deviceName },
+            key = { index, device ->
+                resolveSyncDeviceKey(
+                    index = index,
+                    device = device
+                )
+            },
         ) { _, device, position ->
             DeviceDetail(
                 modifier = Modifier
@@ -133,13 +139,26 @@ private fun VerticalSyncDevices(
     JetLimeColumn(
         modifier = modifier,
         itemsList = devices,
-        key = { _, device -> device.deviceName },
+        key = { index, device ->
+            resolveSyncDeviceKey(
+                index = index,
+                device = device
+            )
+        },
     ) { _, device, position ->
         DeviceDetail(
             position = position,
             device = device
         )
     }
+}
+
+@Returner
+private fun resolveSyncDeviceKey(
+    index: Int,
+    device: LSync.SyncDevice,
+): String {
+    return device.deviceName + index
 }
 
 @Composable

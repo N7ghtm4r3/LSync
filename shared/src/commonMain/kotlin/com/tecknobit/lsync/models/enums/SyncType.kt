@@ -9,6 +9,8 @@ enum class SyncType {
 
     DESTINATION,
 
+    INTERNAL,
+
     ALL
 
 }
