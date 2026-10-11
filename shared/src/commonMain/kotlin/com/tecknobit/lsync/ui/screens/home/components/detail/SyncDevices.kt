@@ -171,6 +171,18 @@ private fun VerticalSyncDevices(
     }
 }
 
+/**
+ * Method used to create a timeline entry key from the device name and list position
+ *
+ * The position distinguishes source and destination entries with the same device name
+ *
+ * @param index The position of the device in the timeline list
+ * @param device The device whose name contributes to the key
+ *
+ * @return the device name followed by its list position as [String]
+ *
+ * @since 1.0.0
+ */
 @Returner
 private fun resolveSyncDeviceKey(
     index: Int,

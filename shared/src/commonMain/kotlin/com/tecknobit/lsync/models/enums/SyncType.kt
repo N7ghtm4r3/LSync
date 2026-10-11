@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
  * The `SyncType` enum is useful to represent a synchronization role or select every role in history filters
  *
  * @author N7ghtm4r3 - Tecknobit
+ *
+ * @since 1.0.0
  */
 @Serializable
 enum class SyncType {
@@ -20,6 +22,9 @@ enum class SyncType {
      */
     DESTINATION,
 
+    /**
+     * `INTERNAL` the synchronization classification used when both folder paths pass the platform open check
+     */
     INTERNAL,
 
     /**

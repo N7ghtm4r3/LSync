@@ -17,7 +17,8 @@ import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
  *
  * @receiver The synchronization role to represent
  *
- * @return the blue preset for [SyncType.SOURCE], or the violet preset otherwise, as [RikkaAccentPreset]
+ * @return the blue preset for [SyncType.SOURCE], violet for [SyncType.DESTINATION], or green for other roles,
+ *     as [RikkaAccentPreset]
  */
 @Returner
 @Composable

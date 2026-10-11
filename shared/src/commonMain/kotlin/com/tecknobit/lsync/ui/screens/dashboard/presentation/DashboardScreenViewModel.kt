@@ -40,6 +40,8 @@ import kotlin.time.Duration.Companion.milliseconds
  * @author N7ghtm4r3 - Tecknobit
  *
  * @see EquinoxViewModel
+ *
+ * @since 1.0.0
  */
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()
@@ -187,7 +189,7 @@ class DashboardScreenViewModel : EquinoxViewModel(
     }
 
     /**
-     * Method used to execute synchronization with overwrite and stale-file removal enabled
+     * Method used to execute synchronization using the local overwrite and stale-file removal preferences
      *
      * File callbacks update the progress counters. Successful completion records the end timestamp; caught
      * exceptions mark the state as failed
@@ -312,8 +314,10 @@ class DashboardScreenViewModel : EquinoxViewModel(
     }
 
     /**
-     * Method used to persist the selected folder paths with the collected synchronization statistics and file
-     * changes
+     * Method used to persist the resolved synchronization role, device details, statistics, and file changes
+     *
+     * Device details use the current device information for local entries and generated placeholder metadata
+     * for external entries
      *
      * @param sourceTarget The source folder providing the files
      * @param destinationTarget The destination folder receiving the files
@@ -361,6 +365,18 @@ class DashboardScreenViewModel : EquinoxViewModel(
         )
     }
 
+    /**
+     * Method used to classify synchronization from the platform open checks for the selected folders
+     *
+     * Both checks passing produces [INTERNAL]. Only the source check passing produces [SOURCE]; only the
+     * destination check passing produces [DESTINATION]. These checks do not establish device identity
+     *
+     * @param sourceTarget The source folder whose path is checked
+     * @param destinationTarget The destination folder whose path is checked
+     *
+     * @return the synchronization classification as [SyncType]
+     * @throws IllegalStateException when neither folder passes the platform open check
+     */
     @Returner
     private fun resolveSyncType(
         sourceTarget: PlatformFile,
@@ -380,6 +396,18 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to create the destination device details stored in synchronization history
+     *
+     * For [SOURCE], generated placeholder metadata is associated with the source folder path. Other roles
+     * use the current device information and destination folder path
+     *
+     * @param syncType The classification determining whether placeholder or local details are used
+     * @param sourceTarget The folder path associated with placeholder details for [SOURCE]
+     * @param destinationTarget The folder associated with local destination details
+     *
+     * @return the resolved destination device details as [LSync.SyncDevice]
+     */
     @Returner
     private fun resolveDestinationSyncDevice(
         syncType: SyncType,
@@ -401,6 +429,18 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to create the source device details stored in synchronization history
+     *
+     * For [DESTINATION], generated placeholder metadata is associated with the destination folder path.
+     * Other roles use the current device information and source folder path
+     *
+     * @param syncType The classification determining whether placeholder or local details are used
+     * @param sourceTarget The folder associated with local source details
+     * @param destinationTarget The folder path associated with placeholder details for [DESTINATION]
+     *
+     * @return the resolved source device details as [LSync.SyncDevice]
+     */
     @Returner
     private fun resolveSourceSyncDevice(
         syncType: SyncType,
@@ -422,6 +462,13 @@ class DashboardScreenViewModel : EquinoxViewModel(
         }
     }
 
+    /**
+     * Method used to associate the current device information with a synchronization folder
+     *
+     * @param folder The folder whose path is stored in the device details
+     *
+     * @return the current device identifier, name, platform, and supplied folder path as [LSync.SyncDevice]
+     */
     @Returner
     private fun resolveLocalDevice(
         folder: PlatformFile

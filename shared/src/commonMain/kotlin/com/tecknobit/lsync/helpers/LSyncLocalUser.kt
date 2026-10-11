@@ -14,18 +14,31 @@ import com.tecknobit.lsync.constants.OVERWRITE_FILES_KEY
  * @author N7ghtm4r3 - Tecknobit
  *
  * @see EquinoxLocalUser
+ *
+ * @since 1.0.0
  */
 class LSyncLocalUser : EquinoxLocalUser(
     localStoragePath = LSyncConfig.LOCAL_STORAGE_PATH,
     observableKeys = setOf(THEME_KEY, LANGUAGE_KEY)
 ) {
 
+    /**
+     * `overwriteFiles` whether existing destination files may be replaced during synchronization
+     */
     var overwriteFiles: Boolean = false
         private set
 
+    /**
+     * `deleteStaleFiles` whether destination files outside the synchronized paths may be removed
+     */
     var deleteStaleFiles: Boolean = false
         private set
 
+    /**
+     * Method used to initialize the inherited local user and load synchronization preferences
+     *
+     * Missing overwrite and stale-file removal preferences default to `false`
+     */
     @RequiresSuperCall
     override fun initLocalUser() {
         super.initLocalUser()
@@ -46,6 +59,11 @@ class LSyncLocalUser : EquinoxLocalUser(
         )
     }
 
+    /**
+     * Method used to update and persist the destination file overwrite preference
+     *
+     * @param overwriteFiles Whether existing destination files may be replaced
+     */
     fun initOverwriteFiles(
         overwriteFiles: Boolean
     ) {
@@ -57,6 +75,11 @@ class LSyncLocalUser : EquinoxLocalUser(
         )
     }
 
+    /**
+     * Method used to update and persist the stale destination file removal preference
+     *
+     * @param deleteStaleFiles Whether destination files outside the synchronized paths may be removed
+     */
     fun initDeleteStaleFiles(
         deleteStaleFiles: Boolean
     ) {

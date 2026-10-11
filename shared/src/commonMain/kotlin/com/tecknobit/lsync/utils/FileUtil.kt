@@ -17,6 +17,17 @@ import kotlinx.coroutines.launch
  */
 expect fun String.toPlatformFile(): PlatformFile
 
+/**
+ * Method used to check whether the platform enables the open action for a file path
+ *
+ * Native platforms check whether the path exists. The web platform always enables its picker action
+ *
+ * @receiver The file reference whose path is checked
+ *
+ * @return whether the platform enables the open action as [Boolean]
+ *
+ * @since 1.0.0
+ */
 fun PlatformFile.canBeOpen(): Boolean {
     return path.canBeOpen()
 }
@@ -30,6 +41,15 @@ fun PlatformFile.canBeOpen(): Boolean {
  */
 expect fun String.canBeOpen(): Boolean
 
+/**
+ * Method used to invoke the platform open action for a file path
+ *
+ * Native platforms use the default application. The web platform launches a directory picker
+ *
+ * @receiver The file reference whose path is supplied to the open action
+ *
+ * @since 1.0.0
+ */
 fun PlatformFile.open() {
     path.open()
 }

@@ -32,8 +32,8 @@ fun Enum<*>.prettyName(): String {
  *
  * @receiver The role represented by the label
  *
- * @return the destination direction label for [SyncType.SOURCE], or the source direction label otherwise, as
- *     [String]
+ * @return the destination direction label for [SyncType.SOURCE], the source direction label for
+ *     [SyncType.DESTINATION], or the internal synchronization label for other roles, as [String]
  */
 @Returner
 @Composable

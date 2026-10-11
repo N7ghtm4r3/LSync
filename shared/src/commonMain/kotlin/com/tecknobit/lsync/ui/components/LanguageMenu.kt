@@ -13,6 +13,11 @@ import zed.rainxch.rikkaui.components.ui.PopupAnimation
 import zed.rainxch.rikkaui.components.ui.select.Select
 import zed.rainxch.rikkaui.components.ui.select.SelectOption
 
+/**
+ * `languageOptions` the supported language codes and display names offered by the selector
+ *
+ * @since 1.0.0
+ */
 private val languageOptions = SUPPORTED_LANGUAGES.map {
     SelectOption(
         value = it.key,
@@ -21,6 +26,17 @@ private val languageOptions = SUPPORTED_LANGUAGES.map {
 }
 
 
+/**
+ * Custom language selector used to choose a supported language code
+ *
+ * The initial selection is remembered across recompositions and saved-state restoration. The selected
+ * code is passed to the callback after each user selection
+ *
+ * @param initialValue The language code used to initialize the selection
+ * @param onLanguageSelected The callback invoked with the newly selected language code
+ *
+ * @since 1.0.0
+ */
 @Composable
 fun LanguageMenu(
     initialValue: String = DEFAULT_LANGUAGE,
