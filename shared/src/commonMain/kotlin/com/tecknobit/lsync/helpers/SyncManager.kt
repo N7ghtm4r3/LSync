@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 
 object SyncManager {
 
+    // TODO: TO USE NATIVE
     fun resolveFolderFiles(
         folder: PlatformFile
     ): List<PlatformFile> {
@@ -30,6 +31,7 @@ object SyncManager {
         return files
     }
 
+    // TODO: TO USE NATIVE
     fun resolveFolderTotalSize(
         folder: PlatformFile?
     ): Long {
@@ -128,6 +130,7 @@ object SyncManager {
 
 }
 
+// TODO: TO USE NATIVE
 internal expect suspend fun handleSync(
     sourceFolder: PlatformFile,
     destinationFolder: PlatformFile,

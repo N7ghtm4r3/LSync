@@ -39,4 +39,9 @@
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
     <string name="sync_preferences">Sync preferences</string>
+    <string name="overwrite_files_option">Overwrite files</string>
+    <string name="overwrite_files_description">Overwrite files when already exist in the destination folder</string>
+    <string name="delete_files_option">Delete files</string>
+    <string name="delete_files_description">Delete stale files after folders synced</string>
+    <string name="close">Close</string>
 </resources>

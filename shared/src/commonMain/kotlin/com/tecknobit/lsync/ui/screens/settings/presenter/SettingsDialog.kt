@@ -1,15 +1,22 @@
 package com.tecknobit.lsync.ui.screens.settings.presenter
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.localUser
 import com.tecknobit.lsync.ui.components.Section
@@ -19,18 +26,29 @@ import com.tecknobit.lsync.ui.theme.icons.Palette
 import com.tecknobit.lsync.ui.theme.icons.Preferences
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.appearance
+import lsync.shared.generated.resources.close
+import lsync.shared.generated.resources.delete_files_description
+import lsync.shared.generated.resources.delete_files_option
+import lsync.shared.generated.resources.overwrite_files_description
+import lsync.shared.generated.resources.overwrite_files_option
 import lsync.shared.generated.resources.settings
 import lsync.shared.generated.resources.settings_description
 import lsync.shared.generated.resources.sync_preferences
 import lsync.shared.generated.resources.theme
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.components.ui.button.Button
 import zed.rainxch.rikkaui.components.ui.button.ButtonSize
 import zed.rainxch.rikkaui.components.ui.dialog.Dialog
 import zed.rainxch.rikkaui.components.ui.dialog.DialogAnimation
+import zed.rainxch.rikkaui.components.ui.dialog.DialogFooter
 import zed.rainxch.rikkaui.components.ui.dialog.DialogHeader
-import zed.rainxch.rikkaui.components.ui.icon.RikkaIcons
+import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
+import zed.rainxch.rikkaui.components.ui.toggle.Toggle
+import zed.rainxch.rikkaui.components.ui.toggle.ToggleAnimation
+import zed.rainxch.rikkaui.components.ui.toggle.ToggleSize
+import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 // TODO: WHEN AVAILABLE THINK TO MIGRATE TO EquinoxSheet
 @Composable
@@ -43,6 +61,9 @@ fun SettingsDialog(
         modifier = Modifier
             .padding(
                 horizontal = 16.dp
+            )
+            .verticalScroll(
+                state = scrollState
             ),
         open = show.value,
         onDismiss = { show.value = false },
@@ -56,15 +77,29 @@ fun SettingsDialog(
 
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(
-                    state = scrollState
-                ),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             AppearanceSection()
 
             SyncSection()
+        }
+
+        DialogFooter {
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.End
+            ) {
+                Button(
+                    onClick = { show.value = false },
+                    size = ButtonSize.Lg
+                ) {
+                    Text(
+                        text = stringResource(Res.string.close)
+                    )
+                }
+            }
         }
     }
 }
@@ -103,16 +138,88 @@ private fun SyncSection() {
         title = Res.string.sync_preferences,
         titleVariant = TextVariant.Large
     ) {
-        Button(
-            size = ButtonSize.Icon,
-            onClick = {
+        OverwriteFilesOption()
 
-            }
+        DeleteFilesOption()
+    }
+}
+
+@Composable
+private fun OverwriteFilesOption() {
+    ToggleOption(
+        title = Res.string.overwrite_files_option,
+        description = Res.string.overwrite_files_description,
+        onToggle = { enabled ->
+
+        }
+    )
+}
+
+@Composable
+private fun DeleteFilesOption() {
+    ToggleOption(
+        title = Res.string.delete_files_option,
+        description = Res.string.delete_files_description,
+        onToggle = { enabled ->
+
+        }
+    )
+}
+
+@Composable
+private fun ToggleOption(
+    title: StringResource,
+    description: StringResource,
+    initialToggleValue: Boolean = false,
+    onToggle: (Boolean) -> Unit
+) {
+    Subsection(
+        title = title
+    ) {
+        var enabled by rememberSaveable { mutableStateOf(initialToggleValue) }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(
+                    width = 1.dp,
+                    color = RikkaTheme.colors.border,
+                    shape = RikkaTheme.shapes.md
+                )
+                .padding(
+                    all = 8.dp
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            Icon(
-                imageVector = RikkaIcons.Sun,
-                contentDescription = ""
-            )
+            Column(
+                modifier = Modifier
+                    .weight(2f)
+            ) {
+                Text(
+                    text = stringResource(description),
+                    variant = TextVariant.Small,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.End
+            ) {
+                Toggle(
+                    checked = enabled,
+                    onCheckedChange = {
+                        enabled = it
+
+                        onToggle(it)
+                    },
+                    animation = ToggleAnimation.Tween,
+                    size = ToggleSize.Sm
+                )
+            }
         }
     }
 }
