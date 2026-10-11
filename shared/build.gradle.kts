@@ -28,6 +28,7 @@ kotlin {
             executionTask.configure {
                 useJUnitPlatform()
                 workingDir = temporaryDir
+                systemProperty("java.util.prefs.userRoot", temporaryDir.resolve("preferences").absolutePath)
             }
         }
         compilerOptions {
@@ -117,6 +118,8 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+            implementation("io.github.n7ghtm4r3:kmprefs:1.2.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
         }
 
         getByName("androidDeviceTest").dependencies {

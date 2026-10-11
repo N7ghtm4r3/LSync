@@ -2,7 +2,10 @@ package com.tecknobit.lsync.integration
 
 import androidx.lifecycle.viewModelScope
 import com.tecknobit.lsync.helpers.database.DatabaseManager
+import com.tecknobit.lsync.models.CurrentDeviceInfo
+import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.LSyncHistoryRecord
+import com.tecknobit.lsync.models.enums.SyncType
 import com.tecknobit.lsync.models.enums.TimeRange
 import com.tecknobit.lsync.repositories.LSyncRepository
 import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenViewModel
@@ -35,81 +38,84 @@ import kotlin.time.Duration.Companion.seconds
 abstract class SynchronizationIntegrationScenarios {
 
     protected fun firstSynchronizationCopiesRealFilesAndPersistsItsResult() = runTest(timeout = 30.seconds) {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        val expectedFiles = mapOf(
-            "notes.txt" to "Meeting notes — prima sincronizzazione\n".encodeToByteArray(),
-            "documents/config.json" to "{\"project\":\"LSync\",\"enabled\":true}\n".encodeToByteArray(),
-            "documents/payload.bin" to byteArrayOf(0, 1, 2, 127, -128, -1, 0),
-            "empty.txt" to byteArrayOf(),
-        )
-        var folders: SyncFoldersFixture? = null
-        var viewModel: DashboardScreenViewModel? = null
-
-        try {
-            val selected = createSyncFoldersFixture(
-                sourceFiles = expectedFiles,
-                destinationFiles = mapOf("obsolete.txt" to "Old destination content".encodeToByteArray()),
+        withSyncPreferences {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val expectedFiles = mapOf(
+                "notes.txt" to "Meeting notes — prima sincronizzazione\n".encodeToByteArray(),
+                "documents/config.json" to "{\"project\":\"LSync\",\"enabled\":true}\n".encodeToByteArray(),
+                "documents/payload.bin" to byteArrayOf(0, 1, 2, 127, -128, -1, 0),
+                "empty.txt" to byteArrayOf(),
             )
-            folders = selected
-            assertFiles(selected.source, expectedFiles, "Fixture source")
-            assertFiles(
-                selected.destination,
-                mapOf("obsolete.txt" to "Old destination content".encodeToByteArray()),
-                "Fixture destination",
-            )
-            DatabaseManager.createDatabase()
-            val dashboard = DashboardScreenViewModel()
-            viewModel = dashboard
+            var folders: SyncFoldersFixture? = null
+            var viewModel: DashboardScreenViewModel? = null
 
-            dashboard.sourceTargetSelected(selected.source)
-            dashboard.destinationTargetSelected(selected.destination)
-            awaitWork(dashboard)
+            try {
+                val selected = createSyncFoldersFixture(
+                    sourceFiles = expectedFiles,
+                    destinationFiles = mapOf("obsolete.txt" to "Old destination content".encodeToByteArray()),
+                )
+                folders = selected
+                assertFiles(selected.source, expectedFiles, "Fixture source")
+                assertFiles(
+                    selected.destination,
+                    mapOf("obsolete.txt" to "Old destination content".encodeToByteArray()),
+                    "Fixture destination",
+                )
+                DatabaseManager.createDatabase()
+                val dashboard = DashboardScreenViewModel()
+                viewModel = dashboard
 
-            val expectedSize = expectedFiles.values.sumOf { it.size.toLong() }
-            assertEquals(selected.source, dashboard.sourceTarget)
-            assertEquals(selected.destination, dashboard.destinationTarget)
-            assertEquals(4L, dashboard.syncingState.value.totalFilesCount)
-            assertEquals(expectedSize, dashboard.syncingState.value.sizeAmount)
-            assertEquals(SyncingStatus.PENDING, dashboard.syncingState.value.status)
-            assertTrue(!dashboard.syncingState.value.isLoadingSyncingContent)
+                dashboard.sourceTargetSelected(selected.source)
+                dashboard.destinationTargetSelected(selected.destination)
+                awaitWork(dashboard)
 
-            dashboard.startSync(selected.source, selected.destination)
-            awaitWork(dashboard)
+                val expectedSize = expectedFiles.values.sumOf { it.size.toLong() }
+                assertEquals(selected.source, dashboard.sourceTarget)
+                assertEquals(selected.destination, dashboard.destinationTarget)
+                assertEquals(4L, dashboard.syncingState.value.totalFilesCount)
+                assertEquals(expectedSize, dashboard.syncingState.value.sizeAmount)
+                assertEquals(SyncingStatus.PENDING, dashboard.syncingState.value.status)
+                assertTrue(!dashboard.syncingState.value.isLoadingSyncingContent)
 
-            assertFiles(selected.destination, expectedFiles, "Synchronized destination")
-            assertFiles(selected.source, expectedFiles, "Unmodified source")
-            val result = dashboard.syncingState.value
-            assertEquals(SyncingStatus.SUCCESS, result.status)
-            assertTrue(result.isSyncingCompleted)
-            assertTrue(!result.isSyncing)
-            assertEquals(4L, result.syncedFiles)
-            assertEquals(4L, result.addedFiles)
-            assertEquals(1L, result.removedFiles)
-            assertEquals(0L, result.overwrittenFiles)
-            assertEquals(0L, result.ignoredFiles)
+                dashboard.startSync(selected.source, selected.destination)
+                awaitWork(dashboard)
 
-            val history = LSyncRepository.retrieveLSyncHistory(timeRange = TimeRange.ALL)
-            val records = history.data.filter {
-                it.sourceDevice.folder == selected.source.path &&
-                    it.destinationDevice.folder == selected.destination.path
-            }
-            assertEquals(1, records.size, "Exactly one history record must describe this synchronization")
-            val saved = LSyncRepository.retrieveLSync(records.single().id)
-            assertEquals(selected.source.path, saved.sourceDevice.folder)
-            assertEquals(selected.destination.path, saved.destinationDevice.folder)
-            assertEquals(expectedSize, saved.stats.size)
-            assertEquals(0L, saved.stats.ignoredFiles)
-            assertEquals(4L, saved.diff.addedFiles)
-            assertEquals(1L, saved.diff.removedFiles)
-            assertEquals(0L, saved.diff.overwrittenFile)
-            assertEquals(result.syncDurationMillis, saved.stats.duration)
-        } finally {
-            withContext(NonCancellable) {
-                viewModel?.viewModelScope?.coroutineContext?.get(Job)?.cancelAndJoin()
-                try {
-                    folders?.close()
-                } finally {
-                    Dispatchers.resetMain()
+                assertFiles(selected.destination, expectedFiles, "Synchronized destination")
+                assertFiles(selected.source, expectedFiles, "Unmodified source")
+                val result = dashboard.syncingState.value
+                assertEquals(SyncingStatus.SUCCESS, result.status)
+                assertTrue(result.isSyncingCompleted)
+                assertTrue(!result.isSyncing)
+                assertEquals(4L, result.syncedFiles)
+                assertEquals(4L, result.addedFiles)
+                assertEquals(1L, result.removedFiles)
+                assertEquals(0L, result.overwrittenFiles)
+                assertEquals(0L, result.ignoredFiles)
+
+                val history = LSyncRepository.retrieveLSyncHistory(timeRange = TimeRange.ALL)
+                val records = history.data.filter {
+                    it.sourceDevice.folder == selected.source.path &&
+                        it.destinationDevice.folder == selected.destination.path
+                }
+                assertEquals(1, records.size, "Exactly one history record must describe this synchronization")
+                val saved = LSyncRepository.retrieveLSync(records.single().id)
+                assertEquals(selected.source.path, saved.sourceDevice.folder)
+                assertEquals(selected.destination.path, saved.destinationDevice.folder)
+                assertEquals(expectedSize, saved.stats.size)
+                assertEquals(0L, saved.stats.ignoredFiles)
+                assertEquals(4L, saved.diff.addedFiles)
+                assertEquals(1L, saved.diff.removedFiles)
+                assertEquals(0L, saved.diff.overwrittenFile)
+                assertEquals(result.syncDurationMillis, saved.stats.duration)
+                assertLocalDeviceMetadata(saved)
+            } finally {
+                withContext(NonCancellable) {
+                    viewModel?.viewModelScope?.coroutineContext?.get(Job)?.cancelAndJoin()
+                    try {
+                        folders?.close()
+                    } finally {
+                        Dispatchers.resetMain()
+                    }
                 }
             }
         }
@@ -202,11 +208,59 @@ abstract class SynchronizationIntegrationScenarios {
         }
     }
 
+    protected fun preserveChangedAndObsoleteFilesWithBothPreferencesDisabled() =
+        synchronizeWithPreferences(overwrite = false, deleteStale = false)
+
+    protected fun overwriteChangedFilesWithoutDeletingObsoleteFiles() =
+        synchronizeWithPreferences(overwrite = true, deleteStale = false)
+
+    protected fun deleteObsoleteFilesWithoutOverwritingChangedFiles() =
+        synchronizeWithPreferences(overwrite = false, deleteStale = true)
+
+    protected fun overwriteChangedFilesAndDeleteObsoleteFiles() =
+        synchronizeWithPreferences(overwrite = true, deleteStale = true)
+
+    private fun synchronizeWithPreferences(overwrite: Boolean, deleteStale: Boolean) = runTest(timeout = 30.seconds) {
+        val sourceFiles = mapOf(
+            "report.txt" to "Updated report\n".encodeToByteArray(),
+            "stable.bin" to byteArrayOf(0, 127, -128, -1),
+            "nested/new.txt" to "New report\n".encodeToByteArray(),
+        )
+        val destinationFiles = mapOf(
+            "report.txt" to "Original report\n".encodeToByteArray(),
+            "stable.bin" to sourceFiles.getValue("stable.bin"),
+            "archive/obsolete.txt" to "Keep unless deletion is enabled\n".encodeToByteArray(),
+        )
+        val expected = destinationFiles.toMutableMap().apply {
+            put("nested/new.txt", sourceFiles.getValue("nested/new.txt"))
+            if (overwrite) put("report.txt", sourceFiles.getValue("report.txt"))
+            if (deleteStale) remove("archive/obsolete.txt")
+        }
+
+        withSyncFixture(sourceFiles, destinationFiles, overwrite, deleteStale) { folders, dashboard ->
+            dashboard.startSync(folders.source, folders.destination)
+            awaitWork(dashboard)
+
+            assertFiles(folders.destination, expected, "Destination respecting both preferences")
+            assertFiles(folders.source, sourceFiles, "Unmodified source")
+            val result = dashboard.syncingState.value
+            assertCompletedSync(
+                result, added = 1, removed = if (deleteStale) 1 else 0,
+                overwritten = if (overwrite) 1 else 0, ignored = if (overwrite) 1 else 2,
+            )
+            val history = retrieveFixtureHistory(folders)
+            assertEquals(1, history.size)
+            assertSavedResult(history.single().id, folders, result)
+        }
+    }
+
     private suspend fun TestScope.withSyncFixture(
         sourceFiles: Map<String, ByteArray>,
         destinationFiles: Map<String, ByteArray>,
+        overwrite: Boolean = true,
+        deleteStale: Boolean = true,
         verify: suspend (SyncFoldersFixture, DashboardScreenViewModel) -> Unit,
-    ) {
+    ) = withSyncPreferences(overwrite, deleteStale) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         var folders: SyncFoldersFixture? = null
         var viewModel: DashboardScreenViewModel? = null
@@ -275,6 +329,7 @@ abstract class SynchronizationIntegrationScenarios {
     private suspend fun assertSavedResult(id: String, folders: SyncFoldersFixture, result: SyncingState) {
         val saved = LSyncRepository.retrieveLSync(id)
         assertEquals(id, saved.id)
+        assertLocalDeviceMetadata(saved)
         assertEquals(folders.source.path, saved.sourceDevice.folder)
         assertEquals(folders.destination.path, saved.destinationDevice.folder)
         assertEquals(result.sizeAmount, saved.stats.size)
@@ -283,6 +338,14 @@ abstract class SynchronizationIntegrationScenarios {
         assertEquals(result.addedFiles, saved.diff.addedFiles)
         assertEquals(result.removedFiles, saved.diff.removedFiles)
         assertEquals(result.overwrittenFiles, saved.diff.overwrittenFile)
+    }
+
+    private fun assertLocalDeviceMetadata(saved: LSync) {
+        assertEquals(SyncType.INTERNAL, saved.type)
+        listOf(saved.sourceDevice, saved.destinationDevice).forEach { device ->
+            assertEquals(CurrentDeviceInfo.name, device.deviceName)
+            assertEquals(CurrentDeviceInfo.deviceType, device.type)
+        }
     }
 
     private suspend fun awaitWork(viewModel: DashboardScreenViewModel) {

@@ -14,4 +14,20 @@ class SynchronizationIntegrationTest : SynchronizationIntegrationScenarios() {
     @Test
     fun repeatedAlignedSynchronizationResetsCountersAndCreatesSeparateHistoryRecords() =
         repeatAlignedSynchronizationWithoutAccumulatingCounters()
+
+    @Test
+    fun disabledPreferencesPreserveChangedAndObsoleteDestinationFiles() =
+        preserveChangedAndObsoleteFilesWithBothPreferencesDisabled()
+
+    @Test
+    fun overwritePreferenceUpdatesChangedFilesAndKeepsObsoleteFiles() =
+        overwriteChangedFilesWithoutDeletingObsoleteFiles()
+
+    @Test
+    fun deletionPreferenceRemovesObsoleteFilesAndPreservesChangedFiles() =
+        deleteObsoleteFilesWithoutOverwritingChangedFiles()
+
+    @Test
+    fun enabledPreferencesOverwriteChangedFilesAndRemoveObsoleteFiles() =
+        overwriteChangedFilesAndDeleteObsoleteFiles()
 }
