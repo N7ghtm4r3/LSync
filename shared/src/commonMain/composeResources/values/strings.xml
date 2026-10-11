@@ -44,4 +44,6 @@
     <string name="delete_files_option">Delete stale files</string>
     <string name="delete_files_description">Delete stale files after sync</string>
     <string name="close">Close</string>
+    <string name="session">Session</string>
+    <string name="language">Language</string>
 </resources>

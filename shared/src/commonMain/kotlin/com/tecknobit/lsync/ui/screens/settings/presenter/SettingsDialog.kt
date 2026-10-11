@@ -19,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tecknobit.lsync.localUser
+import com.tecknobit.lsync.ui.components.LanguageMenu
 import com.tecknobit.lsync.ui.components.Section
 import com.tecknobit.lsync.ui.components.Subsection
 import com.tecknobit.lsync.ui.components.ThemeMenu
+import com.tecknobit.lsync.ui.theme.icons.Bolt
 import com.tecknobit.lsync.ui.theme.icons.Palette
 import com.tecknobit.lsync.ui.theme.icons.Preferences
 import lsync.shared.generated.resources.Res
@@ -29,8 +31,10 @@ import lsync.shared.generated.resources.appearance
 import lsync.shared.generated.resources.close
 import lsync.shared.generated.resources.delete_files_description
 import lsync.shared.generated.resources.delete_files_option
+import lsync.shared.generated.resources.language
 import lsync.shared.generated.resources.overwrite_files_description
 import lsync.shared.generated.resources.overwrite_files_option
+import lsync.shared.generated.resources.session
 import lsync.shared.generated.resources.settings
 import lsync.shared.generated.resources.settings_description
 import lsync.shared.generated.resources.sync_preferences
@@ -80,6 +84,8 @@ fun SettingsDialog(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            SessionSection()
+
             AppearanceSection()
 
             SyncSection()
@@ -101,6 +107,33 @@ fun SettingsDialog(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SessionSection() {
+    Section(
+        icon = Bolt,
+        title = Res.string.session,
+        titleVariant = TextVariant.Large
+    ) {
+        LanguageSubsection()
+    }
+}
+
+@Composable
+private fun LanguageSubsection() {
+    Subsection(
+        title = Res.string.language
+    ) {
+        LanguageMenu(
+            initialValue = localUser.language,
+            onLanguageSelected = { language ->
+                localUser.initLanguage(
+                    language = language
+                )
+            }
+        )
     }
 }
 
