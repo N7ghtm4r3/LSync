@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.tecknobit.equinoxcompose.session.viewmodels.EquinoxViewModel
 import com.tecknobit.equinoxcore.time.TimeFormatter
 import com.tecknobit.lsync.helpers.SyncManager
+import com.tecknobit.lsync.localUser
 import com.tecknobit.lsync.models.LSync
 import com.tecknobit.lsync.models.enums.DeviceType
 import com.tecknobit.lsync.models.enums.SyncType
@@ -138,8 +139,8 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 SyncManager.execSync(
                     sourceFolder = sourceTarget,
                     destinationFolder = destinationTarget,
-                    overwrite = true, // TODO USE FROM PREFS
-                    removeStale = true, // TODO USE FROM PREFS
+                    overwrite = localUser.overwriteFiles,
+                    removeStale = localUser.deleteStaleFiles,
                     onFileSkipped = {
                         _syncingState.update { current ->
                             current.copy(

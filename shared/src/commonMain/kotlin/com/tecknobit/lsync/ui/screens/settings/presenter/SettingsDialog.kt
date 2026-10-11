@@ -149,8 +149,11 @@ private fun OverwriteFilesOption() {
     ToggleOption(
         title = Res.string.overwrite_files_option,
         description = Res.string.overwrite_files_description,
+        initialToggleValue = localUser.overwriteFiles,
         onToggle = { enabled ->
-
+            localUser.initOverwriteFiles(
+                overwriteFiles = enabled
+            )
         }
     )
 }
@@ -160,8 +163,11 @@ private fun DeleteFilesOption() {
     ToggleOption(
         title = Res.string.delete_files_option,
         description = Res.string.delete_files_description,
+        initialToggleValue = localUser.deleteStaleFiles,
         onToggle = { enabled ->
-
+            localUser.initDeleteStaleFiles(
+                deleteStaleFiles = enabled
+            )
         }
     )
 }
