@@ -1,7 +1,7 @@
 <resources>
     <string name="no_selected_lsync">Aucune synchronisation sélectionnée</string>
     <string name="nav_back">Retour</string>
-    <string name="historic_lsync_query">Rechercher par nom d’appareil</string>
+    <string name="historic_lsync_query">Rechercher par appareil</string>
     <string name="type">Type</string>
     <string name="filter_by_device">Filtrer par type d’appareil</string>
     <string name="filter_by_time_range">Filtrer par période</string>
