@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.tecknobit.lsync.helpers.navToSplashscreen
 import com.tecknobit.lsync.localUser
 import com.tecknobit.lsync.ui.components.LanguageMenu
 import com.tecknobit.lsync.ui.components.Section
@@ -132,6 +133,8 @@ private fun LanguageSubsection() {
                 localUser.initLanguage(
                     language = language
                 )
+
+                navToSplashscreen()
             }
         )
     }

@@ -92,6 +92,8 @@ kotlin {
 
             implementation(libs.filekit.dialogs)
             implementation(libs.filekit.dialogs.compose)
+
+            implementation(libs.localina)
         }
 
         val nonWebMain = create("nonWebMain") {
