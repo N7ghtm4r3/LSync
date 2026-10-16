@@ -1,3 +1,4 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
 
@@ -7,6 +8,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.buildkonfig)
 }
 
 kotlin {
@@ -154,5 +156,18 @@ sqldelight {
             packageName.set("com.tecknobit")
             generateAsync.set(true)
         }
+    }
+}
+
+buildkonfig {
+    packageName = "com.tecknobit.lsycn"
+    objectName = "LSyncConfig"
+
+    defaultConfigs {
+        buildConfigField(
+            type = STRING,
+            name = "LOCAL_STORAGE_PATH",
+            value = project.findProperty("localStoragePath").toString()
+        )
     }
 }

@@ -25,3 +25,4 @@ workspace.xml
 yarn.lock
 
 *.db
+gradle.properties

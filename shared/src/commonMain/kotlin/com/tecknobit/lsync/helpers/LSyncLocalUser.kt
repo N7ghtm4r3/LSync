@@ -3,11 +3,12 @@ package com.tecknobit.lsync.helpers
 import com.tecknobit.equinoxcompose.session.EquinoxLocalUser
 import com.tecknobit.equinoxcore.annotations.RequiresSuperCall
 import com.tecknobit.equinoxcore.helpers.THEME_KEY
+import com.tecknobit.lsycn.LSyncConfig
 import com.tecknobit.lsync.constants.DELETE_STALE_FILES_KEY
 import com.tecknobit.lsync.constants.OVERWRITE_FILES_KEY
 
 class LSyncLocalUser : EquinoxLocalUser(
-    localStoragePath = "resolve_from_settings", // TODO: TO INSERT
+    localStoragePath = LSyncConfig.LOCAL_STORAGE_PATH,
     observableKeys = setOf(THEME_KEY)
 ) {
 

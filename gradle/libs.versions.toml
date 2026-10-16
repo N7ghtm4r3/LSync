@@ -11,25 +11,26 @@ androidx-core = "1.19.1"
 androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.11.0"
 androidx-testExt = "1.3.0"
-composeMultiplatform = "1.12.1"
+composeMultiplatform = "1.12.2"
 equinoxCompose = "1.2.0"
 equinoxCore = "1.2.0"
 equinoxmiscLazyPaginationComposeOps = "1.0.4"
 equinoxNavigation = "1.0.5"
 filekitDialogs = "0.16.0"
 filekitDialogsCompose = "0.16.0"
-humanReadable = "1.13.1"
+humanReadable = "2.0.0"
 jetlime = "4.3.0"
 kinfo = "1.1.0"
 rikkaui = "0.3.0"
 hooks2 = "2.4.0-beta-1"
 junit = "4.13.2"
-kotlin = "2.4.20"
-kotlin-wrappers = "2026.9.3"
+kotlin = "2.4.21"
+kotlin-wrappers = "2026.10.0"
 kotlinx-coroutines = "1.11.0"
 lazyPaginationCompose = "1.7.3"
 material3 = "1.11.0-alpha07"
-navigationCompose = "2.10.0-beta01"
+navigationCompose = "2.10.0-rc01"
+buildkonfig = "0.23.0"
 
 [libraries]
 adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
@@ -81,3 +82,4 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
+buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
