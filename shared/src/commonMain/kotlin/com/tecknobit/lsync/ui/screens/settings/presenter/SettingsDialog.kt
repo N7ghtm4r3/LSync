@@ -16,8 +16,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.tecknobit.lsync.helpers.navToSplashscreen
 import com.tecknobit.lsync.localUser
 import com.tecknobit.lsync.ui.components.LanguageMenu
@@ -53,6 +55,7 @@ import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.components.ui.toggle.Toggle
 import zed.rainxch.rikkaui.components.ui.toggle.ToggleAnimation
 import zed.rainxch.rikkaui.components.ui.toggle.ToggleSize
+import zed.rainxch.rikkaui.foundation.LocalTextStyle
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 // TODO: WHEN AVAILABLE THINK TO MIGRATE TO EquinoxSheet
@@ -236,12 +239,16 @@ private fun ToggleOption(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(2f)
+                    .weight(3f)
             ) {
                 Text(
                     text = stringResource(description),
                     variant = TextVariant.Small,
                     maxLines = 1,
+                    style = LocalTextStyle.current.copy(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     overflow = TextOverflow.Ellipsis
                 )
             }
