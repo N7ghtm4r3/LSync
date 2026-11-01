@@ -9,34 +9,37 @@ import io.github.vinceglb.filekit.exists
 import io.github.vinceglb.filekit.isDirectory
 import io.github.vinceglb.filekit.list
 import io.github.vinceglb.filekit.name
-
-
-internal actual suspend fun handleStaleFileDeletion(
-    file: PlatformFile
-) {
-    file.delete(
-        recursively = true
-    )
-}
+import io.github.vinceglb.filekit.parent
+import io.github.vinceglb.filekit.path
+import io.github.vinceglb.filekit.walk
 
 internal actual suspend fun handleSync(
-    sourceFolder: PlatformFile,
-    destinationFolder: PlatformFile,
+    source: PlatformFile,
+    destination: PlatformFile,
     overwrite: Boolean,
     onDirectoryProcessed: ((PlatformFile) -> Unit)?,
     onFileAdded: ((PlatformFile) -> Unit)?,
     onFileSkipped: (PlatformFile) -> Unit,
     onFileOverwritten: ((PlatformFile) -> Unit)?
 ) {
-    if (sourceFolder.isDirectory()) {
-        destinationFolder.createDirectories()
-        onDirectoryProcessed?.invoke(destinationFolder)
+    if (source.isDirectory()) {
+        var destinationTarget = destination
+        if(destinationTarget.exists() && !destinationTarget.isDirectory()) {
+            destination.preserveAsOriginal {
+                onDirectoryProcessed?.invoke(destination)
+            }
+            destinationTarget = destination.asUniqueNamedFile()
+        }
 
-        val sourceFolderFiles = sourceFolder.list()
+        destinationTarget.createDirectories()
+        onDirectoryProcessed?.invoke(destinationTarget)
+
+        val sourceFolderFiles = source.list()
         sourceFolderFiles.forEach { file ->
             handleSync(
-                sourceFolder = file,
-                destinationFolder = destinationFolder / file.name,
+                source = file,
+                destination = destinationTarget / file.name,
+                onDirectoryProcessed = onDirectoryProcessed,
                 overwrite = overwrite,
                 onFileAdded = onFileAdded,
                 onFileSkipped = onFileSkipped,
@@ -45,21 +48,76 @@ internal actual suspend fun handleSync(
         }
     } else {
         when {
-            !destinationFolder.exists() -> {
-                sourceFolder.copyTo(
-                    destination = destinationFolder
+            !destination.exists() -> {
+                source.copyTo(
+                    destination = destination
                 )
 
-                onFileAdded?.invoke(destinationFolder)
+                onFileAdded?.invoke(destination)
             }
             overwrite -> {
-                sourceFolder.copyTo(
-                    destination = destinationFolder
-                )
+                if(destination.isDirectory()) {
+                    destination.preserveDirectoryAsOriginal { file ->
+                        onDirectoryProcessed?.invoke(file)
+                    }
 
-                onFileOverwritten?.invoke(destinationFolder)
+                    source.copyWithUniqueName(
+                        destination = destination,
+                        onFileCopied = { isOverwritten, uniqueFile ->
+                            if(isOverwritten)
+                                onFileOverwritten?.invoke(uniqueFile)
+                            else
+                                onFileAdded?.invoke(uniqueFile)
+                        }
+                    )
+                } else {
+                    source.copyTo(
+                        destination = destination
+                    )
+
+                    onFileOverwritten?.invoke(destination)
+                }
             }
-            else -> onFileSkipped.invoke(destinationFolder)
+            else -> {
+                var destinationTarget = destination
+                destinationTarget.preserveDirectoryAsOriginal { file ->
+                    onDirectoryProcessed?.invoke(file)
+                }
+
+                if(destination.isDirectory())
+                    destinationTarget = destination.asUniqueNamedFile()
+
+                onFileSkipped.invoke(destinationTarget)
+            }
         }
     }
+}
+
+internal suspend fun PlatformFile.copyWithUniqueName(
+    destination: PlatformFile,
+    onFileCopied: ((Boolean, PlatformFile) -> Unit),
+) {
+    val uniqueNameFile = destination.asUniqueNamedFile()
+    var overwritten = uniqueNameFile.exists()
+
+    this.copyTo(
+        destination = uniqueNameFile
+    )
+
+    onFileCopied(overwritten, uniqueNameFile)
+}
+
+internal fun PlatformFile.asUniqueNamedFile(): PlatformFile {
+    val container = this.parent() ?: this
+
+    return container / "${this.name}-${this.path.hashCode()}"
+}
+
+internal actual suspend fun handleStaleFileDeletion(
+    file: PlatformFile
+) {
+    file.delete(
+        mustExist = false,
+        recursively = true
+    )
 }

@@ -86,7 +86,8 @@ class DashboardScreenViewModel : EquinoxViewModel(
             }
 
             SyncManager.resolveFolderFiles(
-                folder = sourceTarget
+                folder = sourceTarget,
+                countDirectories = false
             )
         }
     }
@@ -143,8 +144,8 @@ class DashboardScreenViewModel : EquinoxViewModel(
                 resolveEstimatedTime()
 
                 SyncManager.execSync(
-                    sourceFolder = sourceTarget,
-                    destinationFolder = destinationTarget,
+                    source = sourceTarget,
+                    destination = destinationTarget,
                     overwrite = localUser.overwriteFiles,
                     removeStale = localUser.deleteStaleFiles,
                     onFileSkipped = {

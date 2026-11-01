@@ -1,7 +1,8 @@
 package com.tecknobit.lsync.helpers
 
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.parent
+import io.github.vinceglb.filekit.isDirectory
+import io.github.vinceglb.filekit.isRegularFile
 import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.sizeRecursively
 import io.github.vinceglb.filekit.walk
@@ -11,11 +12,15 @@ import kotlinx.coroutines.withContext
 object SyncManager {
 
     fun resolveFolderFiles(
-        folder: PlatformFile
+        folder: PlatformFile,
+        countDirectories: Boolean = true
     ): List<PlatformFile> {
-        val folderFiles = folder.walk()
+        val folderFilesSeq = folder.walk()
+        val folderFiles = folderFilesSeq.toList()
 
-        return folderFiles.toList()
+        return folderFiles.filter { file ->
+            countDirectories || !file.isDirectory()
+        }
     }
 
     suspend fun resolveFolderTotalSize(
@@ -28,8 +33,8 @@ object SyncManager {
     }
 
     suspend fun execSync(
-        sourceFolder: PlatformFile,
-        destinationFolder: PlatformFile,
+        source: PlatformFile,
+        destination: PlatformFile,
         overwrite: Boolean = true,
         removeStale: Boolean = true,
         onFileSkipped: ((PlatformFile) -> Unit)? = null,
@@ -47,8 +52,8 @@ object SyncManager {
 
         withContext(Dispatchers.Default) {
             handleSync(
-                sourceFolder = sourceFolder,
-                destinationFolder = destinationFolder,
+                source = source,
+                destination = destination,
                 overwrite = overwrite,
                 onDirectoryProcessed = { directory ->
                     marksProcessedThen(directory, {})
@@ -73,7 +78,7 @@ object SyncManager {
             if (removeStale) {
                 execStaleFilesDeletion(
                     integratedFiles = processedFiles,
-                    destinationFolder = destinationFolder,
+                    destinationFolder = destination,
                     onFileRemoved = onFileRemoved
                 )
             }
@@ -105,14 +110,37 @@ object SyncManager {
 }
 
 internal expect suspend fun handleSync(
-    sourceFolder: PlatformFile,
-    destinationFolder: PlatformFile,
+    source: PlatformFile,
+    destination: PlatformFile,
     overwrite: Boolean = true,
     onDirectoryProcessed: ((PlatformFile) -> Unit)? = null,
     onFileAdded: ((PlatformFile) -> Unit)? = null,
     onFileSkipped: ((PlatformFile) -> Unit),
     onFileOverwritten: ((PlatformFile) -> Unit)? = null,
 )
+
+internal fun PlatformFile.preserveAsOriginal(
+    preserve: ((PlatformFile) -> Unit)?,
+) {
+    if(!this.isRegularFile() || preserve == null)
+        return
+
+    preserve(this)
+}
+
+internal fun PlatformFile.preserveDirectoryAsOriginal(
+    preserve: ((PlatformFile) -> Unit)?,
+) {
+    if(!this.isDirectory() || preserve == null)
+        return
+
+    preserve(this)
+
+    val filesSeq = this.walk()
+    filesSeq.forEach { file ->
+        preserve(file)
+    }
+}
 
 internal expect suspend fun handleStaleFileDeletion(
     file: PlatformFile
