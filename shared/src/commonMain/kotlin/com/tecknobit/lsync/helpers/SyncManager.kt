@@ -1,58 +1,30 @@
 package com.tecknobit.lsync.helpers
 
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.isDirectory
-import io.github.vinceglb.filekit.list
+import io.github.vinceglb.filekit.parent
 import io.github.vinceglb.filekit.path
-import io.github.vinceglb.filekit.size
+import io.github.vinceglb.filekit.sizeRecursively
+import io.github.vinceglb.filekit.walk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object SyncManager {
 
-    // TODO: TO USE NATIVE
     fun resolveFolderFiles(
         folder: PlatformFile
     ): List<PlatformFile> {
-        val files = mutableListOf<PlatformFile>()
+        val folderFiles = folder.walk()
 
-        val iterativeFiles = folder.list()
-        iterativeFiles.forEach { file ->
-            if (file.isDirectory()) {
-                val innerFiles = resolveFolderFiles(
-                    folder = file
-                )
-
-                files.addAll(innerFiles)
-            } else
-                files.add(file)
-        }
-
-        return files
+        return folderFiles.toList()
     }
 
-    // TODO: TO USE NATIVE
-    fun resolveFolderTotalSize(
+    suspend fun resolveFolderTotalSize(
         folder: PlatformFile?
     ): Long {
-        if (folder == null)
+        if(folder == null)
             return 0L
 
-        val files = resolveFolderFiles(
-            folder = folder
-        )
-
-        var size = 0L
-        files.forEach { file ->
-            size += if (file.isDirectory()) {
-                resolveFolderTotalSize(
-                    folder = file
-                )
-            } else
-                file.size()
-        }
-
-        return size
+        return folder.sizeRecursively()
     }
 
     suspend fun execSync(
@@ -78,15 +50,17 @@ object SyncManager {
                 sourceFolder = sourceFolder,
                 destinationFolder = destinationFolder,
                 overwrite = overwrite,
-                removeStale = removeStale,
-                onFileSkipped = { destinationFile ->
-                    marksProcessedThen(destinationFile) {
-                        onFileSkipped?.invoke(it)
-                    }
+                onDirectoryProcessed = { directory ->
+                    marksProcessedThen(directory, {})
                 },
                 onFileAdded = { destinationFile ->
                     marksProcessedThen(destinationFile) {
                         onFileAdded?.invoke(it)
+                    }
+                },
+                onFileSkipped = { destinationFile ->
+                    marksProcessedThen(destinationFile) {
+                        onFileSkipped?.invoke(it)
                     }
                 },
                 onFileOverwritten = { destinationFile ->
@@ -130,12 +104,11 @@ object SyncManager {
 
 }
 
-// TODO: TO USE NATIVE
 internal expect suspend fun handleSync(
     sourceFolder: PlatformFile,
     destinationFolder: PlatformFile,
     overwrite: Boolean = true,
-    removeStale: Boolean = true,
+    onDirectoryProcessed: ((PlatformFile) -> Unit)? = null,
     onFileAdded: ((PlatformFile) -> Unit)? = null,
     onFileSkipped: ((PlatformFile) -> Unit),
     onFileOverwritten: ((PlatformFile) -> Unit)? = null,

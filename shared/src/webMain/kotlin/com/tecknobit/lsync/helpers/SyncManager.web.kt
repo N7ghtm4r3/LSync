@@ -6,10 +6,10 @@ internal actual suspend fun handleSync(
     sourceFolder: PlatformFile,
     destinationFolder: PlatformFile,
     overwrite: Boolean,
-    removeStale: Boolean,
+    onDirectoryProcessed: ((PlatformFile) -> Unit)?,
     onFileAdded: ((PlatformFile) -> Unit)?,
     onFileSkipped: (PlatformFile) -> Unit,
-    onFileOverwritten: ((PlatformFile) -> Unit)?,
+    onFileOverwritten: ((PlatformFile) -> Unit)?
 ) {
 }
 
