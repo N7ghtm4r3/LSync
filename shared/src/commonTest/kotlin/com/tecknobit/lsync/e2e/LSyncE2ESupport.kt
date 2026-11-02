@@ -7,7 +7,7 @@ import io.github.aryapreetam.parikshan.protocol.Selector
 internal val lSyncE2EConfig = E2ETestConfig(defaultWaitTimeoutMs = 30_000L)
 
 internal suspend fun E2ETestScope.expectHistoryScreen() {
-    assertVisible(Selector.Text("Synchronizations"))
+    assertVisible(Selector.Text("Syncs"))
     assertVisible(Selector.Auto("Search by device name"))
 }
 

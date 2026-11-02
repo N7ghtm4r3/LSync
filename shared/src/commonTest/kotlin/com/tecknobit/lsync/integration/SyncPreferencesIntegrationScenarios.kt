@@ -1,20 +1,55 @@
 package com.tecknobit.lsync.integration
 
+import com.tecknobit.equinoxcompose.session.EquinoxLocalUser.ApplicationTheme
+import com.tecknobit.equinoxcore.helpers.THEME_KEY
 import com.tecknobit.kmprefs.KMPrefs
 import com.tecknobit.lsycn.LSyncConfig
 import com.tecknobit.lsync.constants.DELETE_STALE_FILES_KEY
 import com.tecknobit.lsync.constants.OVERWRITE_FILES_KEY
-import com.tecknobit.lsync.localUser
 import com.tecknobit.lsync.helpers.LSyncLocalUser
-import kotlinx.serialization.json.JsonObject
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import com.tecknobit.lsync.localUser
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 abstract class SyncPreferencesIntegrationScenarios {
+    protected fun applyDarkThemeToTheCurrentLocalUser() = verifyCurrentTheme(ApplicationTheme.Dark)
+
+    protected fun applyLightThemeToTheCurrentLocalUser() = verifyCurrentTheme(ApplicationTheme.Light)
+
+    private fun verifyCurrentTheme(theme: ApplicationTheme) = runTest(timeout = 30.seconds) {
+        withStoredTheme { preferences ->
+            val user = LSyncLocalUser()
+            user.initTheme(theme)
+
+            assertEquals(theme, preferences.retrieve<ApplicationTheme>(THEME_KEY), "The selected theme must be persisted")
+            assertEquals(theme, user.theme, "The current user must expose the selected theme, not Auto")
+        }
+    }
+
+    protected fun restoreSavedThemeInANewLocalUser() = runTest(timeout = 30.seconds) {
+        withStoredTheme {
+            for (theme in listOf(ApplicationTheme.Dark, ApplicationTheme.Light)) {
+                LSyncLocalUser().initTheme(theme)
+                assertEquals(theme, LSyncLocalUser().theme, "A new user must restore the stored theme")
+            }
+        }
+    }
+
+    private inline fun withStoredTheme(verify: (KMPrefs) -> Unit) {
+        val preferences = KMPrefs(LSyncConfig.LOCAL_STORAGE_PATH)
+        val previousTheme = preferences.retrieve<ApplicationTheme>(THEME_KEY)
+        try {
+            verify(preferences)
+        } finally {
+            preferences.store(THEME_KEY, previousTheme)
+        }
+    }
+
     protected fun restorePreferencesAfterFailedVerification() = runTest(timeout = 30.seconds) {
         val preferences = KMPrefs(LSyncConfig.LOCAL_STORAGE_PATH)
         val previousOverwrite = localUser.overwriteFiles

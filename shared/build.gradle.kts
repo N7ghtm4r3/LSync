@@ -1,6 +1,7 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -20,6 +21,14 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+        }
+        iosTarget.binaries.withType(TestExecutable::class.java).configureEach {
+            // KInfo reads bundle metadata even in the standalone native test executable.
+            val testInfoPlist = project.file("src/iosTest/Info.plist")
+            linkerOpts("-sectcreate", "__TEXT", "__info_plist", testInfoPlist.absolutePath)
+            linkTaskProvider.configure {
+                inputs.file(testInfoPlist).withPathSensitivity(PathSensitivity.RELATIVE)
+            }
         }
     }
 
@@ -117,9 +126,9 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
-            implementation("io.github.n7ghtm4r3:kmprefs:1.2.1")
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+            implementation(libs.kotlinx.coroutinesTest)
+            implementation(libs.kmprefs)
+            implementation(libs.kotlinx.serialization.json)
         }
 
         getByName("androidDeviceTest").dependencies {
@@ -127,12 +136,12 @@ kotlin {
         }
 
         getByName("androidHostTest").dependencies {
-            implementation("org.robolectric:robolectric:4.16.1")
+            implementation(libs.robolectric)
         }
 
         jvmTest.dependencies {
             implementation(libs.kotlin.testJunit5)
-            runtimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
+            runtimeOnly(libs.junit.jupiter.engine)
         }
 
         getByName("androidMain") {

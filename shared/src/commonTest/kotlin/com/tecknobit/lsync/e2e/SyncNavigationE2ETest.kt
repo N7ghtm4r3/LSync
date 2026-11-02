@@ -10,7 +10,7 @@ class SyncNavigationE2ETest {
     fun userCanOpenANewSynchronizationAndReturnToHistory() = e2eTest(config = lSyncE2EConfig) {
         openNewSynchronization()
 
-        click(Selector.Auto("Nav back"))
+        click(Selector.Auto("Back"))
 
         expectHistoryScreen()
         assertNotVisible(Selector.Text("New sync"))

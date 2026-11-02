@@ -20,7 +20,7 @@ class SynchronizationIntegrationTest : SynchronizationIntegrationScenarios() {
     }
 
     @Test
-    fun synchronizationUpdatesChangedFilesPreservesIdenticalFilesAndRemovesObsoleteFiles() {
+    fun synchronizationOverwritesExistingFilesAndCountsRemovedFilesAndDirectories() {
         synchronizeMixedDestinationAndPersistItsDiff()
     }
 
@@ -35,7 +35,7 @@ class SynchronizationIntegrationTest : SynchronizationIntegrationScenarios() {
     }
 
     @Test
-    fun overwritePreferenceUpdatesChangedFilesAndKeepsObsoleteFiles() {
+    fun overwritePreferenceReplacesChangedAndIdenticalFilesAndKeepsObsoleteFiles() {
         overwriteChangedFilesWithoutDeletingObsoleteFiles()
     }
 
@@ -45,7 +45,7 @@ class SynchronizationIntegrationTest : SynchronizationIntegrationScenarios() {
     }
 
     @Test
-    fun enabledPreferencesOverwriteChangedFilesAndRemoveObsoleteFiles() {
+    fun enabledPreferencesOverwriteExistingFilesAndRemoveObsoleteEntries() {
         overwriteChangedFilesAndDeleteObsoleteFiles()
     }
 }

@@ -12,6 +12,7 @@ import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenView
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import io.github.vinceglb.filekit.PlatformFile
+import io.github.vinceglb.filekit.exists
 import io.github.vinceglb.filekit.isDirectory
 import io.github.vinceglb.filekit.list
 import io.github.vinceglb.filekit.path
@@ -92,11 +93,7 @@ abstract class SynchronizationIntegrationScenarios {
                 assertEquals(0L, result.overwrittenFiles)
                 assertEquals(0L, result.ignoredFiles)
 
-                val history = LSyncRepository.retrieveLSyncHistory(timeRange = TimeRange.ALL)
-                val records = history.data.filter {
-                    it.sourceDevice.folder == selected.source.path &&
-                        it.destinationDevice.folder == selected.destination.path
-                }
+                val records = retrieveFixtureHistory(selected)
                 assertEquals(1, records.size, "Exactly one history record must describe this synchronization")
                 val saved = LSyncRepository.retrieveLSync(records.single().id)
                 assertEquals(selected.source.path, saved.sourceDevice.folder)
@@ -142,7 +139,10 @@ abstract class SynchronizationIntegrationScenarios {
 
             assertFiles(folders.destination, sourceFiles, "Updated destination")
             assertFiles(folders.source, sourceFiles, "Unmodified source")
-            assertCompletedSync(dashboard.syncingState.value, added = 1, removed = 2, overwritten = 1, ignored = 2)
+            assertTrue(!PlatformFile(folders.destination, "archive").exists(), "The obsolete directory must be removed")
+            // Overwrite replaces all three existing files, including identical content.
+            // Deletion counts obsolete.txt, archive and archive/obsolete.txt.
+            assertCompletedSync(dashboard.syncingState.value, added = 1, removed = 3, overwritten = 3, ignored = 0)
             val records = retrieveFixtureHistory(folders)
             assertEquals(1, records.size, "One history record must describe the mixed synchronization")
             assertSavedResult(records.single().id, folders, dashboard.syncingState.value)
@@ -162,7 +162,7 @@ abstract class SynchronizationIntegrationScenarios {
             assertFiles(folders.destination, files, "Already aligned destination")
             assertFiles(folders.source, files, "Unmodified source")
             val firstResult = dashboard.syncingState.value
-            assertCompletedSync(firstResult, added = 0, removed = 0, overwritten = 0, ignored = 3)
+            assertCompletedSync(firstResult, added = 0, removed = 0, overwritten = 3, ignored = 0)
             val firstRecords = retrieveFixtureHistory(folders)
             assertEquals(1, firstRecords.size, "One record must describe the first aligned synchronization")
             val firstId = firstRecords.single().id
@@ -197,7 +197,7 @@ abstract class SynchronizationIntegrationScenarios {
             assertFiles(folders.destination, files, "Destination after repeated synchronization")
             assertFiles(folders.source, files, "Source after repeated synchronization")
             val secondResult = dashboard.syncingState.value
-            assertCompletedSync(secondResult, added = 0, removed = 0, overwritten = 0, ignored = 3)
+            assertCompletedSync(secondResult, added = 0, removed = 0, overwritten = 3, ignored = 0)
             val records = retrieveFixtureHistory(folders)
             assertEquals(2, records.size, "Each completed synchronization must have its own history record")
             assertEquals(2, records.map { it.id }.toSet().size)
@@ -243,10 +243,12 @@ abstract class SynchronizationIntegrationScenarios {
 
             assertFiles(folders.destination, expected, "Destination respecting both preferences")
             assertFiles(folders.source, sourceFiles, "Unmodified source")
+            assertEquals(!deleteStale, PlatformFile(folders.destination, "archive").exists(), "Stale directory retention follows the deletion preference")
             val result = dashboard.syncingState.value
             assertCompletedSync(
-                result, added = 1, removed = if (deleteStale) 1 else 0,
-                overwritten = if (overwrite) 1 else 0, ignored = if (overwrite) 1 else 2,
+                // Both report.txt and stable.bin are overwritten; archive and its file are removed.
+                result, added = 1, removed = if (deleteStale) 2 else 0,
+                overwritten = if (overwrite) 2 else 0, ignored = if (overwrite) 0 else 2,
             )
             val history = retrieveFixtureHistory(folders)
             assertEquals(1, history.size)

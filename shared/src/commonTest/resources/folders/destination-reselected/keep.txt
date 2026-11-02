@@ -1,0 +1,1 @@
+Existing replacement destination content must remain unchanged during selection.

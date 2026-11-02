@@ -4,6 +4,15 @@ import kotlin.test.Test
 
 class SyncPreferencesIntegrationTest : SyncPreferencesIntegrationScenarios() {
     @Test
+    fun darkThemeUpdatesTheCurrentLocalUser() = applyDarkThemeToTheCurrentLocalUser()
+
+    @Test
+    fun lightThemeUpdatesTheCurrentLocalUser() = applyLightThemeToTheCurrentLocalUser()
+
+    @Test
+    fun newLocalUserRestoresTheSavedTheme() = restoreSavedThemeInANewLocalUser()
+
+    @Test
     fun syncPreferencesFixtureRestoresPreviousValuesAfterFailure() =
         restorePreferencesAfterFailedVerification()
 
