@@ -14,8 +14,6 @@ import com.tecknobit.lsync.constants.OVERWRITE_FILES_KEY
  * @author N7ghtm4r3 - Tecknobit
  *
  * @see EquinoxLocalUser
- *
- * @since 1.0.0
  */
 class LSyncLocalUser : EquinoxLocalUser(
     localStoragePath = LSyncConfig.LOCAL_STORAGE_PATH,

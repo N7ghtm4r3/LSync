@@ -40,8 +40,6 @@ import kotlin.time.Duration.Companion.milliseconds
  * @author N7ghtm4r3 - Tecknobit
  *
  * @see EquinoxViewModel
- *
- * @since 1.0.0
  */
 class DashboardScreenViewModel : EquinoxViewModel(
     snackbarHostState = SnackbarHostState()

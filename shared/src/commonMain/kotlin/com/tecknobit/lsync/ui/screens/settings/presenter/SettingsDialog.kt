@@ -124,8 +124,6 @@ fun SettingsDialog(
 
 /**
  * Section used to display the application language setting
- *
- * @since 1.0.0
  */
 @Composable
 private fun SessionSection() {
@@ -140,8 +138,6 @@ private fun SessionSection() {
 
 /**
  * Subsection used to select and persist the local application language
- *
- * @since 1.0.0
  */
 @Composable
 private fun LanguageSubsection() {
@@ -212,8 +208,6 @@ private fun SyncSection() {
 
 /**
  * Option used to update and persist whether existing destination files may be overwritten
- *
- * @since 1.0.0
  */
 @Composable
 private fun OverwriteFilesOption() {
@@ -231,8 +225,6 @@ private fun OverwriteFilesOption() {
 
 /**
  * Option used to update and persist whether stale destination files may be removed
- *
- * @since 1.0.0
  */
 @Composable
 private fun DeleteFilesOption() {
@@ -258,8 +250,6 @@ private fun DeleteFilesOption() {
  * @param description The resource used for the preference description
  * @param initialToggleValue Whether the toggle is initially enabled
  * @param onToggle The callback invoked with the new enabled state
- *
- * @since 1.0.0
  */
 @Composable
 private fun ToggleOption(

@@ -40,8 +40,6 @@ import androidx.compose.ui.unit.dp
 
 /**
  * `SimpleIconsLocal` the cached vector icon used to represent internal synchronization
- *
- * @since 1.0.0
  */
 val SimpleIconsLocal: ImageVector
     get() {
@@ -185,7 +183,5 @@ val SimpleIconsLocal: ImageVector
 
 /**
  * `_SimpleIconsLocal` the lazily initialized backing vector for [SimpleIconsLocal]
- *
- * @since 1.0.0
  */
 private var _SimpleIconsLocal: ImageVector? = null

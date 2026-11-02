@@ -180,8 +180,6 @@ private fun VerticalSyncDevices(
  * @param device The device whose name contributes to the key
  *
  * @return the device name followed by its list position as [String]
- *
- * @since 1.0.0
  */
 @Returner
 private fun resolveSyncDeviceKey(

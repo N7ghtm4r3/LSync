@@ -25,8 +25,6 @@ expect fun String.toPlatformFile(): PlatformFile
  * @receiver The file reference whose path is checked
  *
  * @return whether the platform enables the open action as [Boolean]
- *
- * @since 1.0.0
  */
 fun PlatformFile.canBeOpen(): Boolean {
     return path.canBeOpen()
@@ -47,8 +45,6 @@ expect fun String.canBeOpen(): Boolean
  * Native platforms use the default application. The web platform launches a directory picker
  *
  * @receiver The file reference whose path is supplied to the open action
- *
- * @since 1.0.0
  */
 fun PlatformFile.open() {
     path.open()

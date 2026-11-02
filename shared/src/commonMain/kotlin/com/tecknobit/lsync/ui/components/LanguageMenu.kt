@@ -15,8 +15,6 @@ import zed.rainxch.rikkaui.components.ui.select.SelectOption
 
 /**
  * `languageOptions` the supported language codes and display names offered by the selector
- *
- * @since 1.0.0
  */
 private val languageOptions = SUPPORTED_LANGUAGES.map {
     SelectOption(
@@ -34,8 +32,6 @@ private val languageOptions = SUPPORTED_LANGUAGES.map {
  *
  * @param initialValue The language code used to initialize the selection
  * @param onLanguageSelected The callback invoked with the newly selected language code
- *
- * @since 1.0.0
  */
 @Composable
 fun LanguageMenu(
