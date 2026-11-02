@@ -172,6 +172,14 @@ internal expect suspend fun handleSync(
     onFileOverwritten: ((PlatformFile) -> Unit)? = null,
 )
 
+/**
+ * Method used to report a regular file for preservation during synchronization
+ *
+ * No callback runs for other entry types or when [preserve] is `null`
+ *
+ * @receiver The destination entry to retain in its original form
+ * @param preserve The optional callback receiving the regular file to preserve
+ */
 internal fun PlatformFile.preserveAsOriginal(
     preserve: ((PlatformFile) -> Unit)?,
 ) {
@@ -181,6 +189,15 @@ internal fun PlatformFile.preserveAsOriginal(
     preserve(this)
 }
 
+/**
+ * Method used to report a directory and its recursive contents for preservation during synchronization
+ *
+ * The directory is reported before the entries yielded by [walk]. No traversal occurs when the receiver
+ * is not a directory or [preserve] is `null`
+ *
+ * @receiver The destination directory whose original contents should be retained
+ * @param preserve The optional callback receiving the directory and each traversed entry
+ */
 internal fun PlatformFile.preserveDirectoryAsOriginal(
     preserve: ((PlatformFile) -> Unit)?,
 ) {

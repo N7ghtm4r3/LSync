@@ -83,6 +83,12 @@ fun App() {
 @Suppress("ComposableNaming")
 expect fun closeApplicationOnNavBack()
 
+/**
+ * Method used to apply the stored language to the application locale and observe later changes
+ *
+ * The locale is updated when this composable enters the composition and whenever the observed language
+ * preference changes
+ */
 @Attachment
 @Composable
 @Suppress("ComposableNaming")

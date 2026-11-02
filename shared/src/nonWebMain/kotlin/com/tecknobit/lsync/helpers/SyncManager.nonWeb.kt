@@ -107,6 +107,14 @@ internal actual suspend fun handleSync(
     }
 }
 
+/**
+ * Method used to copy a file to the alternate destination path produced by [asUniqueNamedFile]
+ *
+ * @receiver The source file to copy
+ * @param destination The destination entry from which the alternate copy path is derived
+ * @param onFileCopied The callback invoked after a successful copy with whether the alternate path existed
+ *     before copying and the derived destination entry
+ */
 internal suspend fun PlatformFile.copyWithUniqueName(
     destination: PlatformFile,
     onFileCopied: ((Boolean, PlatformFile) -> Unit),
@@ -121,6 +129,17 @@ internal suspend fun PlatformFile.copyWithUniqueName(
     onFileCopied(overwritten, uniqueNameFile)
 }
 
+/**
+ * Method used to derive a repeatable alternate destination path for a conflicting entry
+ *
+ * The full entry name is suffixed with a hyphen and the hash of its path. The parent is used as the
+ * container when available; otherwise, the entry itself is used. The resulting path is not checked for
+ * existence
+ *
+ * @receiver The destination entry whose name and path determine the alternate path
+ *
+ * @return the derived destination entry as [PlatformFile]
+ */
 internal fun PlatformFile.asUniqueNamedFile(): PlatformFile {
     val container = this.parent() ?: this
 
