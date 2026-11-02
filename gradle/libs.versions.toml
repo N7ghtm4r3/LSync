@@ -68,6 +68,7 @@ human-readable = { module = "nl.jacobras:Human-Readable", version.ref = "humanRe
 jetlime = { module = "io.github.pushpalroy:jetlime", version.ref = "jetlime" }
 junit = { module = "junit:junit", version.ref = "junit" }
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junitJupiter" }
+junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junitJupiter" }
 kinfo = { module = "io.github.n7ghtm4r3:kinfo", version.ref = "kinfo" }
 kmprefs = { module = "io.github.n7ghtm4r3:kmprefs", version.ref = "kmprefs" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

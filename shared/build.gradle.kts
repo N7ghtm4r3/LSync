@@ -1,4 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import io.github.aryapreetam.parikshan.gradle.E2ETestTask
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
@@ -36,6 +37,7 @@ kotlin {
         testRuns.named("test") {
             executionTask.configure {
                 useJUnitPlatform()
+                exclude("**/SyncMatrixE2ETest.class")
                 workingDir = temporaryDir
                 systemProperty("java.util.prefs.userRoot", temporaryDir.resolve("preferences").absolutePath)
             }
@@ -141,6 +143,7 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(libs.kotlin.testJunit5)
+            implementation(libs.junit.jupiter.params)
             runtimeOnly(libs.junit.jupiter.engine)
         }
 
@@ -220,4 +223,11 @@ parikshan {
     wasmAppProjectPath.set(":webApp")
     desktopWindowTitle.set("LSync")
     startupTimeoutMs.set(90_000L)
+}
+
+// Register the parameterized host-runner class for every selected application target.
+afterEvaluate {
+    tasks.withType<E2ETestTask>().configureEach {
+        e2eTestClasses.add("com.tecknobit.lsync.e2e.SyncMatrixE2ETest")
+    }
 }

@@ -12,9 +12,9 @@ import com.tecknobit.lsync.ui.screens.dashboard.presentation.DashboardScreenView
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingState
 import com.tecknobit.lsync.ui.screens.dashboard.states.SyncingStatus
 import io.github.vinceglb.filekit.PlatformFile
-import io.github.vinceglb.filekit.exists
 import io.github.vinceglb.filekit.isDirectory
 import io.github.vinceglb.filekit.list
+import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.path
 import io.github.vinceglb.filekit.readBytes
 import kotlinx.coroutines.Dispatchers
@@ -139,7 +139,7 @@ abstract class SynchronizationIntegrationScenarios {
 
             assertFiles(folders.destination, sourceFiles, "Updated destination")
             assertFiles(folders.source, sourceFiles, "Unmodified source")
-            assertTrue(!PlatformFile(folders.destination, "archive").exists(), "The obsolete directory must be removed")
+            assertTrue(folders.destination.list().none { it.name == "archive" }, "The obsolete directory must be removed")
             // Overwrite replaces all three existing files, including identical content.
             // Deletion counts obsolete.txt, archive and archive/obsolete.txt.
             assertCompletedSync(dashboard.syncingState.value, added = 1, removed = 3, overwritten = 3, ignored = 0)
@@ -243,7 +243,7 @@ abstract class SynchronizationIntegrationScenarios {
 
             assertFiles(folders.destination, expected, "Destination respecting both preferences")
             assertFiles(folders.source, sourceFiles, "Unmodified source")
-            assertEquals(!deleteStale, PlatformFile(folders.destination, "archive").exists(), "Stale directory retention follows the deletion preference")
+            assertEquals(!deleteStale, folders.destination.list().any { it.name == "archive" }, "Stale directory retention follows the deletion preference")
             val result = dashboard.syncingState.value
             assertCompletedSync(
                 // Both report.txt and stable.bin are overwritten; archive and its file are removed.

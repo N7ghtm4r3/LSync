@@ -180,9 +180,10 @@ the app reload after selecting Italian, checks the translated settings dialog,
 and restores English through the UI.
 `SyncTypeFilterE2ETest` selects `Internal` through the history filter menu and
 returns the filter to `All`. These journeys use the packaged application and
-public UI semantics. Toggle interactions and Internal history detail rendering
-are not covered by these journeys: the former need exported control semantics,
-and the latter need a supported fixture path into the running application.
+public UI semantics. These initial journeys do not cover toggle interactions or Internal history
+detail rendering. The JSON matrix described below adds real synchronization and
+Internal detail coverage on ready targets; toggle interactions still need
+exported control semantics.
 
 `HistoryFiltersE2ETest` edits a populated search input by its current text, clears
 the query, and checks that every device-type and time-range menu choice preserves
@@ -197,8 +198,8 @@ Cancelling a later picker preserves both previously selected folders, and
 selecting only the source must keep synchronization disabled.
 Read-only fixture folders live in `shared/src/commonTest/resources/folders`;
 Parikshan resolves and stages them. These journeys never start synchronization
-and return to history in `finally`. The existing ViewModel integration tests
-remain responsible for file counts, byte preservation and persistence.
+and return to history in `finally`. ViewModel integration tests and the JSON
+matrix below cover file counts, byte preservation and persistence.
 
 Run the Desktop picker journeys with an English locale and isolated preferences:
 
@@ -390,3 +391,106 @@ Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-mu
 
 We would appreciate your feedback on Compose/Web and Kotlin/Wasm in the public Slack channel [#compose-web](https://slack-chats.kotlinlang.org/c/compose-web).
 If you face any issues, please report them on [YouTrack](https://youtrack.jetbrains.com/newIssue?project=CMP).
+
+### JSON synchronization matrix
+
+`shared/src/commonTest/resources/sync/matrix.json` is the shared test-data source
+for the 16 synchronization scenarios. Each scenario has four explicit outcomes
+for `overwrite` / `deleteStale`: **64 logical cases per application target**.
+The schema and decoder live in `commonTest`; JUnit parameterization lives in
+`jvmTest` because Parikshan hosts its Desktop, Android, iOS and Web drivers in a
+JVM process. This does not make mobile runs JVM integration tests: UI actions
+operate the packaged application on the selected device/browser.
+
+The matrix uses synthetic UTF-8 and binary content, relative paths and generated
+payloads. The large-file case generates 4 MiB at runtime; the many-file case uses
+64 files. No personal folders, documents, usernames or device IDs are fixtures.
+The `contents` dictionary defines text or hexadecimal bytes, with an optional
+repeat count. Each scenario declares its source/destination trees and the exact
+expected tree and counters for every preference pair. `directories` represents
+empty directories; parents of files are implicit. In conflict expectations,
+`entry-*` means exactly one generated sibling, without duplicating the
+application's hash algorithm. Removed directories count towards removals, and
+overwrite replaces identical files as well as changed files.
+
+`SyncMatrixE2ETest` selects both folders through the built-in picker, starts a
+real synchronization, verifies the resulting file tree and SHA-256 contents,
+opens the new history entry and checks its source/destination paths. It also
+checks the persisted counters against the JSON oracle. Preferences are fixture
+setup followed by an application relaunch; this does **not** cover changing the
+two toggles through Settings. Their missing exported semantics remain a separate
+UI coverage gap.
+
+Each invocation owns temporary folders, its staged iOS copies and its own
+history records. Cleanup restores stored preferences and removes only records
+identified by that invocation's unique folder paths. The original source bytes
+and directory structure must remain unchanged. The equal-size/equal-time case
+sets and checks timestamps again after mobile staging. A class readiness check
+runs before dependent cases: a failed prerequisite is a failing JUnit container,
+not a green or skipped matrix. Android currently fails folder selection with
+`Sync failed`; Web lacks the new-sync UI and usable filesystem staging. Their
+matrix executions remain blocked, and their storage adapters require readiness
+work after these prerequisites are available. No application or dependency fix
+is included here.
+
+Run locally and in CI with the same Gradle task. Use one target per CI job
+(`--targets=desktop`, `android`, `ios` or `wasm`) with its own checkout and
+device/display session. The CI job does not need to parse the JSON. On a macOS runner with Android SDK tools on
+`PATH`, a configured Android device and iOS simulator, and English application
+locales, the combined local validation command is:
+
+```bash
+ORG_GRADLE_PROJECT_localStoragePath=lsync-matrix-ci \
+JAVA_TOOL_OPTIONS='-Duser.language=en -Duser.country=US -Dorg.gradle.jvmargs=-Xmx3072m -Dkotlin.daemon.jvm.options=-Xmx3072m -Dparikshan.wasm.headless=true -Dparikshan.wasm.viewportWidth=1280 -Dparikshan.wasm.viewportHeight=900' \
+./gradlew :shared:e2eTest --targets=desktop,android,ios,wasm \
+  --tests='com.tecknobit.lsync.e2e.SyncMatrixE2ETest' \
+  --android-device="$ANDROID_TEST_SERIAL" --ios-device="$IOS_TEST_UDID" \
+  -PlocalStoragePath=lsync-matrix-ci -Pandroid.useAndroidX=true \
+  -Pkotlin.daemon.jvmargs=-Xmx3072m --no-daemon --console=plain
+```
+
+Use a unique `lsync-matrix-<run>` preference namespace for concurrent jobs, and
+separate checkouts/devices as required by the existing runner. iOS fixture setup
+uses `simctl` and `defaults` to set and restore the test app's language and
+preferences. Do not enable JUnit parallel execution within this class: the
+application has one active UI session. For a narrow iteration only, set
+`LSYNC_MATRIX_SCENARIO=04_file_modificati`; leave it unset in the complete gate.
+
+Collect `shared/build/test-results/e2eTest/**/*.xml` as JUnit results and
+`shared/build/reports/tests/e2eTest/` plus `shared/build/parikshan/` as diagnostic
+artifacts, including on failure. These generated files are not committed.
+Failures must retain the Gradle nonzero exit status. Reports/screenshots can
+still contain runtime host names and paths, so synthetic fixture data alone is
+not anonymization of every diagnostic artifact. No CI workflow was added, and a
+clean hosted-CI execution has not yet been demonstrated.
+
+Local matrix validation on 2026-11-02:
+
+| Target | Complete matrix run | Narrow follow-up |
+| --- | --- | --- |
+| Desktop | 63/64 passed; large-file case with both flags enabled timed out waiting for completion | All four large-file combinations passed |
+| iOS | 63/64 passed; many-file case with only stale deletion enabled produced an unexpected filename and missed an expected file | All four many-file combinations passed |
+| Android | App/driver startup failed before the matrix | After a cold emulator start, picker readiness failed with `Sync failed`; no matrix cases executed |
+| Web (Wasm) | Readiness stopped on browser language before the matrix | Headless readiness reached the English history screen and failed on the missing `Add` control; no matrix cases executed |
+
+The two Desktop/iOS failures are intermittent and remain unresolved; passing
+narrow follow-ups do not turn the complete run into 64/64. The modified-file
+tracer also passed all four preference combinations on both targets. Android and
+Web report a JUnit container failure for their prerequisite; that synthetic
+report entry is not an executed matrix case. Their adapters remain incomplete,
+so registration on all four targets does not imply complete executable coverage.
+This is a CI-compatible interface with a RED gate, not a validated green gate.
+
+Commands and preserved full/narrow XML reports are under the ignored
+`shared/build/parikshan/validation/sync-matrix/` directory. Cleanup verified no
+remaining matrix history records or staged folders on Desktop/iOS and restored
+the simulator app's original language. The existing 12 UI journeys were not
+rerun as a full suite in this matrix round; their earlier results remain above.
+
+The compile check also exposed two non-Web FileKit calls in the existing shared
+integration tests. Those assertions now use the common directory-list API with
+the same expectations. Test sources compile for JVM, Android host/device, iOS
+device/simulator and Wasm. The seven synchronization integration cases pass on
+JVM and fail on Web because files remain unchanged or progress stays at zero;
+these runtime failures remain RED. The broader JVM regression is still 32/34,
+with the two previously known current-user theme failures.
