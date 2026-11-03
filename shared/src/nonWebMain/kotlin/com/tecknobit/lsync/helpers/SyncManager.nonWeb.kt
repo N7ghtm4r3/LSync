@@ -11,7 +11,6 @@ import io.github.vinceglb.filekit.list
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.parent
 import io.github.vinceglb.filekit.path
-import io.github.vinceglb.filekit.walk
 
 /**
  * Method used to synchronize files and directories on native and desktop platforms
@@ -120,7 +119,7 @@ internal suspend fun PlatformFile.copyWithUniqueName(
     onFileCopied: ((Boolean, PlatformFile) -> Unit),
 ) {
     val uniqueNameFile = destination.asUniqueNamedFile()
-    var overwritten = uniqueNameFile.exists()
+    val overwritten = uniqueNameFile.exists()
 
     this.copyTo(
         destination = uniqueNameFile

@@ -18,10 +18,16 @@ import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
 import xyz.junerver.compose.hooks.userequest.useRequest
 import xyz.junerver.compose.hooks.utils.asBoolean
 
+/**
+ * `CACHE_TAG` the suffix combined with a synchronization identifier to distinguish cached history requests
+ */
 private const val CACHE_TAG = "previous_syncs"
 
 /**
- * Section used to host the synchronization history for a source and destination device pair
+ * Section used to retrieve and display the first history page for the same source and destination device names
+ *
+ * The selected synchronization is excluded. Requests are cached by synchronization identifier, and a progress
+ * indicator is displayed while loading
  *
  * @param modifier The modifier to apply to the component
  * @param lSync The synchronization used to request related device-pair history
@@ -64,6 +70,15 @@ fun PreviousSyncs(
     }
 }
 
+/**
+ * Section used to display synchronization history records as a selectable timeline
+ *
+ * Selecting a record updates the selected synchronization in the viewmodel supplied by [LocalHomeScreen].
+ * Only records in the supplied page are displayed; additional pages are not requested
+ *
+ * @param modifier The modifier to apply to the timeline
+ * @param previousSyncs The history page containing the records to display in their supplied order
+ */
 @Composable
 // TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 private fun PreviousSyncsContent(

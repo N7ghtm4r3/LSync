@@ -37,6 +37,9 @@ import zed.rainxch.rikkaui.components.ui.card.CardColorValues
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * `CACHE_TAG` the suffix combined with a synchronization identifier to distinguish cached detail requests
+ */
 private const val CACHE_TAG = "sync_detail"
 
 /**

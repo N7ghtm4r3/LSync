@@ -56,11 +56,11 @@ object LSyncRepository {
     /**
      * Method used to retrieve a filtered history page for the same source and destination device names
      *
-     * Matching uses the device names in [lSync]. Records are ordered from newest to oldest and may include
-     * the supplied synchronization
+     * Matching uses the device names in [lSync]. Records are ordered from newest to oldest and exclude
+     * the supplied synchronization by its identifier
      *
      * @param page The zero-based page index
-     * @param lSync The synchronization providing the source and destination names
+     * @param lSync The synchronization providing the source and destination names and the identifier to exclude
      * @param query The SQL `LIKE` pattern matched within source or destination device names; an empty value
      *     matches all names
      * @param type The synchronization role to include, or [SyncType.ALL] for every role
