@@ -50,6 +50,7 @@ object LSyncRepository {
                 type = type.name,
                 name = query,
                 fromTimeRange = timeRange.millis,
+                id = lSync.id
             )
 
             queriedTotal.executeAsOne()
@@ -65,6 +66,7 @@ object LSyncRepository {
                 fromTimeRange = timeRange.millis,
                 page = page.toLong(),
                 pageSize = PaginatedResponse.DEFAULT_PAGE_SIZE.toLong(),
+                id = lSync.id,
                 mapper = {
                         id, type, timestamp, destinationId, destinationName, destinationFolder,
                         destinationType, sourceId, sourceName, sourceFolder, sourceType,

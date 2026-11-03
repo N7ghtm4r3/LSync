@@ -68,6 +68,7 @@ AND (
     sourceDevice.name LIKE '%' || :name || '%'
 )
 AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+AND sync.id != :id
 ORDER BY sync.timestamp DESC;
 
 selectHistoryForASync:
@@ -92,6 +93,7 @@ AND (
     sourceDevice.name LIKE '%' || :name || '%'
 )
 AND sync.timestamp >= (CAST(unixepoch('now', 'subsec') * 1000 AS INTEGER) - :fromTimeRange)
+AND sync.id != :id
 ORDER BY sync.timestamp DESC
 LIMIT :pageSize OFFSET (:page * :pageSize);
 

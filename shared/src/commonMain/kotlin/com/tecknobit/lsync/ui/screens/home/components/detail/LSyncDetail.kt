@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalFoundationStyleApi::class)
-
 package com.tecknobit.lsync.ui.screens.home.components.detail
 
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +37,8 @@ import zed.rainxch.rikkaui.components.ui.card.CardColorValues
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 import kotlin.time.Duration.Companion.seconds
 
+private const val CACHE_TAG = "sync_detail"
+
 @Composable
 fun LSyncDetail(
     lSyncId: String?
@@ -52,7 +51,7 @@ fun LSyncDetail(
 
     val (lSyncState, isLoadingState, errorState) = useRequest(
         optionsOf = {
-            cacheKey = lSyncId
+            cacheKey = "$lSyncId-$CACHE_TAG"
             defaultParams = lSyncId
             refreshDeps = arrayOf(lSyncId)
         },
