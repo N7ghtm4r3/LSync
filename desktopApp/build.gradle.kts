@@ -10,6 +10,7 @@ dependencies {
     implementation(project(":shared"))
 
     implementation(compose.desktop.currentOs)
+    implementation(libs.compose.components.resources)
     implementation(libs.kotlinx.coroutinesSwing)
 
     implementation(libs.compose.uiToolingPreview)
@@ -23,6 +24,15 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.tecknobit.lsync"
             packageVersion = "1.0.0"
+            macOS {
+                iconFile.set(project.file("icons/lsync.icns"))
+            }
+            windows {
+                iconFile.set(project.file("icons/lsync.ico"))
+            }
+            linux {
+                iconFile.set(project.file("icons/lsync.png"))
+            }
         }
     }
 }
