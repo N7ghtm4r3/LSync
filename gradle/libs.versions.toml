@@ -1,6 +1,7 @@
 [versions]
 adaptive = "1.3.0"
 agp = "9.4.1"
+axion = "1.21.4"
 android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "37"
@@ -34,6 +35,7 @@ localina = "1.0.0-beta2"
 material3 = "1.11.0-alpha07"
 navigationCompose = "2.10.0"
 parikshan = "0.0.13"
+playPublisher = "4.1.2"
 rikkaui = "0.3.0"
 robolectric = "4.16.1"
 sqldelight = "2.4.1"
@@ -91,10 +93,12 @@ wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", ve
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+axion = { id = "pl.allegro.tech.build.axion-release", version.ref = "axion" }
 buildkonfig = { id = "com.codingfeline.buildkonfig", version.ref = "buildkonfig" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 parikshan = { id = "io.github.aryapreetam.parikshan", version.ref = "parikshan" }
+playPublisher = { id = "com.github.triplet.play", version.ref = "playPublisher" }
 sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }

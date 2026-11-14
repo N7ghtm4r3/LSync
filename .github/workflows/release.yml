@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    branches: [develop, main]
+permissions:
+  contents: read
+# One counter and one queue for both channels. A failed production run releases
+# this lock; the production barrier in release-common prevents overtaking it.
+concurrency:
+  group: lsync-release
+  queue: max
+jobs:
+  staging:
+    if: github.ref == 'refs/heads/develop'
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/release-staging.yml
+    secrets: inherit
+  production:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/release-prod.yml
+    secrets: inherit

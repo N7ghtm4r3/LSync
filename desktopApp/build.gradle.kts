@@ -24,7 +24,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.tecknobit.lsync"
-            packageVersion = "1.0.0"
+            // Native installers require a numeric version; the release tag carries the RC suffix.
+            packageVersion = rootProject.version.toString().substringBefore('-')
             macOS {
                 iconFile.set(project.file("icons/lsync.icns"))
             }
