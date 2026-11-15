@@ -7,11 +7,11 @@ import com.tecknobit.lsync.models.enums.DeviceType
 
 actual object CurrentDeviceInfo {
 
-    private val iosInfo = KInfoState().androidInfo
+    private val iosInfo = KInfoState().iosInfo
 
-    actual val deviceId: String = iosInfo.id
+    actual val deviceId: String = iosInfo.identifierForVendor
 
-    actual val name: String = iosInfo.device
+    actual val name: String = iosInfo.name
 
     actual val deviceType: DeviceType = DeviceType.IOS
 }
