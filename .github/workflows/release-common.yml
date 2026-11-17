@@ -434,44 +434,38 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
-      contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      contents: read
+    environment: release-${{ inputs.channel }}
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_ENVIRONMENT: ${{ inputs.channel == 'prod' && 'production' || 'preview' }}
     steps:
       - *checkout-source
       - *verify-tag
       - *verify-retry
-      - *download-package
-      - name: Update Web channel
-        uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+      - name: Download Web package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          branch: gh-pages
-          folder: packages/web
-          target-folder: ${{ inputs.channel == 'staging' && 'rc' || '' }}
-          clean: true
-          clean-exclude: ${{ inputs.channel == 'prod' && 'rc/' || '' }}
-          force: false
-          commit-message: ${{ needs.prepare.outputs.tag }}
-      - name: Read combined site
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: gh-pages
-          path: site
-          persist-credentials: false
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          name: pages-${{ github.run_id }}-${{ github.run_attempt }}
-          path: site
-          retention-days: 7
-      - name: Deploy Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-        with:
-          artifact_name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: package-web
+          path: .vercel/output/static
+          digest-mismatch: error
+      - name: Install Vercel CLI
+        run: npm install --global --ignore-scripts --no-audit --no-fund vercel@65.17.0
+      - name: Prepare Vercel output
+        run: |
+          printf '{"version":3}\n' > .vercel/output/config.json
+      - name: Deploy Web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_ORG_ID:?Missing Vercel team ID}"
+          : "${VERCEL_PROJECT_ID:?Missing Vercel project ID}"
+          : "${VERCEL_TOKEN:?Missing Vercel token}"
+          vercel deploy --prebuilt --yes --non-interactive \
+            --environment "$VERCEL_ENVIRONMENT" \
+            --meta githubDeployment=1 \
+            --meta "githubCommitRef=$GITHUB_REF_NAME"
 
   github:
     name: Publish GitHub release
