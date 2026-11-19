@@ -9,21 +9,6 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SyncPreferencesIntegrationTest : SyncPreferencesIntegrationScenarios() {
-    @Test
-    fun darkThemeUpdatesTheCurrentLocalUser() {
-        applyDarkThemeToTheCurrentLocalUser()
-    }
-
-    @Test
-    fun lightThemeUpdatesTheCurrentLocalUser() {
-        applyLightThemeToTheCurrentLocalUser()
-    }
-
-    @Test
-    fun newLocalUserRestoresTheSavedTheme() {
-        restoreSavedThemeInANewLocalUser()
-    }
-
     @Before
     fun initializeApplicationContext() {
         AppContext.setUp(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext)

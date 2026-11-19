@@ -69,11 +69,11 @@ and logs are retained under
 
 ### Synchronization and history integration tests
 
-The registered suite contains 34 native integration/state cases and 12 UI
-journeys. JVM, Android device and iOS Simulator register all 34 native cases.
+The registered suite contains 31 native integration/state cases and 10 UI
+journeys. JVM, Android device and iOS Simulator register all 31 native cases.
 Android host registers 18 cases; synchronization and preferences require the real
-Android keystore and run exclusively on Android device. Wasm validation is
-currently deferred. Parikshan runs the UI journeys against the packaged applications.
+Android keystore and run exclusively on Android device. Wasm registers the same
+31 integration/state cases. Parikshan runs the UI journeys against the packaged applications.
 
 | Area | Native cases | UI journeys |
 | --- | --- | --- |
@@ -81,14 +81,17 @@ currently deferred. Parikshan runs the UI journeys against the packaged applicat
 | Synchronization and persisted results | 7 | Covered at the native integration boundary |
 | History search, filtering, details and pagination | 4 | 3 search/filter journeys |
 | Previous-history isolation, filtering and pagination | 3 | Covered at the native integration boundary |
-| Settings and preference persistence | 9 | 3 |
+| Settings and preference persistence | 6 | 1 |
 | Shared previous-history filter state | 9 | 1 Internal-filter journey |
 | New synchronization navigation | — | 1 |
 
-The theme preference cases distinguish two contracts: changing the theme must
-update the current local user, and constructing a new user must restore the
-stored theme. Each case restores the original preference in `finally`. A
-failure of the current-user contract must not be hidden by reloading the user.
+Theme-specific coverage was removed from the suite on 2026-11-20 by request:
+three integration scenarios on each of JVM, Android device, iOS and Wasm, and
+one shared UI journey. The language-change UI journey was also removed to keep
+this suite focused on synchronization. Settings inspection and synchronization
+preferences remain covered. Dated validation results below describe the suite
+before these removals; their counts and failures are historical evidence, not
+results for the reduced suite.
 
 The shared integration scenarios use real platform folders, the dashboard
 ViewModel and the SQLDelight repository. Target test classes register the
@@ -122,7 +125,7 @@ Run the integration and filter-state tests on JVM:
 
 Use the same class filters with `:shared:testAndroidHostTest` and
 `:shared:iosSimulatorArm64Test` (optionally `--device="$IOS_TEST_UDID"`).
-The host run must discover 18 cases, not 34. The 16 keystore-dependent cases
+The host run must discover 18 cases, not 31. The 13 keystore-dependent cases
 remain registered in `androidDeviceTest`; no emulated keystore is substituted.
 The standalone iOS test executable embeds `shared/src/iosTest/Info.plist`,
 including the bundle version keys read by KInfo. This configuration applies
@@ -172,12 +175,9 @@ UI journeys live in `shared/src/commonTest/kotlin/com/tecknobit/lsync/e2e`.
 source and destination selectors, and returns to history. Shared user actions
 and the assertion timeout live in `LSyncE2ESupport.kt`.
 
-`SettingsE2ETest` verifies the settings sections, changing language/theme,
-reopening the dialog and restoring the initial selection after each journey.
-It resolves options through Parikshan's public selectors, without parsing the
-semantics tree or depending on the `Theme ` prefix. The language journey follows
-the app reload after selecting Italian, checks the translated settings dialog,
-and restores English through the UI.
+`SettingsE2ETest` opens the settings dialog, verifies its sections and the
+overwrite/deletion preference labels, closes it and returns to history. It uses
+Parikshan's public selectors and runs with an English locale.
 `SyncTypeFilterE2ETest` selects `Internal` through the history filter menu and
 returns the filter to `All`. These journeys use the packaged application and
 public UI semantics. These initial journeys do not cover toggle interactions or Internal history
