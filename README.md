@@ -456,6 +456,49 @@ preferences. Do not enable JUnit parallel execution within this class: the
 application has one active UI session. For a narrow iteration only, set
 `LSYNC_MATRIX_SCENARIO=04_file_modificati`; leave it unset in the complete gate.
 
+#### Desktop in the background on macOS
+
+Keep the application window open behind the active application. Minimizing it
+lowers Compose's lifecycle to `CREATED`, which suspends the screen's
+`collectAsStateWithLifecycle` collectors. Lack of focus alone permits `STARTED`.
+
+Parikshan 0.0.12 forces `parikshan.background=true` in its Desktop launch command
+and uses that flag to enable **always-on-top**. For this version, use the existing
+focus-prevention setting separately, and configure AWT as a macOS UI element:
+
+```bash
+matrix_namespace="lsync-matrix-desktop-$(uuidgen)"
+env -u LSYNC_MATRIX_SCENARIO \
+  ORG_GRADLE_PROJECT_localStoragePath="$matrix_namespace" \
+  JAVA_TOOL_OPTIONS='-Duser.language=en -Duser.country=US -Dparikshan.background=true -Dparikshan.desktop.focus=false -Dapple.awt.takeFocusOnShow=false -Dapple.awt.UIElement=true' \
+  _JAVA_OPTIONS='-Dparikshan.background=false' \
+  ./gradlew :shared:e2eTest --targets=desktop \
+    --tests=com.tecknobit.lsync.e2e.SyncMatrixE2ETest \
+    -PlocalStoragePath="$matrix_namespace" -Pandroid.useAndroidX=true \
+    -Pkotlin.daemon.jvmargs=-Xmx3072m -Dorg.gradle.jvmargs=-Xmx3072m \
+    -Pbackground=true --no-daemon --console=plain --stacktrace
+```
+
+`_JAVA_OPTIONS` takes precedence over the child JVM's command-line properties
+on the tested Azul/OpenJDK 21 runtime. The effective `parikshan.background=false`
+disables the runner's always-on-top policy; `parikshan.desktop.focus=false` and
+`apple.awt.UIElement=true` keep the app from activating in front. Scope these
+environment variables to this Desktop command, including its relaunches. No
+application code, library artifact, test assertion, retry or delay is changed.
+For a narrow iteration, replace `-u LSYNC_MATRIX_SCENARIO` with
+`LSYNC_MATRIX_SCENARIO=01_file_nuovi`. Other operating systems/JVM implementations
+have not been validated with this configuration.
+
+Local validation on 2026-11-20: the new-file tracer passed **4/4**, followed by
+the complete Desktop matrix at **64/64** (zero failures, skips or aborts;
+8m 13s including the build). Native window observations at roughly 100 ms
+intervals recorded all 67 application launches behind the active application,
+at normal window level. All 128 synchronization/history clicks occurred at
+`STARTED`; no `ON_RESUME` was logged. This validates the configuration on this
+host, without proving what lowered the lifecycle in the earlier failing run.
+Logs, XML, window observations and exact commands are retained under the ignored
+`shared/build/desktop-background-diagnosis/` directory.
+
 Collect `shared/build/test-results/e2eTest/**/*.xml` as JUnit results and
 `shared/build/reports/tests/e2eTest/` plus `shared/build/parikshan/` as diagnostic
 artifacts, including on failure. These generated files are not committed.
