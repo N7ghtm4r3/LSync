@@ -427,8 +427,13 @@ identified by that invocation's unique folder paths. The original source bytes
 and directory structure must remain unchanged. The equal-size/equal-time case
 sets and checks timestamps again after mobile staging. A class readiness check
 runs before dependent cases: a failed prerequisite is a failing JUnit container,
-not a green or skipped matrix. Android currently fails folder selection with
-`Sync failed`; Web lacks the new-sync UI and usable filesystem staging. Their
+not a green or skipped matrix. Android can select populated folders with
+Parikshan 0.0.12, but a one-file readiness copy fails with `Sync failed`:
+the runner's `ParikshanFileProvider` does not implement document creation, so
+`DocumentsContract.createDocument` receives a null result. This was reproduced
+on 2026-11-20 after verifying the staged source bytes through the provider.
+The ten Android UI journeys passed in that run; the 64 matrix cases did not run.
+Web lacks the new-sync UI and usable filesystem staging. Their
 matrix executions remain blocked, and their storage adapters require readiness
 work after these prerequisites are available. No application or dependency fix
 is included here.

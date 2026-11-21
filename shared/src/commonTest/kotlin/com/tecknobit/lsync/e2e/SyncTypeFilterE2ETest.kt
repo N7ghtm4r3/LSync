@@ -2,6 +2,7 @@ package com.tecknobit.lsync.e2e
 
 import io.github.aryapreetam.parikshan.e2eTest
 import io.github.aryapreetam.parikshan.protocol.Selector
+import io.github.aryapreetam.parikshan.protocol.last
 import kotlin.test.Test
 
 class SyncTypeFilterE2ETest {
@@ -14,7 +15,8 @@ class SyncTypeFilterE2ETest {
         assertVisible(Selector.Text("Internal"))
         assertVisible(Selector.Text("All"))
 
-        click(Selector.Text("Internal"))
+        // Android ranks exact text matches by area: the menu label follows the smaller badge/icon.
+        click(if (targetPlatform == "android") Selector.Text("Internal").last() else Selector.Text("Internal"))
 
         assertNotVisible(Selector.Text("Source"))
         assertNotVisible(Selector.Text("Destination"))

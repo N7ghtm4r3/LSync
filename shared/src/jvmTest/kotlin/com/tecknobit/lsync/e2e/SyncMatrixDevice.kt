@@ -25,7 +25,7 @@ internal fun matrixDevice(): SyncMatrixDevice {
     return when (val target = System.getProperty("parikshan.target")) {
         "desktop" -> DesktopMatrixDevice()
         "ios" -> IosMatrixDevice()
-        "android" -> error("Android matrix fixture adapter is not ready: populated directory staging, preference setup and device readback must be verified after picker readiness passes")
+        "android" -> error("Android matrix fixture adapter is blocked: Parikshan 0.0.12's picker provider cannot create destination documents; writable picker readiness is required before preference setup and device readback")
         "wasm", "web" -> error("Web matrix fixture adapter is not ready: browser filesystem staging and preference setup require driver support")
         else -> error("Unsupported matrix target: $target")
     }
