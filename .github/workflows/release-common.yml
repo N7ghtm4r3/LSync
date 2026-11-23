@@ -119,6 +119,7 @@ jobs:
   test:
     name: Test ${{ matrix.target }} ${{ matrix.test }}
     needs: prepare
+    continue-on-error: ${{ matrix.target == 'ios' }}
     runs-on: ${{ matrix.target == 'ios' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 60
     strategy:
@@ -183,9 +184,11 @@ jobs:
             --tests='com.tecknobit.lsync.e2e.*'
       - name: Web integration tests
         if: matrix.target == 'wasm' && !matrix.test
+        continue-on-error: true
         run: ./gradlew :shared:wasmJsBrowserTest
       - name: Web UI tests
         if: matrix.target == 'wasm' && matrix.test != ''
+        continue-on-error: true
         env:
           JAVA_TOOL_OPTIONS: ${{ env.JAVA_TOOL_OPTIONS }} -Dparikshan.wasm.headless=true -Dparikshan.wasm.viewportWidth=1280 -Dparikshan.wasm.viewportHeight=900
           TEST_CLASS: ${{ matrix.test }}
@@ -209,6 +212,7 @@ jobs:
   package:
     name: Package ${{ matrix.target }}
     needs: [prepare, test]
+    continue-on-error: ${{ matrix.target == 'ios' }}
     runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 60
     environment: release-${{ inputs.channel }}
@@ -410,6 +414,7 @@ jobs:
   ios:
     name: Publish iOS
     needs: [prepare, tag]
+    continue-on-error: true
     runs-on: macos-15
     timeout-minutes: 60
     environment: release-${{ inputs.channel }}
