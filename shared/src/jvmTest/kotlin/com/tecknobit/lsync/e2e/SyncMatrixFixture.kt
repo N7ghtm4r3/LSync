@@ -18,6 +18,8 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
     val destination = root.resolve("${root.name}-destination")
     val selectedSource = device.selectedFolder(source)
     val selectedDestination = device.selectedFolder(destination)
+    val sourcePath = device.selectedPath(selectedSource)
+    val destinationPath = device.selectedPath(selectedDestination)
 
     init {
         try {
@@ -47,21 +49,25 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
     }
 
     fun assertFiles() {
+        device.refreshFolder(selectedSource)
+        device.refreshFolder(selectedDestination)
         assertTree(selectedSource, case.source)
         assertTree(selectedDestination, case.expected)
     }
 
     fun completeStaging() {
+        device.completeStaging(source, selectedSource)
+        device.completeStaging(destination, selectedDestination)
         // Mobile picker staging copies bytes; establish the requested timestamps on those copies.
         if (case.sameModifiedTime) {
             listOf(selectedSource to case.source, selectedDestination to case.destination).forEach { (folder, tree) ->
                 tree.files.keys.forEach { path ->
-                    val file = folder.resolve(path)
-                    check(file.setLastModified(1_700_000_000_000L))
-                    assertEquals(1_700_000_000_000L, file.lastModified())
+                    device.setModifiedTime(folder, path, 1_700_000_000_000L)
                 }
             }
         }
+        device.refreshFolder(selectedSource)
+        device.refreshFolder(selectedDestination)
         assertTree(selectedSource, case.source)
         assertTree(selectedDestination, case.destination)
     }
@@ -118,8 +124,8 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
             JOIN SyncDiff diff ON diff.id = sync.diff
             WHERE source.folder = ? AND destination.folder = ?
         """.trimIndent()).use { query ->
-            query.setString(1, selectedSource.path)
-            query.setString(2, selectedDestination.path)
+            query.setString(1, sourcePath)
+            query.setString(2, destinationPath)
             query.executeQuery().use resultSet@{ result ->
                 if (!result.next()) return@resultSet null
                 assertEquals("INTERNAL", result.getString("type"))
@@ -137,7 +143,9 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
 
     override fun close() {
         try {
-            if (device.database().exists()) cleanHistory()
+            device.withDatabase(write = true) { file ->
+                if (file.exists()) DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use(::cleanHistory)
+            }
         } finally {
             try {
                 device.close()
@@ -147,13 +155,13 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
         }
     }
 
-    private fun cleanHistory() = database { connection ->
+    private fun cleanHistory(connection: Connection) {
         connection.createStatement().use { it.execute("PRAGMA foreign_keys = ON") }
         connection.autoCommit = false
         try {
             val ids = connection.prepareStatement("SELECT DISTINCT syncId FROM SyncDevice WHERE folder = ? OR folder = ?").use { query ->
-                query.setString(1, selectedSource.path)
-                query.setString(2, selectedDestination.path)
+                query.setString(1, sourcePath)
+                query.setString(2, destinationPath)
                 query.executeQuery().use { result -> buildList { while (result.next()) add(result.getString(1)) } }
             }
             ids.forEach { id ->
@@ -170,9 +178,9 @@ internal class SyncMatrixFixture(private val case: SyncMatrixCase) : AutoCloseab
         }
     }
 
-    private fun <T> database(block: (Connection) -> T): T {
-        check(device.database().exists()) { "The relaunched app has not created its database" }
-        return DriverManager.getConnection("jdbc:sqlite:${device.database().absolutePath}").use(block)
+    private fun <T> database(block: (Connection) -> T): T = device.withDatabase { file ->
+        check(file.exists()) { "The relaunched app has not created its database" }
+        DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use(block)
     }
 
     private fun ByteArray.digest() = MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }

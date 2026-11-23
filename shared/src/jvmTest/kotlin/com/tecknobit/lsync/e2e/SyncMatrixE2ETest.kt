@@ -33,8 +33,8 @@ class SyncMatrixE2ETest {
             val cardLabel = fixture.assertSavedResult()
             click(Selector.Auto(cardLabel).first())
             assertVisible(Selector.Text("Devices"))
-            assertVisible(Selector.Text(fixture.selectedSource.path))
-            assertVisible(Selector.Text(fixture.selectedDestination.path))
+            assertVisible(Selector.Text(fixture.sourcePath))
+            assertVisible(Selector.Text(fixture.destinationPath))
 
         }
         println("MATRIX_VERIFIED $case")
@@ -46,7 +46,7 @@ class SyncMatrixE2ETest {
         @Timeout(120)
         fun verifyTargetReadiness() = e2eTest(config = lSyncE2EConfig) {
             val target = System.getProperty("parikshan.target")
-            if (target == "android" || target == "wasm" || target == "web") {
+            if (target == "wasm" || target == "web") {
                 // Keep the real missing UI/picker prerequisite red; do not execute dependent cases.
                 openNewSynchronization()
                 try {
@@ -77,7 +77,7 @@ class SyncMatrixE2ETest {
         @JvmStatic
         @Timeout(120)
         fun restoreRunningApplication() {
-            if (System.getProperty("parikshan.target") in setOf("desktop", "ios")) {
+            if (System.getProperty("parikshan.target") in setOf("desktop", "ios", "android")) {
                 e2eTest(config = lSyncE2EConfig) { relaunchApp() }
             }
         }
