@@ -118,7 +118,7 @@ See the native [Build Output API](https://vercel.com/docs/build-output-api),
 
 ## Activation configuration
 
-Create environments `release-staging` and `release-prod`, with deployment branch
+Create environments `staging` and `prod`, with deployment branch
 rules matching `develop` and `main` respectively. Protect the source branches and
 workflow changes; only trusted reviewed code should reach these branches.
 
