@@ -1,0 +1,25 @@
+project:
+  name: LSync
+  description: Multiplatform file synchronization
+  authors: [N7ghtm4r3]
+  links:
+    homepage: https://github.com/N7ghtm4r3/LSync
+release:
+  github:
+    owner: N7ghtm4r3
+    name: LSync
+    skipTag: true
+    prerelease:
+      pattern: '.*-rc\.[0-9]+'
+    overwrite: false
+    update:
+      enabled: true
+      sections: [TITLE, BODY, ASSETS]
+    changelog:
+      formatted: ALWAYS
+      preset: conventional-commits
+files:
+  globs:
+    - pattern: 'packages/package-linux/*.deb'
+    - pattern: 'packages/package-windows/*.msi'
+    - pattern: 'packages/package-macos/*.dmg'

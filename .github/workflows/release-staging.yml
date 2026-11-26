@@ -1,0 +1,14 @@
+name: Release staging
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  release:
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/release-common.yml
+    with:
+      channel: staging
+    secrets: inherit
