@@ -41,6 +41,19 @@ and the explicitly non-blocking iOS/Web checks are retained.
 Web integration tests and the four Web UI classes have separate matrix jobs and
 report artifacts. GitHub owns their scheduling and failure collection; there is
 no shell loop or report copying. Each Web job builds on its own hosted runner.
+
+The test matrix passes `localStoragePath=lsync-matrix-<run-id>-<attempt>` through
+Gradle's project-property environment variable, matching the fixture's isolated
+storage requirement. The Android test job removes only the hosted Ubuntu image's
+unused .NET (`/usr/share/dotnet`) and Haskell (`/usr/local/.ghcup`) toolchains,
+logs disk space before and after cleanup, and requires at least 16 GiB free on
+the home filesystem before emulator setup. This is a preflight budget for SDK
+downloads, the AVD userdata partition and Gradle; actual peak usage still needs
+hosted validation. Android SDK/NDK and Java stay installed. A runner below the
+budget fails immediately with a storage error. Cleanup paths follow the runner
+image's [.NET installer](https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/scripts/build/install-dotnetcore-sdk.sh)
+and [Haskell installer](https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/scripts/build/install-haskell.sh).
+
 The native dry run checks JReleaser configuration and artifacts; it cannot
 guarantee that subsequent store uploads or the Vercel deploy will succeed or
 roll them back.
@@ -207,6 +220,18 @@ cases, including legacy workflow history, reset workflow counters, pagination,
 and API failures. These checks use no signing credentials and do not run Gradle,
 upload packages, or start a GitHub workflow. The composite introduces no new
 credential or storage boundary; existing remote-protection assumptions remain.
+
+The runner-prerequisite fix passes workflow lint and Bash syntax checks. A real
+`:shared:generateBuildKonfig` invocation with the workflow's project-property
+environment variable generates the expected `lsync-matrix-<run-id>-<attempt>`
+value. Eight disposable shell cases exercise the storage step below, at and
+above its budget, plus cleanup and disk-query failures; cleanup and disk reports
+are intercepted, so they do not measure reclaimed space on a hosted runner.
+A parsed workflow comparison confirms all other steps, gates and permissions
+are unchanged. Emulator boot and the complete platform suites require a fresh
+hosted run; no new GitHub run or publication was started for these checks.
+The cleanup uses fixed paths on the ephemeral Android runner, accepts no
+repository-derived deletion path, and adds no credential or artifact transfer.
 
 The Vercel change passes workflow lint, Bash syntax and JSON validation. A parsed
 workflow comparison confirms that every non-Web job and all four parallel
