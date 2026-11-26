@@ -1,8 +1,12 @@
 name: Release staging
 on:
-  workflow_call:
+  push:
+    branches: [develop]
 permissions:
   contents: read
+concurrency:
+  group: lsync-release
+  queue: max
 jobs:
   release:
     permissions:

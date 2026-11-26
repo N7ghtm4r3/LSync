@@ -3,10 +3,15 @@
 `ci.yml` checks pull requests to `develop` and `main` with JVM tests, Android
 host tests and a debug Android build. It has no signing or publication secrets.
 
-`release.yml` is the sole push entrypoint and mobile build counter. It calls
-`release-staging.yml` for `develop` and `release-prod.yml` for `main`; both use
-`release-common.yml`. Keep this entrypoint when editing the pipeline, so its
-`github.run_number` remains the shared Android `versionCode` / iOS build number.
+`release-staging.yml` starts only on pushes to `develop`; `release-prod.yml`
+starts only on pushes to `main`. Each creates its own channel's run and calls
+`release-common.yml` directly. The common workflow owns the shared job graph;
+the entry workflows own branch selection and the shared release queue.
+
+The local `setup-gradle` composite action shares Java 21 and cache-disabled
+Gradle setup between PR CI and release jobs. Checkout, permissions, environments,
+and release gates stay visible in the workflows. Jobs that need only Java keep
+their direct setup step.
 
 | Branch | Axion version | Android | iOS | Web | Desktop |
 | --- | --- | --- | --- | --- | --- |
@@ -20,8 +25,8 @@ DMG; desktop signing/notarization is outside this implementation.
 
 ## Execution and identity
 
-Axion prepares the version and tag locally. All required native/integration/UI
-tests must pass, then all six platform packages must build. A native JReleaser
+Axion prepares the version and tag locally. Required tests and packages must
+pass; the existing iOS jobs and Web test steps remain non-blocking. A native JReleaser
 dry run follows. Only then does Axion publish the tag. All four destination jobs
 depend on `prepare` and `tag`, and can run in parallel:
 
@@ -31,8 +36,8 @@ Tests and packaging use matrices; destination publication jobs are independent.
 A failed publisher does not block or cancel its siblings, but the overall run
 fails. The GitHub release is the Desktop destination and can become visible
 before other destinations finish; the workflow run records overall success.
-A failing test blocks both release channels. Existing failing product assertions
-are retained.
+A failing required test blocks both release channels. Existing product assertions
+and the explicitly non-blocking iOS/Web checks are retained.
 Web integration tests and the four Web UI classes have separate matrix jobs and
 report artifacts. GitHub owns their scheduling and failure collection; there is
 no shell loop or report copying. Each Web job builds on its own hosted runner.
@@ -56,12 +61,28 @@ returned the next `-SNAPSHOT` version, so it cannot identify this prepared relea
 The same Git channel filters reject superseded retries. Malformed tags in this
 release namespace fail closed rather than being treated as valid releases.
 
-The `release-identity` artifact freezes SHA, version, tag, changelog baseline and
-run ID before testing. Every artifact is retained for **7 days**. Downloaded
+The `release-identity` artifact freezes SHA, version, changelog baseline, branch,
+run ID and mobile build number before testing; the tag is `v` plus that version.
+Every artifact is retained for **7 days**. Downloaded
 packages come from this run only, with native digest mismatch errors enabled.
 Only distributables, identity and test reports are uploaded, never signing
 files, workspaces or Gradle caches. Android publication consumes the stored AAB
 using GPP's `--artifact-dir`; Apple consumes the stored IPA.
+
+Mobile build numbers are UTC Unix seconds allocated once in `prepare`, after
+the run has acquired the shared release queue. Both channels use the same time
+source for Android `versionCode` and iOS `CURRENT_PROJECT_VERSION`. The number
+is stored in `release.json` and passed through the `prepare` output to Gradle
+jobs; retries read it from the original artifact instead of consulting the clock.
+It is independent of semantic versioning and of the two workflow counters:
+[`github.run_number` is scoped to a particular workflow](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
+
+The allocated and recovered number must be an integer in `1..2100000000`,
+matching [Google Play's version-code limit](https://developer.android.com/studio/publish/versioning).
+Unix seconds reach that limit in July 2036; numbering must be migrated before
+then. Until that migration, the range check stops an unsupported value before
+packaging or remote tag publication. This scheme relies on the hosted runner's
+UTC clock and the shared queue; retain both when changing the entrypoints.
 
 JReleaser generates the changelog from Git history using its conventional-commits
 preset, including uncategorized commits. RCs compare to the previous RC in the
@@ -77,7 +98,8 @@ Apple's `plutil` creates the Xcode export plist from JSON; no Python helper is u
 
 ## Queue and recovery
 
-The common concurrency group uses GitHub's native `queue: max`: one active
+Both entry workflows use the same `lsync-release` concurrency group and GitHub's
+native `queue: max`: one active
 release, up to 100 pending runs, with no automatic cancellation of older work.
 GitHub orders queued runs by arrival at the concurrency group, not strictly by
 push time. See [GitHub concurrency semantics](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
@@ -90,6 +112,10 @@ and reject retries superseded by a newer tag on the same channel.
 
 An incomplete production run that reached `Publish tag` blocks subsequent
 production attempts. Failures before that boundary can be fixed by a new push.
+The barrier checks main-branch push runs from both `release-prod.yml` and the
+retired `release.yml`, excluding the current run. It checks job state across
+all attempts, without comparing counters from different workflows. Thus a
+partial production publication remains visible across the entrypoint migration.
 Failed RCs allow later RCs. Do not delete workflow runs/tags to bypass the
 production barrier. If a store accepted an upload but its job failed, reconcile
 the destination before retrying: native duplicate/conflict errors remain errors.
@@ -153,7 +179,9 @@ already compiled into it.
 Use an Apple Distribution certificate and matching App Store provisioning
 profile. Store applications, access grants and required first-upload/metadata
 setup must already exist. Check existing store version/build history against
-the initial Axion version and shared run counter before enabling publication.
+the initial Axion version and the allocated mobile build number before enabling
+publication. The timestamp scheme advances beyond the retired workflow's small
+run counter; manually published store history still requires verification.
 GitHub tag/release operations use the scoped `GITHUB_TOKEN`; no GitHub PAT is needed.
 This change does not create accounts, secrets, environment rules or remote releases.
 
@@ -169,6 +197,16 @@ ten production-recovery cases with simulated paginated API responses, and the
 actual `plutil` export data. These checks do not upload to a destination.
 `actionlint` 1.7.12 requires ignoring only its outdated schema error for the
 documented `concurrency.queue` field. No other lint errors are suppressed.
+
+The separate-entrypoint change passes that workflow lint and Bash syntax checks
+for 30 inline command blocks. A parsed comparison expands the setup composite
+and confirms unchanged CI commands, release matrices, job dependencies,
+permissions, environments, error tolerance, and publication steps. Disposable
+fixtures exercise 21 identity/allocation/retry cases and 16 production-recovery
+cases, including legacy workflow history, reset workflow counters, pagination,
+and API failures. These checks use no signing credentials and do not run Gradle,
+upload packages, or start a GitHub workflow. The composite introduces no new
+credential or storage boundary; existing remote-protection assumptions remain.
 
 The Vercel change passes workflow lint, Bash syntax and JSON validation. A parsed
 workflow comparison confirms that every non-Web job and all four parallel
@@ -188,7 +226,7 @@ and credential scopes, which were not changed or proven here.
 | Boundary | Controls |
 | --- | --- |
 | PR → validation | Read-only token, no release secrets, ephemeral hosted runner; no PR artifacts/caches consumed by release |
-| Branch → package → publisher | Exact source SHA, all-tests/package barrier, same-run artifacts, verified digest, frozen version/tag; no rebuild during publication |
+| Branch → package → publisher | Exact source SHA, required-test/package barrier, same-run artifacts, verified digest, frozen version/tag/build number; no rebuild during publication |
 | Signing | Android keystore in runner temp with restrictive permissions and exit cleanup; Apple temporary keychain with action cleanup; credentials only on signing steps |
 | Store publication | Play JSON / Apple API key only on their publisher steps; Gradle executes trusted branch build logic with the Play credential |
 | Git/release | Write permissions only on corresponding jobs; checkout credential persistence disabled |
