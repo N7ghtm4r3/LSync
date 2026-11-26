@@ -407,6 +407,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `VscodeCodiconsSyncIgnored` the lazily cached vector icon representing skipped files
+ */
 val VscodeCodiconsSyncIgnored: ImageVector
     get() {
         if (_VscodeCodiconsSyncIgnored != null) return _VscodeCodiconsSyncIgnored!!
@@ -478,4 +481,7 @@ val VscodeCodiconsSyncIgnored: ImageVector
         return _VscodeCodiconsSyncIgnored!!
     }
 
+/**
+ * `_VscodeCodiconsSyncIgnored` the cached [VscodeCodiconsSyncIgnored] vector initialized on first access
+ */
 private var _VscodeCodiconsSyncIgnored: ImageVector? = null

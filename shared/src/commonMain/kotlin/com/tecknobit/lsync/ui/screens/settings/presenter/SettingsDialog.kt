@@ -59,6 +59,14 @@ import zed.rainxch.rikkaui.foundation.LocalTextStyle
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 // TODO: WHEN AVAILABLE THINK TO MIGRATE TO EquinoxSheet
+/**
+ * Dialog used to select the application language, theme, and synchronization preferences
+ *
+ * Preference changes are applied immediately through the local user. Closing the dialog does not discard
+ * those changes
+ *
+ * @param show The visibility state, set to `false` when the dialog is dismissed
+ */
 @Composable
 fun SettingsDialog(
     show: MutableState<Boolean>,
@@ -114,6 +122,9 @@ fun SettingsDialog(
     }
 }
 
+/**
+ * Section used to display the application language setting
+ */
 @Composable
 private fun SessionSection() {
     Section(
@@ -125,6 +136,9 @@ private fun SessionSection() {
     }
 }
 
+/**
+ * Subsection used to select and persist the local application language
+ */
 @Composable
 private fun LanguageSubsection() {
     Subsection(
@@ -143,6 +157,9 @@ private fun LanguageSubsection() {
     }
 }
 
+/**
+ * Section used to display application appearance settings
+ */
 @Composable
 private fun AppearanceSection() {
     Section(
@@ -154,6 +171,9 @@ private fun AppearanceSection() {
     }
 }
 
+/**
+ * Subsection used to select and apply the local application theme
+ */
 @Composable
 private fun ThemeSubsection() {
     Subsection(
@@ -170,6 +190,9 @@ private fun ThemeSubsection() {
     }
 }
 
+/**
+ * Section used to display controls for overwriting destination files and removing stale files
+ */
 @Composable
 private fun SyncSection() {
     Section(
@@ -183,6 +206,9 @@ private fun SyncSection() {
     }
 }
 
+/**
+ * Option used to update and persist whether existing destination files may be overwritten
+ */
 @Composable
 private fun OverwriteFilesOption() {
     ToggleOption(
@@ -197,6 +223,9 @@ private fun OverwriteFilesOption() {
     )
 }
 
+/**
+ * Option used to update and persist whether stale destination files may be removed
+ */
 @Composable
 private fun DeleteFilesOption() {
     ToggleOption(
@@ -211,6 +240,17 @@ private fun DeleteFilesOption() {
     )
 }
 
+/**
+ * Component used to display a described preference with a toggle
+ *
+ * The initial value is remembered across recompositions and saved-state restoration. User changes update
+ * the displayed value before invoking the callback
+ *
+ * @param title The resource used for the preference title
+ * @param description The resource used for the preference description
+ * @param initialToggleValue Whether the toggle is initially enabled
+ * @param onToggle The callback invoked with the new enabled state
+ */
 @Composable
 private fun ToggleOption(
     title: StringResource,

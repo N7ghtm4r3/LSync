@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Package` the lazily cached vector icon representing file-size statistics
+ */
 val Package: ImageVector
     get() {
         if (_Package != null) {
@@ -81,5 +84,8 @@ val Package: ImageVector
         return _Package!!
     }
 
+/**
+ * `_Package` the cached [Package] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _Package: ImageVector? = null

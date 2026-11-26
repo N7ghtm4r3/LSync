@@ -20,6 +20,13 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import kotlin.time.Instant
 
+/**
+ * Component used to display a synchronization device, role, and relative record time
+ *
+ * @param modifier The modifier to apply to the component
+ * @param lSyncHistoryRecord The synchronization history record to display
+ * @param onClick The optional callback associated with activation of the history card
+ */
 @Composable
 fun LSyncHistoryRecordCard(
     modifier: Modifier = Modifier,

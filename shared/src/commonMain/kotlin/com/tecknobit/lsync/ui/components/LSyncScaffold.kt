@@ -23,6 +23,14 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * Custom [Scaffold] used to display the screen title, navigation action, settings dialog, and content
+ *
+ * @param title The resource used for the screen title
+ * @param canGoBack Whether to display the back-navigation action
+ * @param onNavBack The callback invoked by the back action, defaulting to the application back-stack pop
+ * @param content The screen content receiving the scaffold padding values
+ */
 @Composable
 fun LSyncScaffold(
     title: StringResource,

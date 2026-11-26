@@ -20,6 +20,12 @@ import lsync.shared.generated.resources.removed_files
 import lsync.shared.generated.resources.total_files
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 
+/**
+ * Section used to display the total file changes and the added, removed, and overwritten file counts
+ *
+ * @param modifier The modifier to apply to the component
+ * @param diff The synchronization file-change counts to display
+ */
 @Composable
 fun SyncDiff(
     modifier: Modifier = Modifier,

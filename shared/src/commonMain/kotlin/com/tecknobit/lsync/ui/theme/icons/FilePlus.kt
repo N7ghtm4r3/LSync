@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FilePlus` the lazily cached vector icon representing added file
+ */
 val FilePlus: ImageVector
     get() {
         if (_FilePlus != null) {
@@ -80,5 +83,8 @@ val FilePlus: ImageVector
         return _FilePlus!!
     }
 
+/**
+ * `_FilePlus` the cached [FilePlus] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _FilePlus: ImageVector? = null

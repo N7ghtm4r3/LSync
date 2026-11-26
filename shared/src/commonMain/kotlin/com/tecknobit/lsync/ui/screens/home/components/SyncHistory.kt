@@ -31,6 +31,17 @@ import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.historic_lsync_query
 import org.jetbrains.compose.resources.stringResource
 
+/**
+ * Section used to display synchronization history with search, role and time filters, and an add action
+ *
+ * @param modifier The modifier to apply to the component
+ * @param historyRecords The pagination state supplying synchronization history
+ * @param onSearch The callback invoked after the search query debounce elapses
+ * @param onTypeSelected The callback invoked when a synchronization role is selected
+ * @param onTimeRangeSelected The callback invoked when a history time window is selected
+ * @param onLSyncSelected The callback invoked when a synchronization record is selected
+ * @param onSyncAdd The callback associated with the platform add-synchronization action
+ */
 @Composable
 fun SyncHistory(
     modifier: Modifier = Modifier,
@@ -79,12 +90,26 @@ fun SyncHistory(
     }
 }
 
+/**
+ * Component used to provide the platform action for creating a synchronization
+ *
+ * @param modifier The modifier to apply to the component
+ * @param onSyncAdd The callback associated with the add-synchronization action
+ */
 @Composable
 internal expect fun NewSyncButton(
     modifier: Modifier = Modifier,
     onSyncAdd: () -> Unit
 )
 
+/**
+ * Section used to display the debounced device-name search and history filter menus
+ *
+ * @param modifier The modifier to apply to the component
+ * @param onSearch The callback invoked after the search query debounce elapses
+ * @param onTypeSelected The callback invoked when a synchronization role is selected
+ * @param onTimeRangeSelected The callback invoked when a history time window is selected
+ */
 @Composable
 private fun FiltersRow(
     modifier: Modifier = Modifier,

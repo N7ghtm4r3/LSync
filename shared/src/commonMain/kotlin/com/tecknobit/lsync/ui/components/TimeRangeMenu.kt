@@ -18,6 +18,12 @@ import zed.rainxch.rikkaui.components.ui.dropdown.DropdownMenuItem
 import zed.rainxch.rikkaui.components.ui.fab.Fab
 import zed.rainxch.rikkaui.components.ui.fab.FabSize
 
+/**
+ * Component used to select the rolling time window applied to history filtering
+ *
+ * @param modifier The modifier to apply to the component
+ * @param onSelected The callback invoked when a time window is selected
+ */
 @Composable
 fun TimeRangeMenu(
     modifier: Modifier = Modifier,

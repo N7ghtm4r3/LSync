@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Globe` the lazily cached vector icon representing web device
+ */
 val Globe: ImageVector
     get() {
         if (_Globe != null) return _Globe!!
@@ -117,4 +120,7 @@ val Globe: ImageVector
         return _Globe!!
     }
 
+/**
+ * `_Globe` the cached [Globe] vector initialized on first access
+ */
 private var _Globe: ImageVector? = null

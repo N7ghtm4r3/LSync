@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Bolt` the cached vector icon used for the session settings section
+ */
 val Bolt: ImageVector
     get() {
         if (_Bolt != null) {
@@ -65,5 +68,8 @@ val Bolt: ImageVector
         return _Bolt!!
     }
 
+/**
+ * `_Bolt` the lazily initialized backing vector for [Bolt]
+ */
 @Suppress("ObjectPropertyName")
 private var _Bolt: ImageVector? = null

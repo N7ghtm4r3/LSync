@@ -12,6 +12,23 @@ import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.parent
 import io.github.vinceglb.filekit.path
 
+/**
+ * Method used to synchronize files and directories on native and desktop platforms
+ *
+ * Existing files are overwritten only when [overwrite] is enabled. Conflicting destination entries are
+ * preserved, and content copied beside them uses a name derived from the destination path hash
+ *
+ * The known destination parent is retained during recursive traversal so alternate copies remain in
+ * the correct destination container
+ *
+ * @param source The source entry to synchronize recursively
+ * @param destination The destination entry receiving the synchronized content
+ * @param overwrite Whether existing destination files may be replaced
+ * @param onDirectoryProcessed The optional callback marking processed directories and preserved entries
+ * @param onFileAdded The optional callback invoked after a file is added to the destination
+ * @param onFileSkipped The callback reporting a skipped file at its resolved destination path
+ * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+ */
 internal actual suspend fun handleSync(
     source: PlatformFile,
     destination: PlatformFile,
@@ -31,6 +48,23 @@ internal actual suspend fun handleSync(
     onFileOverwritten = onFileOverwritten
 )
 
+/**
+ * Method used to synchronize an entry while retaining its known destination parent
+ *
+ * Conflicting entries remain in place. Alternate destinations are derived within [destinationParent],
+ * and recursive calls retain the resolved destination directory as the parent of its children
+ *
+ * @param source The source entry to synchronize recursively
+ * @param destination The destination entry receiving the synchronized content
+ * @param destinationParent The known destination container, required to resolve file/directory conflicts
+ * @param overwrite Whether existing destination files may be replaced
+ * @param onDirectoryProcessed The optional callback marking processed directories and preserved entries
+ * @param onFileAdded The optional callback invoked after a file is added to the destination
+ * @param onFileSkipped The callback reporting a skipped file at its resolved destination path
+ * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+ *
+ * @throws IllegalArgumentException If a file/directory conflict requires an unavailable destination parent
+ */
 private suspend fun handleSync(
     source: PlatformFile,
     destination: PlatformFile,
@@ -120,6 +154,19 @@ private suspend fun handleSync(
     }
 }
 
+/**
+ * Method used to copy a file to the alternate destination path produced by [asUniqueNamedFile]
+ *
+ * The alternate path is derived within the known destination parent
+ *
+ * @receiver The source file to copy
+ * @param destination The destination entry from which the alternate copy path is derived
+ * @param destinationParent The known destination container required for the alternate copy
+ * @param onFileCopied The callback invoked after a successful copy with whether the alternate path existed
+ *     before copying and the derived destination entry
+ *
+ * @throws IllegalArgumentException If the destination parent is unavailable
+ */
 internal suspend fun PlatformFile.copyWithUniqueName(
     destination: PlatformFile,
     destinationParent: PlatformFile?,
@@ -137,6 +184,19 @@ internal suspend fun PlatformFile.copyWithUniqueName(
     onFileCopied(overwritten, uniqueNameFile)
 }
 
+/**
+ * Method used to derive a repeatable alternate destination path for a conflicting entry
+ *
+ * The full entry name is suffixed with a hyphen and the hash of its path. The known destination parent
+ * is required as the container. The resulting path is not checked for existence
+ *
+ * @receiver The destination entry whose name and path determine the alternate path
+ * @param parent The known destination container required for the alternate path
+ *
+ * @return the derived destination entry as [PlatformFile]
+ *
+ * @throws IllegalArgumentException If the destination parent is unavailable
+ */
 internal fun PlatformFile.asUniqueNamedFile(
     parent: PlatformFile?
 ): PlatformFile {
@@ -147,6 +207,11 @@ internal fun PlatformFile.asUniqueNamedFile(
     return container / "${this.name}-${this.path.hashCode()}"
 }
 
+/**
+ * Method used to delete a stale destination file on native and desktop platforms
+ *
+ * @param file The destination entry to delete recursively
+ */
 internal actual suspend fun handleStaleFileDeletion(
     file: PlatformFile
 ) {

@@ -207,6 +207,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `MaterialIconsArrowBackIos` the lazily cached vector icon representing back-navigation arrow
+ */
 val MaterialIconsArrowBackIos: ImageVector
     get() {
         if (_MaterialIconsArrowBackIos != null) return _MaterialIconsArrowBackIos!!
@@ -243,4 +246,7 @@ val MaterialIconsArrowBackIos: ImageVector
         return _MaterialIconsArrowBackIos!!
     }
 
+/**
+ * `_MaterialIconsArrowBackIos` the cached [MaterialIconsArrowBackIos] vector initialized on first access
+ */
 private var _MaterialIconsArrowBackIos: ImageVector? = null

@@ -37,10 +37,21 @@ import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.syncs
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * The [HomeScreen] displays synchronization history and allows filtering, detail selection, and navigation to
+ * a new synchronization
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxScreen
+ */
 class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
     viewModel = HomeScreenViewModel()
 ) {
 
+    /**
+     * The adaptive history and detail content displayed in the home screen
+     */
     @Composable
     @LayoutCoordinator
     override fun ArrangeScreenContent() {
@@ -133,6 +144,12 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         }
     }
 
+    /**
+     * Method used to select the pane arrangement for the current window size
+     *
+     * @return the directive allowing two horizontal panes on expanded windows and one otherwise as
+     *     [PaneScaffoldDirective]
+     */
     @Composable
     private fun resolveScaffoldDirective(): PaneScaffoldDirective {
         val scaffoldDirective = calculatePaneScaffoldDirective(
@@ -148,12 +165,25 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         )
     }
 
+    /**
+     * Method used to check whether the history list pane is hidden
+     *
+     * @receiver The navigator controlling the history and detail panes
+     *
+     * @return whether the list pane is not expanded as [Boolean]
+     */
     private fun ThreePaneScaffoldNavigator<Any>.isListPaneHidden(): Boolean {
         val listPane = scaffoldValue[ListDetailPaneScaffoldRole.List]
 
         return listPane != PaneAdaptedValue.Expanded
     }
 
+    /**
+     * Method used to resolve the detail pane background for the current window size
+     *
+     * @return the surface color for medium or expanded windows, or the background color for compact windows,
+     *     as [Color]
+     */
     @Composable
     private fun resolveSecondPanelBackground(): Color {
         val colors = RikkaTheme.colors
@@ -165,6 +195,9 @@ class HomeScreen : EquinoxScreen<HomeScreenViewModel>(
         )
     }
 
+    /**
+     * Method used to provide the screen state-collection hook
+     */
     @Composable
     override fun CollectStates() {
     }

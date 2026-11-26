@@ -55,6 +55,12 @@ import zed.rainxch.rikkaui.components.ui.text.Text
 import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * Section used to display source and destination device details in an adaptive timeline
+ *
+ * @param modifier The modifier to apply to the component
+ * @param lSync The synchronization providing the source and destination devices
+ */
 @Composable
 @LayoutCoordinator
 fun SyncDevices(
@@ -92,6 +98,12 @@ fun SyncDevices(
     }
 }
 
+/**
+ * Section used to display synchronization devices in a horizontal timeline
+ *
+ * @param modifier The modifier to apply to the component
+ * @param devices The source and destination device entries to display in order
+ */
 @Composable
 private fun HorizontalSyncDevices(
     modifier: Modifier = Modifier,
@@ -131,6 +143,12 @@ private fun HorizontalSyncDevices(
     }
 }
 
+/**
+ * Section used to display synchronization devices in a vertical timeline
+ *
+ * @param modifier The modifier to apply to the component
+ * @param devices The source and destination device entries to display in order
+ */
 @Composable
 private fun VerticalSyncDevices(
     modifier: Modifier = Modifier,
@@ -153,6 +171,16 @@ private fun VerticalSyncDevices(
     }
 }
 
+/**
+ * Method used to create a timeline entry key from the device name and list position
+ *
+ * The position distinguishes source and destination entries with the same device name
+ *
+ * @param index The position of the device in the timeline list
+ * @param device The device whose name contributes to the key
+ *
+ * @return the device name followed by its list position as [String]
+ */
 @Returner
 private fun resolveSyncDeviceKey(
     index: Int,
@@ -161,6 +189,13 @@ private fun resolveSyncDeviceKey(
     return device.deviceName + index
 }
 
+/**
+ * Component used to display a device name, platform, synchronization direction, folder path, and open action
+ *
+ * @param modifier The modifier to apply to the component
+ * @param position The timeline position used to distinguish the source entry from the destination
+ * @param device The device details to display
+ */
 @Composable
 private fun DeviceDetail(
     modifier: Modifier = Modifier,
@@ -271,6 +306,13 @@ private fun DeviceDetail(
     }
 }
 
+/**
+ * Method used to resolve spacing between source and destination device cards
+ *
+ * @param isSource Whether the card represents the source entry
+ *
+ * @return the horizontal or vertical card spacing for the current window size as [PaddingValues]
+ */
 @Composable
 private fun resolvePaddingValues(
     isSource: Boolean

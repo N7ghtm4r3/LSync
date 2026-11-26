@@ -16,6 +16,15 @@ import com.tecknobit.lsync.ui.theme.LSyncThemeBridge
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * Component used to display an informative icon within an accent-colored container
+ *
+ * @param modifier The modifier to apply to the component
+ * @param accent The accent preset used by the icon container
+ * @param imageVector The vector icon to display
+ * @param infoText The descriptive text supplied to the informative icon
+ * @param iconSize The size of the displayed icon
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LSyncInformativeIcon(

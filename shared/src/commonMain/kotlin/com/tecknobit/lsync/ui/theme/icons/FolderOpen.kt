@@ -6,6 +6,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `FolderOpen` the lazily cached vector icon representing open folder
+ */
 val FolderOpen: ImageVector
     get() {
         if (_FolderOpen != null) {
@@ -61,5 +64,8 @@ val FolderOpen: ImageVector
         return _FolderOpen!!
     }
 
+/**
+ * `_FolderOpen` the cached [FolderOpen] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _FolderOpen: ImageVector? = null

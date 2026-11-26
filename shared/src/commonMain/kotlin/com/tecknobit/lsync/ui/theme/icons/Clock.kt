@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Clock` the lazily cached vector icon representing clock
+ */
 val Clock: ImageVector
     get() {
         if (_Clock != null) return _Clock!!
@@ -71,4 +74,7 @@ val Clock: ImageVector
         return _Clock!!
     }
 
+/**
+ * `_Clock` the cached [Clock] vector initialized on first access
+ */
 private var _Clock: ImageVector? = null

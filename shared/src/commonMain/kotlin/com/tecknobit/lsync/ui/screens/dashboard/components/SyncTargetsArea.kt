@@ -47,6 +47,21 @@ import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.components.ui.fab.Fab
 import zed.rainxch.rikkaui.components.ui.fab.FabSize
 
+/**
+ * Section used to arrange source and destination selectors with an availability-aware synchronization action
+ *
+ * The layout is horizontal on expanded or medium-width compact-height windows and vertical otherwise.
+ * Synchronization state is supplied through [LocalDashboardScreen]
+ *
+ * @param modifier The modifier to apply to the component
+ * @param paddingValues The scaffold padding used to position the selectors
+ * @param initialSourceTarget The source folder used to initialize the retained selection
+ * @param initialDestinationTarget The destination folder used to initialize the retained selection
+ * @param onSourceTargetSelected The callback invoked after the source folder selection changes
+ * @param onDestinationTargetSelected The callback invoked after the destination folder selection changes
+ * @param onSync The callback invoked with the source and destination folders when synchronization is
+ *     requested
+ */
 @Composable
 @LayoutCoordinator
 fun SyncTargetsArea(
@@ -117,6 +132,17 @@ fun SyncTargetsArea(
     )
 }
 
+/**
+ * Method used to check whether synchronization can be requested for the selected folders
+ *
+ * The action is available when both selections are present and unequal, and the state is neither loading,
+ * synchronizing, nor completed
+ *
+ * @param sourceTarget The source folder selection state
+ * @param destinationTarget The destination folder selection state
+ *
+ * @return whether the synchronization action is available as [Boolean]
+ */
 @Composable
 // TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 private fun canBeSync(
@@ -136,6 +162,20 @@ private fun canBeSync(
     return !isSyncing && !isLoading && !isCompleted && areTargetsSelected && areTargetsDifferent
 }
 
+/**
+ * Section used to display the source selector, synchronization action, and destination selector in a
+ * horizontal layout
+ *
+ * @param modifier The modifier to apply to the component
+ * @param paddingValues The scaffold padding used to position the selectors
+ * @param sourceTarget The mutable source folder selection
+ * @param destinationTarget The mutable destination folder selection
+ * @param syncAvailable Whether the synchronization action is enabled
+ * @param onSourceTargetSelected The callback invoked after the source folder selection changes
+ * @param onDestinationTargetSelected The callback invoked after the destination folder selection changes
+ * @param onSync The callback invoked with the source and destination folders when synchronization is
+ *     requested
+ */
 @Composable
 @ResponsiveClassComponent(classes = [EXPANDED_CONTENT, COMPACT_EXPANDED_CONTENT])
 private fun HorizontalSyncTargetsArea(
@@ -210,6 +250,20 @@ private fun HorizontalSyncTargetsArea(
     }
 }
 
+/**
+ * Section used to display the source selector, synchronization action, and destination selector in a vertical
+ * layout
+ *
+ * @param modifier The modifier to apply to the component
+ * @param paddingValues The scaffold padding used to position the selectors
+ * @param sourceTarget The mutable source folder selection
+ * @param destinationTarget The mutable destination folder selection
+ * @param syncAvailable Whether the synchronization action is enabled
+ * @param onSourceTargetSelected The callback invoked after the source folder selection changes
+ * @param onDestinationTargetSelected The callback invoked after the destination folder selection changes
+ * @param onSync The callback invoked with the source and destination folders when synchronization is
+ *     requested
+ */
 @Composable
 @ResponsiveClassComponent(classes = [MEDIUM_CONTENT, COMPACT_CONTENT])
 private fun VerticalSyncTargetsArea(
@@ -284,6 +338,13 @@ private fun VerticalSyncTargetsArea(
     }
 }
 
+/**
+ * Component used to request synchronization and rotate its icon while processing is active
+ *
+ * @param size The size preset applied to the synchronization action
+ * @param syncAvailable Whether the action accepts synchronization requests
+ * @param onSync The callback invoked when the enabled synchronization action is clicked
+ */
 @Composable
 private fun SyncIndicator(
     size: FabSize = FabSize.Default,

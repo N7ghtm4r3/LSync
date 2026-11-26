@@ -20,6 +20,15 @@ import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaAccentPreset
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
+/**
+ * Component used to display a numeric synchronization statistic using its decimal string form
+ *
+ * @param modifier The modifier to apply to the component
+ * @param accent The accent preset applied to the statistic card
+ * @param icon The icon representing the statistic
+ * @param title The resource used for the statistic title
+ * @param value The numeric statistic to display
+ */
 @Composable
 fun LSyncStat(
     modifier: Modifier = Modifier,
@@ -37,6 +46,15 @@ fun LSyncStat(
     )
 }
 
+/**
+ * Component used to display a formatted synchronization statistic in a titled card
+ *
+ * @param modifier The modifier to apply to the component
+ * @param accent The accent preset applied to the statistic card
+ * @param icon The icon representing the statistic
+ * @param title The resource used for the statistic title
+ * @param value The formatted statistic text to display
+ */
 @Composable
 fun LSyncStat(
     modifier: Modifier = Modifier,

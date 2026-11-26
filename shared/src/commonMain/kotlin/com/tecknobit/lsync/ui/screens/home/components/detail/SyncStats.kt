@@ -19,6 +19,12 @@ import lsync.shared.generated.resources.size
 import nl.jacobras.humanreadable.HumanReadable
 import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Section used to display synchronization duration, source size, and skipped-file count
+ *
+ * @param modifier The modifier to apply to the component
+ * @param stats The synchronization statistics to display
+ */
 @Composable
 fun SyncStats(
     modifier: Modifier = Modifier,

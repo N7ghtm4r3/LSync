@@ -72,6 +72,24 @@ import zed.rainxch.rikkaui.components.ui.text.TextVariant
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 import kotlin.time.Duration.Companion.seconds
 
+/**
+ * Component used to select a synchronization folder and display the statistics associated with its role
+ *
+ * Directory-picker cancellation preserves the selection. The selected-folder content receives synchronization
+ * state through [LocalDashboardScreen]
+ *
+ * @param modifier The modifier to apply to the component
+ * @param syncType The source or destination role represented by the selector
+ * @param title The title displayed before a folder is selected
+ * @param initialSelectedTarget The folder used to initialize the retained selection, or `null` for an empty
+ *     selection
+ * @param unselectedTargetLightResource The illustration displayed for an empty selection in the light theme
+ * @param unselectedTargetDarkResource The illustration displayed for an empty selection in the dark theme
+ * @param unselectedTargetResourceSize The size applied to the empty-selection illustration
+ * @param onTargetSelected The callback invoked after the picker returns a selected folder
+ *
+ * @throws IllegalStateException when a selected target is rendered for [SyncType.ALL]
+ */
 @Composable
 // TODO: TO ANNOTATE WITH DEDICATED PROVIDER ANNOTATION
 fun SyncTargetSelector(
@@ -121,6 +139,15 @@ fun SyncTargetSelector(
     }
 }
 
+/**
+ * Section used to display the selected source or destination folder
+ *
+ * @param syncType The source or destination role represented by the selected folder
+ * @param target The selected synchronization folder
+ * @param launcher The directory-picker launcher used to change the selection
+ *
+ * @throws IllegalStateException if [syncType] is neither [SyncType.SOURCE] nor [SyncType.DESTINATION]
+ */
 @Composable
 private fun SelectedContent(
     syncType: SyncType,
@@ -146,6 +173,13 @@ private fun SelectedContent(
     }
 }
 
+/**
+ * Section used to display source loading, file count, size, and estimated synchronization time
+ *
+ * @param modifier The modifier to apply to the component
+ * @param target The selected source folder
+ * @param onClick The callback invoked to change the source selection when synchronization is inactive
+ */
 @Composable
 private fun FromSelectedTarget(
     modifier: Modifier = Modifier,
@@ -217,6 +251,13 @@ private fun FromSelectedTarget(
     }
 }
 
+/**
+ * Section used to display destination progress and processed file counts
+ *
+ * @param modifier The modifier to apply to the component
+ * @param target The selected destination folder
+ * @param onClick The callback invoked to change the destination selection when synchronization is inactive
+ */
 @Composable
 private fun ToSelectedTarget(
     modifier: Modifier = Modifier,
@@ -304,6 +345,11 @@ private fun ToSelectedTarget(
     }
 }
 
+/**
+ * Component used to indicate that the selected source contents are being analyzed
+ *
+ * @param modifier The modifier to apply to the component
+ */
 @Composable
 private fun LoadingTargetContent(
     modifier: Modifier = Modifier,
@@ -313,6 +359,15 @@ private fun LoadingTargetContent(
     )
 }
 
+/**
+ * Component used to display a selected folder header and its synchronization information
+ *
+ * @param modifier The modifier to apply to the component
+ * @param enabled Whether folder selection can be changed by clicking the card
+ * @param onClick The callback invoked when an enabled card is clicked
+ * @param target The folder whose name is displayed
+ * @param infoContent The synchronization information displayed below the folder header
+ */
 @Composable
 private fun SelectedTargetCard(
     modifier: Modifier = Modifier,
@@ -354,6 +409,16 @@ private fun SelectedTargetCard(
     }
 }
 
+/**
+ * Component used to prompt folder selection with a themed illustration and title
+ *
+ * @param modifier The modifier to apply to the component
+ * @param title The selection prompt to display
+ * @param lightResource The illustration displayed in the light theme
+ * @param darkResource The illustration displayed in the dark theme
+ * @param size The size applied to the illustration
+ * @param onClick The callback invoked when the selection card is clicked
+ */
 @Composable
 private fun UnselectedTarget(
     modifier: Modifier = Modifier,
@@ -382,6 +447,14 @@ private fun UnselectedTarget(
     }
 }
 
+/**
+ * Component used to provide the shared interactive card for synchronization folder selectors
+ *
+ * @param modifier The modifier to apply to the component
+ * @param enabled Whether the card accepts click actions
+ * @param onClick The callback invoked when an enabled card is clicked
+ * @param content The selector content displayed within the card
+ */
 @Composable
 private fun SelectorWrapper(
     modifier: Modifier = Modifier,

@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `IconRotateClockwise2` the lazily cached vector icon representing processed files
+ */
 val IconRotateClockwise2: ImageVector
     get() {
         if (_IconRotateClockwise2 != null) {
@@ -82,5 +85,8 @@ val IconRotateClockwise2: ImageVector
         return _IconRotateClockwise2!!
     }
 
+/**
+ * `_IconRotateClockwise2` the cached [IconRotateClockwise2] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _IconRotateClockwise2: ImageVector? = null

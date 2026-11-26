@@ -20,7 +20,9 @@ import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.rikkaui.foundation.RikkaTheme
 
 /**
- * The custom progress indicator visible when the first page of the items requested has been loading
+ * Component used to display a circular indicator and loading label while the first page is requested
+ *
+ * @param modifier The modifier to apply to the component
  */
 @Composable
 fun FirstPageProgressIndicator(
@@ -51,7 +53,9 @@ fun FirstPageProgressIndicator(
 }
 
 /**
- * The custom progress indicator visible when a new page of items has been requested
+ * Component used to display a linear indicator while another page is requested
+ *
+ * @param modifier The modifier to apply to the component
  */
 @Composable
 @NonRestartableComposable

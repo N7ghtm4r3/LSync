@@ -22,10 +22,20 @@ import io.github.vinceglb.filekit.PlatformFile
 import lsync.shared.generated.resources.Res
 import lsync.shared.generated.resources.new_sync
 
+/**
+ * The [DashboardScreen] displays folder selectors, synchronization progress, and the resulting status
+ *
+ * @author N7ghtm4r3 - Tecknobit
+ *
+ * @see EquinoxScreen
+ */
 class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
     viewModel = DashboardScreenViewModel()
 ) {
 
+    /**
+     * The dashboard content used to select synchronization folders and display progress or completion status
+     */
     @Composable
     override fun ArrangeScreenContent() {
         val syncingState by viewModel.syncingState.collectAsStateWithLifecycle()
@@ -82,6 +92,9 @@ class DashboardScreen : EquinoxScreen<DashboardScreenViewModel>(
         }
     }
 
+    /**
+     * Method used to provide the screen state-collection hook
+     */
     @Composable
     override fun CollectStates() {
     }

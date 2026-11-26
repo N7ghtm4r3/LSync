@@ -34,6 +34,13 @@ import zed.rainxch.rikkaui.components.ui.button.Button
 import zed.rainxch.rikkaui.components.ui.button.ButtonVariant
 import zed.rainxch.rikkaui.components.ui.text.Text
 
+/**
+ * Section used to display a successful or failed synchronization outcome with its action
+ *
+ * @param modifier The modifier to apply to the component
+ * @param viewModel The support viewmodel used by the retry action
+ * @param status The outcome to display; the pending status displays no outcome content
+ */
 @Composable
 fun SyncStatus(
     modifier: Modifier = Modifier,
@@ -62,6 +69,11 @@ fun SyncStatus(
     }
 }
 
+/**
+ * The success content used to confirm synchronization and return through application navigation
+ *
+ * @param modifier The modifier to apply to the component
+ */
 @Composable
 @EmptyStateComponent
 private fun SyncCompletedSuccessfully(
@@ -84,6 +96,12 @@ private fun SyncCompletedSuccessfully(
     )
 }
 
+/**
+ * The failure content used to reset synchronization state through the retry action
+ *
+ * @param modifier The modifier to apply to the component
+ * @param viewModel The support viewmodel receiving the retry action
+ */
 @Composable
 @EmptyStateComponent
 private fun SyncFailed(
@@ -115,6 +133,16 @@ private fun SyncFailed(
     )
 }
 
+/**
+ * Component used to display a themed synchronization outcome illustration, title, and action
+ *
+ * @param modifier The modifier to apply to the component
+ * @param size The size applied to the outcome illustration
+ * @param lightResource The illustration displayed in the light theme
+ * @param darkResource The illustration displayed in the dark theme
+ * @param titleRes The resource used for the outcome title
+ * @param action The action content displayed below the outcome
+ */
 @Composable
 @Implementation
 @EmptyStateComponent

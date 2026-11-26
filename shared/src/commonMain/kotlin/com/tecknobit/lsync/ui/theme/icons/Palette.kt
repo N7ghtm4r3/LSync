@@ -8,6 +8,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
+/**
+ * `Palette` the lazily cached vector icon representing appearance settings
+ */
 val Palette: ImageVector
     get() {
         if (_Palette != null) {
@@ -105,5 +108,8 @@ val Palette: ImageVector
         return _Palette!!
     }
 
+/**
+ * `_Palette` the cached [Palette] vector initialized on first access
+ */
 @Suppress("ObjectPropertyName")
 private var _Palette: ImageVector? = null
