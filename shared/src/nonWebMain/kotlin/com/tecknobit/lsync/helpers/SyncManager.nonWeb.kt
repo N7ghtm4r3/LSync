@@ -11,11 +11,30 @@ import io.github.vinceglb.filekit.list
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.parent
 import io.github.vinceglb.filekit.path
-import io.github.vinceglb.filekit.walk
 
 internal actual suspend fun handleSync(
     source: PlatformFile,
     destination: PlatformFile,
+    overwrite: Boolean,
+    onDirectoryProcessed: ((PlatformFile) -> Unit)?,
+    onFileAdded: ((PlatformFile) -> Unit)?,
+    onFileSkipped: (PlatformFile) -> Unit,
+    onFileOverwritten: ((PlatformFile) -> Unit)?
+) = handleSync(
+    source = source,
+    destination = destination,
+    destinationParent = destination.parent(),
+    overwrite = overwrite,
+    onDirectoryProcessed = onDirectoryProcessed,
+    onFileAdded = onFileAdded,
+    onFileSkipped = onFileSkipped,
+    onFileOverwritten = onFileOverwritten
+)
+
+private suspend fun handleSync(
+    source: PlatformFile,
+    destination: PlatformFile,
+    destinationParent: PlatformFile?,
     overwrite: Boolean,
     onDirectoryProcessed: ((PlatformFile) -> Unit)?,
     onFileAdded: ((PlatformFile) -> Unit)?,
@@ -28,7 +47,10 @@ internal actual suspend fun handleSync(
             destination.preserveAsOriginal {
                 onDirectoryProcessed?.invoke(destination)
             }
-            destinationTarget = destination.asUniqueNamedFile()
+
+            destinationTarget = destination.asUniqueNamedFile(
+                parent = destinationParent
+            )
         }
 
         destinationTarget.createDirectories()
@@ -39,6 +61,7 @@ internal actual suspend fun handleSync(
             handleSync(
                 source = file,
                 destination = destinationTarget / file.name,
+                destinationParent = destinationTarget,
                 onDirectoryProcessed = onDirectoryProcessed,
                 overwrite = overwrite,
                 onFileAdded = onFileAdded,
@@ -63,6 +86,7 @@ internal actual suspend fun handleSync(
 
                     source.copyWithUniqueName(
                         destination = destination,
+                        destinationParent = destinationParent,
                         onFileCopied = { isOverwritten, uniqueFile ->
                             if(isOverwritten)
                                 onFileOverwritten?.invoke(uniqueFile)
@@ -84,8 +108,11 @@ internal actual suspend fun handleSync(
                     onDirectoryProcessed?.invoke(file)
                 }
 
-                if(destination.isDirectory())
-                    destinationTarget = destination.asUniqueNamedFile()
+                if(destination.isDirectory()) {
+                    destinationTarget = destination.asUniqueNamedFile(
+                        parent = destinationParent
+                    )
+                }
 
                 onFileSkipped.invoke(destinationTarget)
             }
@@ -95,10 +122,13 @@ internal actual suspend fun handleSync(
 
 internal suspend fun PlatformFile.copyWithUniqueName(
     destination: PlatformFile,
+    destinationParent: PlatformFile?,
     onFileCopied: ((Boolean, PlatformFile) -> Unit),
 ) {
-    val uniqueNameFile = destination.asUniqueNamedFile()
-    var overwritten = uniqueNameFile.exists()
+    val uniqueNameFile = destination.asUniqueNamedFile(
+        parent = destinationParent
+    )
+    val overwritten = uniqueNameFile.exists()
 
     this.copyTo(
         destination = uniqueNameFile
@@ -107,8 +137,12 @@ internal suspend fun PlatformFile.copyWithUniqueName(
     onFileCopied(overwritten, uniqueNameFile)
 }
 
-internal fun PlatformFile.asUniqueNamedFile(): PlatformFile {
-    val container = this.parent() ?: this
+internal fun PlatformFile.asUniqueNamedFile(
+    parent: PlatformFile?
+): PlatformFile {
+    val container = requireNotNull(parent) {
+        "A destination parent is required to resolve a file/directory conflict"
+    }
 
     return container / "${this.name}-${this.path.hashCode()}"
 }
