@@ -158,6 +158,7 @@ abstract class PreviousSyncsIntegrationScenarios {
             }.map { it.id }.toSet()
             assertEquals(records.size, expectedIds.size)
             val selected = LSyncRepository.retrieveLSync(expectedIds.first())
+            val expectedPreviousIds = expectedIds - selected.id
 
             val pages = (0..1).map { page ->
                 LSyncRepository.retrievePreviousSyncs(
@@ -167,11 +168,11 @@ abstract class PreviousSyncsIntegrationScenarios {
             }
             assertEquals(pageSize, pages.first().dataSize)
             assertTrue(!pages.first().isLastPage)
-            assertEquals(2, pages.last().dataSize)
+            assertEquals(1, pages.last().dataSize)
             assertTrue(pages.last().isLastPage)
             val previous = pages.flatMap { it.data }
-            assertEquals(expectedIds, previous.map { it.id }.toSet())
-            assertEquals(expectedIds.size, previous.size)
+            assertEquals(expectedPreviousIds, previous.map { it.id }.toSet())
+            assertEquals(expectedPreviousIds.size, previous.size)
             assertTrue(previous.all {
                 it.type == SyncType.INTERNAL && it.sourceDevice.deviceName == localName &&
                     it.destinationDevice.deviceName == localName
