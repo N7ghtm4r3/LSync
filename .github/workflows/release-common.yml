@@ -224,6 +224,8 @@ jobs:
           path: |
             shared/build/reports/tests/
             shared/build/test-results/
+            shared/build/reports/androidTests/
+            shared/build/outputs/androidTest-results/
           retention-days: 7
 
   package:

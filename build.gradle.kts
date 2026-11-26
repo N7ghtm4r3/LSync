@@ -15,6 +15,8 @@ plugins {
 }
 
 scmVersion {
+    // Release workflows already check out the full Git history.
+    unshallowRepoOnCI.set(false)
     tag {
         prefix.set("v")
         versionSeparator.set("")
