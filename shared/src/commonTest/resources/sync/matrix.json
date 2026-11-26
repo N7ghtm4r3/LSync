@@ -1,0 +1,1723 @@
+{
+  "version": 1,
+  "contents": {
+    "new": {
+      "text": "Synthetic revision two\n"
+    },
+    "old": {
+      "text": "Synthetic revision one\n"
+    },
+    "markdown": {
+      "text": "# Synthetic document\n"
+    },
+    "stable": {
+      "text": "Unchanged synthetic content\n"
+    },
+    "empty": {
+      "text": ""
+    },
+    "sameSizeNew": {
+      "text": "AAAAAAAAAA"
+    },
+    "sameSizeOld": {
+      "text": "BBBBBBBBBB"
+    },
+    "binary": {
+      "hex": "00017f80ff000d0a"
+    },
+    "binaryOld": {
+      "hex": "ffff80007f010a0d"
+    },
+    "large": {
+      "text": "0123456789ABCDEF",
+      "repeat": 262144
+    },
+    "largeOld": {
+      "text": "FEDCBA9876543210",
+      "repeat": 262144
+    }
+  },
+  "scenarios": [
+    {
+      "id": "01_file_nuovi",
+      "source": {
+        "files": {
+          "new.txt": "new",
+          "second.md": "markdown"
+        }
+      },
+      "destination": {
+        "files": {}
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new.txt": "new",
+              "second.md": "markdown"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new.txt": "new",
+              "second.md": "markdown"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new.txt": "new",
+              "second.md": "markdown"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new.txt": "new",
+              "second.md": "markdown"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "02_file_solo_destinazione",
+      "source": {
+        "files": {}
+      },
+      "destination": {
+        "files": {
+          "obsolete.txt": "old",
+          "old/child.txt": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "obsolete.txt": "old",
+              "old/child.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "obsolete.txt": "old",
+              "old/child.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 3,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {}
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 3,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "03_file_identici",
+      "source": {
+        "files": {
+          "stable.txt": "stable",
+          "nested/payload.bin": "binary"
+        }
+      },
+      "destination": {
+        "files": {
+          "stable.txt": "stable",
+          "nested/payload.bin": "binary"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "stable.txt": "stable",
+              "nested/payload.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "stable.txt": "stable",
+              "nested/payload.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "stable.txt": "stable",
+              "nested/payload.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "stable.txt": "stable",
+              "nested/payload.bin": "binary"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "04_file_modificati",
+      "source": {
+        "files": {
+          "report.txt": "new",
+          "nested/settings.txt": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          "report.txt": "old",
+          "nested/settings.txt": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "report.txt": "old",
+              "nested/settings.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "report.txt": "new",
+              "nested/settings.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "report.txt": "old",
+              "nested/settings.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "report.txt": "new",
+              "nested/settings.txt": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "05_stessa_dimensione_e_data",
+      "source": {
+        "files": {
+          "same.txt": "sameSizeNew"
+        }
+      },
+      "destination": {
+        "files": {
+          "same.txt": "sameSizeOld"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "same.txt": "sameSizeOld"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "same.txt": "sameSizeNew"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "same.txt": "sameSizeOld"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "same.txt": "sameSizeNew"
+            }
+          }
+        }
+      ],
+      "sameModifiedTime": true
+    },
+    {
+      "id": "06_sottocartelle",
+      "source": {
+        "files": {
+          "root.txt": "new",
+          "one/common.txt": "new",
+          "one/new.txt": "new",
+          "one/two/deep.txt": "new",
+          "other/added.txt": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          "root.txt": "old",
+          "one/common.txt": "old",
+          "one/obsolete.txt": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 3,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "root.txt": "old",
+              "one/common.txt": "old",
+              "one/new.txt": "new",
+              "one/two/deep.txt": "new",
+              "other/added.txt": "new",
+              "one/obsolete.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 3,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "root.txt": "new",
+              "one/common.txt": "new",
+              "one/obsolete.txt": "old",
+              "one/new.txt": "new",
+              "one/two/deep.txt": "new",
+              "other/added.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 3,
+            "removed": 1,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "root.txt": "old",
+              "one/common.txt": "old",
+              "one/new.txt": "new",
+              "one/two/deep.txt": "new",
+              "other/added.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 3,
+            "removed": 1,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "root.txt": "new",
+              "one/common.txt": "new",
+              "one/new.txt": "new",
+              "one/two/deep.txt": "new",
+              "other/added.txt": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "07_file_vuoti",
+      "source": {
+        "files": {
+          "new-empty.txt": "empty",
+          "changed.txt": "empty",
+          "stable-empty.txt": "empty"
+        }
+      },
+      "destination": {
+        "files": {
+          "changed.txt": "old",
+          "stable-empty.txt": "empty"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "new-empty.txt": "empty",
+              "changed.txt": "old",
+              "stable-empty.txt": "empty"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-empty.txt": "empty",
+              "changed.txt": "empty",
+              "stable-empty.txt": "empty"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 2
+          },
+          "destination": {
+            "files": {
+              "new-empty.txt": "empty",
+              "changed.txt": "old",
+              "stable-empty.txt": "empty"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 2,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-empty.txt": "empty",
+              "changed.txt": "empty",
+              "stable-empty.txt": "empty"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "08_cartelle_vuote",
+      "source": {
+        "files": {},
+        "directories": [
+          "empty",
+          "nested/child"
+        ]
+      },
+      "destination": {
+        "files": {},
+        "directories": [
+          "obsolete/nested"
+        ]
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {},
+            "directories": [
+              "empty",
+              "nested/child",
+              "obsolete/nested"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {},
+            "directories": [
+              "empty",
+              "nested/child",
+              "obsolete/nested"
+            ]
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 2,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {},
+            "directories": [
+              "empty",
+              "nested/child"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 2,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {},
+            "directories": [
+              "empty",
+              "nested/child"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "09_nomi_speciali",
+      "source": {
+        "files": {
+          "report with spaces.txt": "new",
+          "caffè-東京.txt": "new",
+          "dati ü/αβ.txt": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          "caffè-東京.txt": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "report with spaces.txt": "new",
+              "caffè-東京.txt": "old",
+              "dati ü/αβ.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "report with spaces.txt": "new",
+              "caffè-東京.txt": "new",
+              "dati ü/αβ.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "report with spaces.txt": "new",
+              "caffè-東京.txt": "old",
+              "dati ü/αβ.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "report with spaces.txt": "new",
+              "caffè-東京.txt": "new",
+              "dati ü/αβ.txt": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "10_file_nascosti",
+      "source": {
+        "files": {
+          ".settings": "new",
+          ".hidden/note.txt": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          ".settings": "old",
+          ".stale": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              ".settings": "old",
+              ".hidden/note.txt": "new",
+              ".stale": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              ".settings": "new",
+              ".stale": "old",
+              ".hidden/note.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 1,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              ".settings": "old",
+              ".hidden/note.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 1,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              ".settings": "new",
+              ".hidden/note.txt": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "11_file_binari",
+      "source": {
+        "files": {
+          "payload.bin": "binary",
+          "new.bin": "binary"
+        }
+      },
+      "destination": {
+        "files": {
+          "payload.bin": "binaryOld"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "payload.bin": "binaryOld",
+              "new.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "payload.bin": "binary",
+              "new.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "payload.bin": "binaryOld",
+              "new.bin": "binary"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "payload.bin": "binary",
+              "new.bin": "binary"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "12_molti_file",
+      "source": {
+        "files": {
+          "batch/file-000.txt": "new",
+          "batch/file-001.txt": "new",
+          "batch/file-002.txt": "new",
+          "batch/file-003.txt": "new",
+          "batch/file-004.txt": "new",
+          "batch/file-005.txt": "new",
+          "batch/file-006.txt": "new",
+          "batch/file-007.txt": "new",
+          "batch/file-008.txt": "new",
+          "batch/file-009.txt": "new",
+          "batch/file-010.txt": "new",
+          "batch/file-011.txt": "new",
+          "batch/file-012.txt": "new",
+          "batch/file-013.txt": "new",
+          "batch/file-014.txt": "new",
+          "batch/file-015.txt": "new",
+          "batch/file-016.txt": "new",
+          "batch/file-017.txt": "new",
+          "batch/file-018.txt": "new",
+          "batch/file-019.txt": "new",
+          "batch/file-020.txt": "new",
+          "batch/file-021.txt": "new",
+          "batch/file-022.txt": "new",
+          "batch/file-023.txt": "new",
+          "batch/file-024.txt": "new",
+          "batch/file-025.txt": "new",
+          "batch/file-026.txt": "new",
+          "batch/file-027.txt": "new",
+          "batch/file-028.txt": "new",
+          "batch/file-029.txt": "new",
+          "batch/file-030.txt": "new",
+          "batch/file-031.txt": "new",
+          "batch/file-032.txt": "new",
+          "batch/file-033.txt": "new",
+          "batch/file-034.txt": "new",
+          "batch/file-035.txt": "new",
+          "batch/file-036.txt": "new",
+          "batch/file-037.txt": "new",
+          "batch/file-038.txt": "new",
+          "batch/file-039.txt": "new",
+          "batch/file-040.txt": "new",
+          "batch/file-041.txt": "new",
+          "batch/file-042.txt": "new",
+          "batch/file-043.txt": "new",
+          "batch/file-044.txt": "new",
+          "batch/file-045.txt": "new",
+          "batch/file-046.txt": "new",
+          "batch/file-047.txt": "new",
+          "batch/file-048.txt": "new",
+          "batch/file-049.txt": "new",
+          "batch/file-050.txt": "new",
+          "batch/file-051.txt": "new",
+          "batch/file-052.txt": "new",
+          "batch/file-053.txt": "new",
+          "batch/file-054.txt": "new",
+          "batch/file-055.txt": "new",
+          "batch/file-056.txt": "new",
+          "batch/file-057.txt": "new",
+          "batch/file-058.txt": "new",
+          "batch/file-059.txt": "new",
+          "batch/file-060.txt": "new",
+          "batch/file-061.txt": "new",
+          "batch/file-062.txt": "new",
+          "batch/file-063.txt": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          "batch/file-000.txt": "old",
+          "batch/file-001.txt": "old",
+          "batch/file-002.txt": "old",
+          "batch/file-003.txt": "old",
+          "batch/file-004.txt": "old",
+          "batch/file-005.txt": "old",
+          "batch/file-006.txt": "old",
+          "batch/file-007.txt": "old",
+          "batch/file-008.txt": "old",
+          "batch/file-009.txt": "old",
+          "batch/file-010.txt": "old",
+          "batch/file-011.txt": "old",
+          "batch/file-012.txt": "old",
+          "batch/file-013.txt": "old",
+          "batch/file-014.txt": "old",
+          "batch/file-015.txt": "old",
+          "batch/file-016.txt": "old",
+          "batch/file-017.txt": "old",
+          "batch/file-018.txt": "old",
+          "batch/file-019.txt": "old",
+          "batch/file-020.txt": "old",
+          "batch/file-021.txt": "old",
+          "batch/file-022.txt": "old",
+          "batch/file-023.txt": "old",
+          "batch/file-024.txt": "old",
+          "batch/file-025.txt": "old",
+          "batch/file-026.txt": "old",
+          "batch/file-027.txt": "old",
+          "batch/file-028.txt": "old",
+          "batch/file-029.txt": "old",
+          "batch/file-030.txt": "old",
+          "batch/file-031.txt": "old",
+          "stale.txt": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 32,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 32
+          },
+          "destination": {
+            "files": {
+              "batch/file-000.txt": "old",
+              "batch/file-001.txt": "old",
+              "batch/file-002.txt": "old",
+              "batch/file-003.txt": "old",
+              "batch/file-004.txt": "old",
+              "batch/file-005.txt": "old",
+              "batch/file-006.txt": "old",
+              "batch/file-007.txt": "old",
+              "batch/file-008.txt": "old",
+              "batch/file-009.txt": "old",
+              "batch/file-010.txt": "old",
+              "batch/file-011.txt": "old",
+              "batch/file-012.txt": "old",
+              "batch/file-013.txt": "old",
+              "batch/file-014.txt": "old",
+              "batch/file-015.txt": "old",
+              "batch/file-016.txt": "old",
+              "batch/file-017.txt": "old",
+              "batch/file-018.txt": "old",
+              "batch/file-019.txt": "old",
+              "batch/file-020.txt": "old",
+              "batch/file-021.txt": "old",
+              "batch/file-022.txt": "old",
+              "batch/file-023.txt": "old",
+              "batch/file-024.txt": "old",
+              "batch/file-025.txt": "old",
+              "batch/file-026.txt": "old",
+              "batch/file-027.txt": "old",
+              "batch/file-028.txt": "old",
+              "batch/file-029.txt": "old",
+              "batch/file-030.txt": "old",
+              "batch/file-031.txt": "old",
+              "batch/file-032.txt": "new",
+              "batch/file-033.txt": "new",
+              "batch/file-034.txt": "new",
+              "batch/file-035.txt": "new",
+              "batch/file-036.txt": "new",
+              "batch/file-037.txt": "new",
+              "batch/file-038.txt": "new",
+              "batch/file-039.txt": "new",
+              "batch/file-040.txt": "new",
+              "batch/file-041.txt": "new",
+              "batch/file-042.txt": "new",
+              "batch/file-043.txt": "new",
+              "batch/file-044.txt": "new",
+              "batch/file-045.txt": "new",
+              "batch/file-046.txt": "new",
+              "batch/file-047.txt": "new",
+              "batch/file-048.txt": "new",
+              "batch/file-049.txt": "new",
+              "batch/file-050.txt": "new",
+              "batch/file-051.txt": "new",
+              "batch/file-052.txt": "new",
+              "batch/file-053.txt": "new",
+              "batch/file-054.txt": "new",
+              "batch/file-055.txt": "new",
+              "batch/file-056.txt": "new",
+              "batch/file-057.txt": "new",
+              "batch/file-058.txt": "new",
+              "batch/file-059.txt": "new",
+              "batch/file-060.txt": "new",
+              "batch/file-061.txt": "new",
+              "batch/file-062.txt": "new",
+              "batch/file-063.txt": "new",
+              "stale.txt": "old"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 32,
+            "removed": 0,
+            "overwritten": 32,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "batch/file-000.txt": "new",
+              "batch/file-001.txt": "new",
+              "batch/file-002.txt": "new",
+              "batch/file-003.txt": "new",
+              "batch/file-004.txt": "new",
+              "batch/file-005.txt": "new",
+              "batch/file-006.txt": "new",
+              "batch/file-007.txt": "new",
+              "batch/file-008.txt": "new",
+              "batch/file-009.txt": "new",
+              "batch/file-010.txt": "new",
+              "batch/file-011.txt": "new",
+              "batch/file-012.txt": "new",
+              "batch/file-013.txt": "new",
+              "batch/file-014.txt": "new",
+              "batch/file-015.txt": "new",
+              "batch/file-016.txt": "new",
+              "batch/file-017.txt": "new",
+              "batch/file-018.txt": "new",
+              "batch/file-019.txt": "new",
+              "batch/file-020.txt": "new",
+              "batch/file-021.txt": "new",
+              "batch/file-022.txt": "new",
+              "batch/file-023.txt": "new",
+              "batch/file-024.txt": "new",
+              "batch/file-025.txt": "new",
+              "batch/file-026.txt": "new",
+              "batch/file-027.txt": "new",
+              "batch/file-028.txt": "new",
+              "batch/file-029.txt": "new",
+              "batch/file-030.txt": "new",
+              "batch/file-031.txt": "new",
+              "stale.txt": "old",
+              "batch/file-032.txt": "new",
+              "batch/file-033.txt": "new",
+              "batch/file-034.txt": "new",
+              "batch/file-035.txt": "new",
+              "batch/file-036.txt": "new",
+              "batch/file-037.txt": "new",
+              "batch/file-038.txt": "new",
+              "batch/file-039.txt": "new",
+              "batch/file-040.txt": "new",
+              "batch/file-041.txt": "new",
+              "batch/file-042.txt": "new",
+              "batch/file-043.txt": "new",
+              "batch/file-044.txt": "new",
+              "batch/file-045.txt": "new",
+              "batch/file-046.txt": "new",
+              "batch/file-047.txt": "new",
+              "batch/file-048.txt": "new",
+              "batch/file-049.txt": "new",
+              "batch/file-050.txt": "new",
+              "batch/file-051.txt": "new",
+              "batch/file-052.txt": "new",
+              "batch/file-053.txt": "new",
+              "batch/file-054.txt": "new",
+              "batch/file-055.txt": "new",
+              "batch/file-056.txt": "new",
+              "batch/file-057.txt": "new",
+              "batch/file-058.txt": "new",
+              "batch/file-059.txt": "new",
+              "batch/file-060.txt": "new",
+              "batch/file-061.txt": "new",
+              "batch/file-062.txt": "new",
+              "batch/file-063.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 32,
+            "removed": 1,
+            "overwritten": 0,
+            "ignored": 32
+          },
+          "destination": {
+            "files": {
+              "batch/file-000.txt": "old",
+              "batch/file-001.txt": "old",
+              "batch/file-002.txt": "old",
+              "batch/file-003.txt": "old",
+              "batch/file-004.txt": "old",
+              "batch/file-005.txt": "old",
+              "batch/file-006.txt": "old",
+              "batch/file-007.txt": "old",
+              "batch/file-008.txt": "old",
+              "batch/file-009.txt": "old",
+              "batch/file-010.txt": "old",
+              "batch/file-011.txt": "old",
+              "batch/file-012.txt": "old",
+              "batch/file-013.txt": "old",
+              "batch/file-014.txt": "old",
+              "batch/file-015.txt": "old",
+              "batch/file-016.txt": "old",
+              "batch/file-017.txt": "old",
+              "batch/file-018.txt": "old",
+              "batch/file-019.txt": "old",
+              "batch/file-020.txt": "old",
+              "batch/file-021.txt": "old",
+              "batch/file-022.txt": "old",
+              "batch/file-023.txt": "old",
+              "batch/file-024.txt": "old",
+              "batch/file-025.txt": "old",
+              "batch/file-026.txt": "old",
+              "batch/file-027.txt": "old",
+              "batch/file-028.txt": "old",
+              "batch/file-029.txt": "old",
+              "batch/file-030.txt": "old",
+              "batch/file-031.txt": "old",
+              "batch/file-032.txt": "new",
+              "batch/file-033.txt": "new",
+              "batch/file-034.txt": "new",
+              "batch/file-035.txt": "new",
+              "batch/file-036.txt": "new",
+              "batch/file-037.txt": "new",
+              "batch/file-038.txt": "new",
+              "batch/file-039.txt": "new",
+              "batch/file-040.txt": "new",
+              "batch/file-041.txt": "new",
+              "batch/file-042.txt": "new",
+              "batch/file-043.txt": "new",
+              "batch/file-044.txt": "new",
+              "batch/file-045.txt": "new",
+              "batch/file-046.txt": "new",
+              "batch/file-047.txt": "new",
+              "batch/file-048.txt": "new",
+              "batch/file-049.txt": "new",
+              "batch/file-050.txt": "new",
+              "batch/file-051.txt": "new",
+              "batch/file-052.txt": "new",
+              "batch/file-053.txt": "new",
+              "batch/file-054.txt": "new",
+              "batch/file-055.txt": "new",
+              "batch/file-056.txt": "new",
+              "batch/file-057.txt": "new",
+              "batch/file-058.txt": "new",
+              "batch/file-059.txt": "new",
+              "batch/file-060.txt": "new",
+              "batch/file-061.txt": "new",
+              "batch/file-062.txt": "new",
+              "batch/file-063.txt": "new"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 32,
+            "removed": 1,
+            "overwritten": 32,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "batch/file-000.txt": "new",
+              "batch/file-001.txt": "new",
+              "batch/file-002.txt": "new",
+              "batch/file-003.txt": "new",
+              "batch/file-004.txt": "new",
+              "batch/file-005.txt": "new",
+              "batch/file-006.txt": "new",
+              "batch/file-007.txt": "new",
+              "batch/file-008.txt": "new",
+              "batch/file-009.txt": "new",
+              "batch/file-010.txt": "new",
+              "batch/file-011.txt": "new",
+              "batch/file-012.txt": "new",
+              "batch/file-013.txt": "new",
+              "batch/file-014.txt": "new",
+              "batch/file-015.txt": "new",
+              "batch/file-016.txt": "new",
+              "batch/file-017.txt": "new",
+              "batch/file-018.txt": "new",
+              "batch/file-019.txt": "new",
+              "batch/file-020.txt": "new",
+              "batch/file-021.txt": "new",
+              "batch/file-022.txt": "new",
+              "batch/file-023.txt": "new",
+              "batch/file-024.txt": "new",
+              "batch/file-025.txt": "new",
+              "batch/file-026.txt": "new",
+              "batch/file-027.txt": "new",
+              "batch/file-028.txt": "new",
+              "batch/file-029.txt": "new",
+              "batch/file-030.txt": "new",
+              "batch/file-031.txt": "new",
+              "batch/file-032.txt": "new",
+              "batch/file-033.txt": "new",
+              "batch/file-034.txt": "new",
+              "batch/file-035.txt": "new",
+              "batch/file-036.txt": "new",
+              "batch/file-037.txt": "new",
+              "batch/file-038.txt": "new",
+              "batch/file-039.txt": "new",
+              "batch/file-040.txt": "new",
+              "batch/file-041.txt": "new",
+              "batch/file-042.txt": "new",
+              "batch/file-043.txt": "new",
+              "batch/file-044.txt": "new",
+              "batch/file-045.txt": "new",
+              "batch/file-046.txt": "new",
+              "batch/file-047.txt": "new",
+              "batch/file-048.txt": "new",
+              "batch/file-049.txt": "new",
+              "batch/file-050.txt": "new",
+              "batch/file-051.txt": "new",
+              "batch/file-052.txt": "new",
+              "batch/file-053.txt": "new",
+              "batch/file-054.txt": "new",
+              "batch/file-055.txt": "new",
+              "batch/file-056.txt": "new",
+              "batch/file-057.txt": "new",
+              "batch/file-058.txt": "new",
+              "batch/file-059.txt": "new",
+              "batch/file-060.txt": "new",
+              "batch/file-061.txt": "new",
+              "batch/file-062.txt": "new",
+              "batch/file-063.txt": "new"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "13_file_grande",
+      "source": {
+        "files": {
+          "large.bin": "large"
+        }
+      },
+      "destination": {
+        "files": {
+          "large.bin": "largeOld"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "large.bin": "largeOld"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "large.bin": "large"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "large.bin": "largeOld"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 1,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "large.bin": "large"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "14_file_rinominato",
+      "source": {
+        "files": {
+          "new-name.txt": "stable"
+        }
+      },
+      "destination": {
+        "files": {
+          "old-name.txt": "stable"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-name.txt": "stable",
+              "old-name.txt": "stable"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-name.txt": "stable",
+              "old-name.txt": "stable"
+            }
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 1,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-name.txt": "stable"
+            }
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 1,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "new-name.txt": "stable"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "15_conflitto_file_cartella",
+      "source": {
+        "files": {
+          "entry": "new"
+        }
+      },
+      "destination": {
+        "files": {
+          "entry/original.txt": "old",
+          "entry/nested/child.txt": "old"
+        },
+        "directories": [
+          "entry/empty"
+        ]
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "entry/original.txt": "old",
+              "entry/nested/child.txt": "old"
+            },
+            "directories": [
+              "entry/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry/original.txt": "old",
+              "entry/nested/child.txt": "old",
+              "entry-*": "new"
+            },
+            "directories": [
+              "entry/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 0,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 1
+          },
+          "destination": {
+            "files": {
+              "entry/original.txt": "old",
+              "entry/nested/child.txt": "old"
+            },
+            "directories": [
+              "entry/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 1,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry/original.txt": "old",
+              "entry/nested/child.txt": "old",
+              "entry-*": "new"
+            },
+            "directories": [
+              "entry/empty"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "16_conflitto_cartella_file",
+      "source": {
+        "files": {
+          "entry/new.txt": "new",
+          "entry/nested/child.txt": "new"
+        },
+        "directories": [
+          "entry/empty"
+        ]
+      },
+      "destination": {
+        "files": {
+          "entry": "old"
+        }
+      },
+      "expectations": [
+        {
+          "overwrite": false,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry": "old",
+              "entry-*/new.txt": "new",
+              "entry-*/nested/child.txt": "new"
+            },
+            "directories": [
+              "entry-*/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": false,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry": "old",
+              "entry-*/new.txt": "new",
+              "entry-*/nested/child.txt": "new"
+            },
+            "directories": [
+              "entry-*/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": false,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry": "old",
+              "entry-*/new.txt": "new",
+              "entry-*/nested/child.txt": "new"
+            },
+            "directories": [
+              "entry-*/empty"
+            ]
+          }
+        },
+        {
+          "overwrite": true,
+          "deleteStale": true,
+          "counts": {
+            "added": 2,
+            "removed": 0,
+            "overwritten": 0,
+            "ignored": 0
+          },
+          "destination": {
+            "files": {
+              "entry": "old",
+              "entry-*/new.txt": "new",
+              "entry-*/nested/child.txt": "new"
+            },
+            "directories": [
+              "entry-*/empty"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

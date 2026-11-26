@@ -1,6 +1,8 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING
+import io.github.aryapreetam.parikshan.gradle.E2ETestTask
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -9,6 +11,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqldelight)
     alias(libs.plugins.buildkonfig)
+    alias(libs.plugins.parikshan)
 }
 
 kotlin {
@@ -20,9 +23,25 @@ kotlin {
             baseName = "Shared"
             isStatic = true
         }
+        iosTarget.binaries.withType(TestExecutable::class.java).configureEach {
+            // KInfo reads bundle metadata even in the standalone native test executable.
+            val testInfoPlist = project.file("src/iosTest/Info.plist")
+            linkerOpts("-sectcreate", "__TEXT", "__info_plist", testInfoPlist.absolutePath)
+            linkTaskProvider.configure {
+                inputs.file(testInfoPlist).withPathSensitivity(PathSensitivity.RELATIVE)
+            }
+        }
     }
 
     jvm {
+        testRuns.named("test") {
+            executionTask.configure {
+                useJUnitPlatform()
+                exclude("**/SyncMatrixE2ETest.class")
+                workingDir = temporaryDir
+                systemProperty("java.util.prefs.userRoot", temporaryDir.resolve("preferences").absolutePath)
+            }
+        }
         compilerOptions {
             jvmTarget.set(JVM_21)
         }
@@ -31,7 +50,14 @@ kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         binaries.executable()
-        browser()
+        browser {
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                    useConfigDirectory(file("src/wasmJsTest/karma.config.d"))
+                }
+            }
+        }
     }
 
     jvmToolchain(21)
@@ -102,6 +128,23 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutinesTest)
+            implementation(libs.kmprefs)
+            implementation(libs.kotlinx.serialization.json)
+        }
+
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testExt.junit)
+        }
+
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+        }
+
+        jvmTest.dependencies {
+            implementation(libs.kotlin.testJunit5)
+            implementation(libs.junit.jupiter.params)
+            runtimeOnly(libs.junit.jupiter.engine)
         }
 
         getByName("androidMain") {
@@ -132,7 +175,8 @@ kotlin {
 
         webMain.dependencies {
             implementation(libs.web.worker.driver)
-            implementation(npm("sql.js", "1.6.2"))
+            implementation(npm("@cashapp/sqldelight-sqljs-worker", "2.4.0"))
+            implementation(npm("sql.js", "1.8.0"))
             implementation(devNpm("copy-webpack-plugin", "9.1.0"))
         }
     }
@@ -171,5 +215,19 @@ buildkonfig {
             name = "LOCAL_STORAGE_PATH",
             value = project.findProperty("localStoragePath").toString()
         )
+    }
+}
+
+parikshan {
+    desktopAppProjectPath.set(":desktopApp")
+    wasmAppProjectPath.set(":webApp")
+    desktopWindowTitle.set("LSync")
+    startupTimeoutMs.set(90_000L)
+}
+
+// Register the parameterized host-runner class for every selected application target.
+afterEvaluate {
+    tasks.withType<E2ETestTask>().configureEach {
+        e2eTestClasses.add("com.tecknobit.lsync.e2e.SyncMatrixE2ETest")
     }
 }

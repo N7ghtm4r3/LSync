@@ -37,6 +37,43 @@ internal actual suspend fun handleSync(
     onFileAdded: ((PlatformFile) -> Unit)?,
     onFileSkipped: (PlatformFile) -> Unit,
     onFileOverwritten: ((PlatformFile) -> Unit)?
+) = handleSync(
+    source = source,
+    destination = destination,
+    destinationParent = destination.parent(),
+    overwrite = overwrite,
+    onDirectoryProcessed = onDirectoryProcessed,
+    onFileAdded = onFileAdded,
+    onFileSkipped = onFileSkipped,
+    onFileOverwritten = onFileOverwritten
+)
+
+/**
+ * Method used to synchronize an entry while retaining its known destination parent
+ *
+ * Conflicting entries remain in place. Alternate destinations are derived within [destinationParent],
+ * and recursive calls retain the resolved destination directory as the parent of its children
+ *
+ * @param source The source entry to synchronize recursively
+ * @param destination The destination entry receiving the synchronized content
+ * @param destinationParent The known destination container, required to resolve file/directory conflicts
+ * @param overwrite Whether existing destination files may be replaced
+ * @param onDirectoryProcessed The optional callback marking processed directories and preserved entries
+ * @param onFileAdded The optional callback invoked after a file is added to the destination
+ * @param onFileSkipped The callback reporting a skipped file at its resolved destination path
+ * @param onFileOverwritten The optional callback invoked after a destination file is overwritten
+ *
+ * @throws IllegalArgumentException If a file/directory conflict requires an unavailable destination parent
+ */
+private suspend fun handleSync(
+    source: PlatformFile,
+    destination: PlatformFile,
+    destinationParent: PlatformFile?,
+    overwrite: Boolean,
+    onDirectoryProcessed: ((PlatformFile) -> Unit)?,
+    onFileAdded: ((PlatformFile) -> Unit)?,
+    onFileSkipped: (PlatformFile) -> Unit,
+    onFileOverwritten: ((PlatformFile) -> Unit)?
 ) {
     if (source.isDirectory()) {
         var destinationTarget = destination
@@ -44,7 +81,10 @@ internal actual suspend fun handleSync(
             destination.preserveAsOriginal {
                 onDirectoryProcessed?.invoke(destination)
             }
-            destinationTarget = destination.asUniqueNamedFile()
+
+            destinationTarget = destination.asUniqueNamedFile(
+                parent = destinationParent
+            )
         }
 
         destinationTarget.createDirectories()
@@ -55,6 +95,7 @@ internal actual suspend fun handleSync(
             handleSync(
                 source = file,
                 destination = destinationTarget / file.name,
+                destinationParent = destinationTarget,
                 onDirectoryProcessed = onDirectoryProcessed,
                 overwrite = overwrite,
                 onFileAdded = onFileAdded,
@@ -79,6 +120,7 @@ internal actual suspend fun handleSync(
 
                     source.copyWithUniqueName(
                         destination = destination,
+                        destinationParent = destinationParent,
                         onFileCopied = { isOverwritten, uniqueFile ->
                             if(isOverwritten)
                                 onFileOverwritten?.invoke(uniqueFile)
@@ -100,8 +142,11 @@ internal actual suspend fun handleSync(
                     onDirectoryProcessed?.invoke(file)
                 }
 
-                if(destination.isDirectory())
-                    destinationTarget = destination.asUniqueNamedFile()
+                if(destination.isDirectory()) {
+                    destinationTarget = destination.asUniqueNamedFile(
+                        parent = destinationParent
+                    )
+                }
 
                 onFileSkipped.invoke(destinationTarget)
             }
@@ -116,6 +161,7 @@ internal actual suspend fun handleSync(
  *
  * @receiver The source file to copy
  * @param destination The destination entry from which the alternate copy path is derived
+ * @param destinationParent The known destination container required for the alternate copy
  * @param onFileCopied The callback invoked after a successful copy with whether the alternate path existed
  *     before copying and the derived destination entry
  *
@@ -123,9 +169,12 @@ internal actual suspend fun handleSync(
  */
 internal suspend fun PlatformFile.copyWithUniqueName(
     destination: PlatformFile,
+    destinationParent: PlatformFile?,
     onFileCopied: ((Boolean, PlatformFile) -> Unit),
 ) {
-    val uniqueNameFile = destination.asUniqueNamedFile()
+    val uniqueNameFile = destination.asUniqueNamedFile(
+        parent = destinationParent
+    )
     val overwritten = uniqueNameFile.exists()
 
     this.copyTo(
@@ -142,13 +191,18 @@ internal suspend fun PlatformFile.copyWithUniqueName(
  * is required as the container. The resulting path is not checked for existence
  *
  * @receiver The destination entry whose name and path determine the alternate path
+ * @param parent The known destination container required for the alternate path
  *
  * @return the derived destination entry as [PlatformFile]
  *
  * @throws IllegalArgumentException If the destination parent is unavailable
  */
-internal fun PlatformFile.asUniqueNamedFile(): PlatformFile {
-    val container = this.parent() ?: this
+internal fun PlatformFile.asUniqueNamedFile(
+    parent: PlatformFile?
+): PlatformFile {
+    val container = requireNotNull(parent) {
+        "A destination parent is required to resolve a file/directory conflict"
+    }
 
     return container / "${this.name}-${this.path.hashCode()}"
 }
