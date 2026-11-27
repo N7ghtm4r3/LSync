@@ -42,9 +42,28 @@ Web integration tests and the four Web UI classes have separate matrix jobs and
 report artifacts. GitHub owns their scheduling and failure collection; there is
 no shell loop or report copying. Each Web job builds on its own hosted runner.
 
+Android has five required jobs in both channels: one base job for host tests,
+device tests and the five non-matrix UI classes, plus four matrix jobs covering
+scenarios 01–04, 05–08, 09–12 and 13–16. Each scenario retains all four
+overwrite/delete-stale combinations, for 64 matrix cases in total. Each job has
+its own runner and emulator; GitHub can schedule the five jobs in parallel.
+Packaging waits for all required test jobs, and a failure does not cancel sibling
+jobs.
+
+The existing `LSYNC_MATRIX_SCENARIO` filter accepts one scenario per invocation,
+so each matrix job invokes Parikshan four times on its emulator. It preserves
+each invocation's JUnit reports under a scenario-specific directory before the
+next invocation can overwrite them. The job attempts all four scenarios and
+fails if any invocation fails. Report artifacts identify `base` or the scenario
+group and the run attempt, including reports collected after failure, with the
+same seven-day retention. The base job uses Parikshan 0.0.13's class-pattern
+matcher to select `FolderSelection`, `HistoryFilters`, `Settings`,
+`SyncNavigation` and `SyncTypeFilter`; new non-matrix UI classes must be added to
+that filter. Product assertions and fixture behavior are unchanged by this split.
+
 The test matrix passes `localStoragePath=lsync-matrix-<run-id>-<attempt>` through
 Gradle's project-property environment variable, matching the fixture's isolated
-storage requirement. The Android test job removes only the hosted Ubuntu image's
+storage requirement. Each Android test job removes only the hosted Ubuntu image's
 unused .NET (`/usr/share/dotnet`) and Haskell (`/usr/local/.ghcup`) toolchains,
 logs disk space before and after cleanup, and requires at least 16 GiB free on
 the home filesystem before emulator setup. This is a preflight budget for SDK
@@ -220,6 +239,19 @@ cases, including legacy workflow history, reset workflow counters, pagination,
 and API failures. These checks use no signing credentials and do not run Gradle,
 upload packages, or start a GitHub workflow. The composite introduces no new
 credential or storage boundary; existing remote-protection assumptions remain.
+
+The five-job Android split passes workflow lint and syntax checks for 32 Bash
+blocks. A parsed comparison confirms that other targets, permissions, release
+identity, packaging and publisher gates are unchanged. All 16 scenario IDs and
+64 combinations are assigned once; the installed Parikshan 0.0.13 matcher selects
+the five base UI classes and excludes `SyncMatrixE2ETest`. Thirteen disposable
+command-flow checks cover successful groups, failures at each scenario position,
+missing reports, multiple failures and base-job failures. They replace Gradle
+with a stub to verify orchestration and report preservation; they do not prove
+the Android suites pass or measure hosted runtime. No remote run was started.
+The split adds only read-only test jobs on ephemeral runners. Scenario reports
+are diagnostic artifacts, never inputs to packaging or publication; no signing
+or publisher credential is introduced into the test jobs.
 
 The runner-prerequisite fix passes workflow lint and Bash syntax checks. A real
 `:shared:generateBuildKonfig` invocation with the workflow's project-property
