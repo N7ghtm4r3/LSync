@@ -1,5 +1,6 @@
 package com.tecknobit.lsync.e2e
 
+import io.github.aryapreetam.parikshan.E2ETestScope
 import io.github.aryapreetam.parikshan.e2eTest
 import io.github.aryapreetam.parikshan.protocol.Selector
 import io.github.aryapreetam.parikshan.protocol.first
@@ -21,6 +22,7 @@ class SyncMatrixE2ETest {
             relaunchApp()
             openNewSynchronization()
             withFilePicker(fixture.source.path) { click(Selector.Auto("From").first()) }
+            awaitSourceAnalysis(case)
             withFilePicker(fixture.destination.path) { click(Selector.Auto("To").first()) }
             assertVisible(Selector.Text(fixture.source.name))
             assertVisible(Selector.Text(fixture.destination.name))
@@ -57,11 +59,13 @@ class SyncMatrixE2ETest {
                 }
                 matrixDevice().close()
             } else {
-                SyncMatrixFixture(matrix().first()).use { fixture ->
+                val case = matrix().first()
+                SyncMatrixFixture(case).use { fixture ->
                     relaunchApp()
                     openNewSynchronization()
                     try {
                         withFilePicker(fixture.source.path) { click(Selector.Auto("From").first()) }
+                        awaitSourceAnalysis(case)
                         withFilePicker(fixture.destination.path) { click(Selector.Auto("To").first()) }
                         assertVisible(Selector.Text(fixture.source.name))
                         assertVisible(Selector.Text(fixture.destination.name))
@@ -92,4 +96,13 @@ class SyncMatrixE2ETest {
             }
         }
     }
+}
+
+private suspend fun E2ETestScope.awaitSourceAnalysis(case: SyncMatrixCase) {
+    // This matrix covers sync after preparation. Opening the next Android picker pauses the
+    // activity, so wait for source analysis before selecting the destination. The final
+    // count is published together with the size after both calculations have completed.
+    val expectedFiles = case.source.files.size.toString()
+    assertVisible(Selector.Text("Total files"))
+    assertText(Selector.Text(expectedFiles), expectedFiles)
 }
