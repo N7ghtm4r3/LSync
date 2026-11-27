@@ -27,5 +27,7 @@ yarn.lock
 *.db
 gradle.properties
 
+/wiki/
+
 !/brand/
 !/brand/**
