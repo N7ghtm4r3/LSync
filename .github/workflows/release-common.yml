@@ -120,6 +120,16 @@ jobs:
             "version=\(.version)", "baseline=\(.baseline)", "build_number=\(.build_number)"' \
             "$RUNNER_TEMP/identity/release.json" >> "$GITHUB_OUTPUT"
 
+  test_android:
+    name: Android
+    needs: prepare
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test-android.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+      build_number: ${{ needs.prepare.outputs.build_number }}
+
   test:
     name: Test ${{ matrix.target }} ${{ matrix.test }}
     needs: prepare
@@ -131,20 +141,6 @@ jobs:
       matrix:
         include:
           - target: desktop
-          - target: android
-            test: base
-          - target: android
-            test: matrix-01-04
-            scenarios: 01_file_nuovi 02_file_solo_destinazione 03_file_identici 04_file_modificati
-          - target: android
-            test: matrix-05-08
-            scenarios: 05_stessa_dimensione_e_data 06_sottocartelle 07_file_vuoti 08_cartelle_vuote
-          - target: android
-            test: matrix-09-12
-            scenarios: 09_nomi_speciali 10_file_nascosti 11_file_binari 12_molti_file
-          - target: android
-            test: matrix-13-16
-            scenarios: 13_file_grande 14_file_rinominato 15_conflitto_file_cartella 16_conflitto_cartella_file
           - target: ios
           - target: wasm
           - target: wasm
@@ -168,54 +164,6 @@ jobs:
           ./gradlew :shared:jvmTest
           xvfb-run -a ./gradlew :shared:e2eTest --targets=desktop \
             --tests='com.tecknobit.lsync.e2e.*'
-      - name: Prepare Android runner storage
-        if: matrix.target == 'android'
-        run: |
-          df -h "$HOME"
-          # These hosted-runner toolchains are unused by the Android test job.
-          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup
-          df -h "$HOME"
-          # Reserve space for SDK downloads, the AVD userdata partition and Gradle.
-          available_kib=$(df -Pk "$HOME" | awk 'NR == 2 { print $4 }')
-          if (( available_kib < 16 * 1024 * 1024 )); then
-            echo "::error::Android tests require at least 16 GiB free before SDK installation; found $available_kib KiB."
-            exit 1
-          fi
-      - name: Enable emulator acceleration
-        if: matrix.target == 'android'
-        run: sudo chmod a+rw /dev/kvm
-      - name: Android tests (${{ matrix.test }})
-        if: matrix.target == 'android'
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        env:
-          ANDROID_SCENARIOS: ${{ matrix.scenarios }}
-          ANDROID_TEST_SCRIPT: |
-            if [[ -z "$ANDROID_SCENARIOS" ]]; then
-              # Keep exclusions separate: the Android test engine splits arguments on commas.
-              ./gradlew :shared:testAndroidHostTest :shared:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e -Pandroid.testInstrumentationRunnerArguments.notClass=io.github.aryapreetam.parikshan.ParikshanAndroidRunner
-              # Parikshan 0.0.13's class matcher accepts alternation; matrix cases run in their own jobs.
-              ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.(FolderSelection|HistoryFilters|Settings|SyncNavigation|SyncTypeFilter)E2ETest*'
-            else
-              status=0
-              for scenario in $ANDROID_SCENARIOS; do
-                LSYNC_MATRIX_SCENARIO="$scenario" ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.SyncMatrixE2ETest' || status=1
-                # Each invocation overwrites the same JUnit report directory.
-                reports="$RUNNER_TEMP/android-matrix/$scenario"
-                mkdir -p "$reports"
-                if [[ -d shared/build/test-results/e2eTest/android ]]; then
-                  mv shared/build/test-results/e2eTest/android "$reports/test-results"
-                fi
-              done
-              exit "$status"
-            fi
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.language=en -prop persist.sys.country=US
-          # The action executes each script line separately; pass the complete block to Bash.
-          script: bash -euo pipefail -c "$ANDROID_TEST_SCRIPT"
       - name: Create iOS simulator
         if: matrix.target == 'ios'
         id: simulator
@@ -257,14 +205,11 @@ jobs:
           path: |
             shared/build/reports/tests/
             shared/build/test-results/
-            shared/build/reports/androidTests/
-            shared/build/outputs/androidTest-results/
-            ${{ runner.temp }}/android-matrix/
           retention-days: 7
 
   package:
     name: Package ${{ matrix.target }}
-    needs: [prepare, test]
+    needs: [prepare, test, test_android]
     continue-on-error: ${{ matrix.target == 'ios' }}
     runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 60
@@ -400,7 +345,7 @@ jobs:
 
   tag:
     name: Publish tag
-    needs: [prepare, test, package, preflight]
+    needs: [prepare, test, test_android, package, preflight]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

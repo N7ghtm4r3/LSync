@@ -1,0 +1,103 @@
+name: Test Android
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      build_number:
+        type: string
+        required: true
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  GRADLE_OPTS: -Dorg.gradle.console=plain -Dorg.gradle.daemon=false -Dorg.gradle.caching=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.project.android.useAndroidX=true
+  JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US -Dorg.gradle.jvmargs=-Xmx3072m -Dkotlin.daemon.jvm.options=-Xmx3072m
+  LSYNC_RELEASE_VERSION: ${{ inputs.version }}
+  LSYNC_BUILD_NUMBER: ${{ inputs.build_number }}
+  ORG_GRADLE_PROJECT_localStoragePath: lsync-matrix-${{ github.run_id }}-${{ github.run_attempt }}
+jobs:
+  test:
+    name: ${{ matrix.test }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: base
+          - test: matrix-01-04
+            scenarios: 01_file_nuovi 02_file_solo_destinazione 03_file_identici 04_file_modificati
+          - test: matrix-05-08
+            scenarios: 05_stessa_dimensione_e_data 06_sottocartelle 07_file_vuoti 08_cartelle_vuote
+          - test: matrix-09-12
+            scenarios: 09_nomi_speciali 10_file_nascosti 11_file_binari 12_molti_file
+          - test: matrix-13-16
+            scenarios: 13_file_grande 14_file_rinominato 15_conflitto_file_cartella 16_conflitto_cartella_file
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-gradle
+      - name: Prepare Android runner storage
+        run: |
+          df -h "$HOME"
+          # These hosted-runner toolchains are unused by the Android test job.
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup
+          df -h "$HOME"
+          # Reserve space for SDK downloads, the AVD userdata partition and Gradle.
+          available_kib=$(df -Pk "$HOME" | awk 'NR == 2 { print $4 }')
+          if (( available_kib < 16 * 1024 * 1024 )); then
+            echo "::error::Android tests require at least 16 GiB free before SDK installation; found $available_kib KiB."
+            exit 1
+          fi
+      - name: Enable emulator acceleration
+        run: sudo chmod a+rw /dev/kvm
+      - name: Android tests (${{ matrix.test }})
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          ANDROID_SCENARIOS: ${{ matrix.scenarios }}
+          ANDROID_TEST_SCRIPT: |
+            if [[ -z "$ANDROID_SCENARIOS" ]]; then
+              # Keep exclusions separate: the Android test engine splits arguments on commas.
+              ./gradlew :shared:testAndroidHostTest :shared:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e -Pandroid.testInstrumentationRunnerArguments.notClass=io.github.aryapreetam.parikshan.ParikshanAndroidRunner
+              # Parikshan 0.0.13's class matcher accepts alternation; matrix cases run in their own jobs.
+              ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.(FolderSelection|HistoryFilters|Settings|SyncNavigation|SyncTypeFilter)E2ETest*'
+            else
+              status=0
+              for scenario in $ANDROID_SCENARIOS; do
+                LSYNC_MATRIX_SCENARIO="$scenario" ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.SyncMatrixE2ETest' || status=1
+                # Each invocation overwrites the same JUnit report directory.
+                reports="$RUNNER_TEMP/android-matrix/$scenario"
+                mkdir -p "$reports"
+                if [[ -d shared/build/test-results/e2eTest/android ]]; then
+                  mv shared/build/test-results/e2eTest/android "$reports/test-results"
+                fi
+              done
+              exit "$status"
+            fi
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.language=en -prop persist.sys.country=US
+          # The action executes each script line separately; pass the complete block to Bash.
+          script: bash -euo pipefail -c "$ANDROID_TEST_SCRIPT"
+      - name: Retain test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-android-${{ matrix.test }}-${{ github.run_attempt }}
+          path: |
+            shared/build/reports/tests/
+            shared/build/test-results/
+            shared/build/reports/androidTests/
+            shared/build/outputs/androidTest-results/
+            ${{ runner.temp }}/android-matrix/
+          retention-days: 7

@@ -7,6 +7,11 @@ host tests and a debug Android build. It has no signing or publication secrets.
 starts only on pushes to `main`. Each creates its own channel's run and calls
 `release-common.yml` directly. The common workflow owns the shared job graph;
 the entry workflows own branch selection and the shared release queue.
+The common workflow calls `test-android.yml` once under the `Android` job.
+That reusable workflow owns Android runner preparation, the five-job test
+matrix, emulator execution and report collection for both release channels.
+It receives the frozen version and build number explicitly, has only
+`contents: read`, and receives no signing or publication secrets.
 
 The local `setup-gradle` composite action shares Java 21 and cache-disabled
 Gradle setup between PR CI and release jobs. Checkout, permissions, environments,
@@ -48,7 +53,9 @@ scenarios 01–04, 05–08, 09–12 and 13–16. Each scenario retains all four
 overwrite/delete-stale combinations, for 64 matrix cases in total. Each job has
 its own runner and emulator; GitHub can schedule the five jobs in parallel.
 Packaging waits for all required test jobs, and a failure does not cancel sibling
-jobs.
+jobs. Both packaging and tag publication explicitly depend on `test_android`
+as well as the other platforms' `test` matrix. The reusable workflow groups
+Android jobs in the run navigation without combining their runners or emulators.
 
 The existing `LSYNC_MATRIX_SCENARIO` filter accepts one scenario per invocation,
 so each matrix job invokes Parikshan four times on its emulator. It preserves
@@ -252,6 +259,14 @@ the Android suites pass or measure hosted runtime. No remote run was started.
 The split adds only read-only test jobs on ephemeral runners. Scenario reports
 are diagnostic artifacts, never inputs to packaging or publication; no signing
 or publisher credential is introduced into the test jobs.
+
+The Android reusable-workflow extraction passes the same workflow lint and
+syntax checks for 31 inline Bash blocks. A parsed comparison checks all five
+Android entries, their exact commands, emulator options, report paths and
+retention, the frozen identity inputs, and the explicit packaging/tag barriers.
+The other seven test jobs and both channel entrypoints are preserved. Android
+receives a read-only token and no forwarded secrets; its reports remain
+diagnostic-only artifacts. The extraction has not been run on GitHub.
 
 The runner-prerequisite fix passes workflow lint and Bash syntax checks. A real
 `:shared:generateBuildKonfig` invocation with the workflow's project-property
