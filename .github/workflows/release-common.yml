@@ -181,8 +181,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.language=en -prop persist.sys.country=US
           # Parikshan E2E classes and its server runner belong to the second command.
+          # Keep exclusions separate: the Android test engine splits arguments on commas.
           script: |
-            ./gradlew :shared:testAndroidHostTest :shared:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e,io.github.aryapreetam.parikshan
+            ./gradlew :shared:testAndroidHostTest :shared:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e -Pandroid.testInstrumentationRunnerArguments.notClass=io.github.aryapreetam.parikshan.ParikshanAndroidRunner
             ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.*'
       - name: Create iOS simulator
         if: matrix.target == 'ios'
