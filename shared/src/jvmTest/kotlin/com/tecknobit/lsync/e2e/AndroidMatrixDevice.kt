@@ -77,7 +77,9 @@ internal class AndroidMatrixDevice : SyncMatrixDevice {
             run(listOf("tar", "--no-xattrs", "-cf", archive.path, "-C", hostFolder.parent, hostFolder.name))
             adb("shell", "run-as", appId, "test", "-d", selectedPath)
             adb("shell", "run-as", appId, "rm", "-rf", selectedPath)
-            run(listOf("adb", "-s", serial, "exec-in", "run-as", appId, "tar", "-xf", "-", "-C", sandbox), input = archive)
+            // exec-in can return before extraction finishes; shell -T waits for the remote exit
+            // and preserves the binary stream without a pseudo-terminal.
+            run(listOf("adb", "-s", serial, "shell", "-T", "run-as", appId, "tar", "-xf", "-", "-C", sandbox), input = archive)
         } finally {
             check(!archive.exists() || archive.delete())
         }
@@ -195,13 +197,14 @@ internal class AndroidMatrixDevice : SyncMatrixDevice {
 
     private fun archive(parent: String, name: String, destination: File) {
         val archive = root.resolve("snapshot.tar")
-        run(listOf("adb", "-s", serial, "exec-out", "run-as", appId, "tar", "-cf", "-", "-C", parent, name), output = archive)
+        // Keep stderr separate from the archive and propagate remote failures before extracting it.
+        run(listOf("adb", "-s", serial, "shell", "-T", "run-as", appId, "tar", "-cf", "-", "-C", parent, name), output = archive)
         run(listOf("tar", "-xf", archive.path, "-C", destination.path))
         check(archive.delete())
     }
 
     private fun exists(path: String) = adb("shell", "run-as", appId, "sh", "-c", quote("if [ -f '$path' ]; then echo yes; fi")).trim() == "yes"
-    private fun read(path: String, destination: File) = run(listOf("adb", "-s", serial, "exec-out", "run-as", appId, "cat", path), output = destination)
+    private fun read(path: String, destination: File) = run(listOf("adb", "-s", serial, "shell", "-T", "run-as", appId, "cat", path), output = destination)
     private fun write(source: File, path: String) {
         val temporary = "$path.${root.name}.tmp"
         try {
