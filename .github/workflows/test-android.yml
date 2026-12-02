@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - test: base
@@ -56,6 +56,53 @@ jobs:
             echo "::error::Android tests require at least 16 GiB free before SDK installation; found $available_kib KiB."
             exit 1
           fi
+      - name: Install Android SDK
+        timeout-minutes: 17
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
+        with:
+          max_attempts: 3
+          timeout_minutes: 5
+          retry_wait_seconds: 15
+          command: |
+            set -euo pipefail
+            mkdir -p "$RUNNER_TEMP/android-diagnostics"
+
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+              --verbose --install \
+              "build-tools;37.0.0" \
+              "platform-tools" \
+              "platforms;android-35" \
+              "platforms;android-37" \
+              "emulator" \
+              "system-images;android-35;google_apis;x86_64" \
+              --channel=0 \
+              2>&1 | tee -a "$RUNNER_TEMP/android-diagnostics/sdk.log"
+          on_retry_command: |
+            rm -rf \
+              "${ANDROID_HOME:?}/.temp" \
+              "${ANDROID_HOME:?}/.downloadIntermediates" \
+              "${ANDROID_HOME:?}/emulator/.installer" \
+              "${ANDROID_HOME:?}/platform-tools/.installer" \
+              "${ANDROID_HOME:?}/build-tools/37.0.0/.installer" \
+              "${ANDROID_HOME:?}/platforms/android-35/.installer" \
+              "${ANDROID_HOME:?}/platforms/android-37/.installer" \
+              "${ANDROID_HOME:?}/system-images/android-35/google_apis/x86_64/.installer"
+      - name: Run Android host tests
+        if: matrix.test == 'base'
+        run: |
+          ./gradlew :shared:testAndroidHostTest \
+            2>&1 | tee "$RUNNER_TEMP/android-diagnostics/host-tests.log"
+      - name: Compile Android tests
+        run: |
+          ./gradlew \
+            :androidApp:assembleDebug \
+            :androidApp:assembleDebugAndroidTest \
+            :shared:jvmTestClasses \
+            ${{ matrix.test == 'base' && ':shared:assembleAndroidDeviceTest' || '' }} \
+            -Pparikshan.e2e.active=true \
+            -Pparikshan.targets=android \
+            -x :shared:parikshanAndroidPreflight \
+            2>&1 | tee "$RUNNER_TEMP/android-diagnostics/precompile.log"
       - name: Enable emulator acceleration
         run: sudo chmod a+rw /dev/kvm
       - name: Android tests (${{ matrix.test }})
@@ -63,33 +110,50 @@ jobs:
         env:
           ANDROID_SCENARIOS: ${{ matrix.scenarios }}
           ANDROID_TEST_SCRIPT: |
+            logs="$RUNNER_TEMP/android-diagnostics"
+            mkdir -p "$logs"
+
+            adb -s emulator-5554 logcat -v threadtime \
+              > "$logs/logcat.log" 2>&1 &
+            logcat_pid=$!
+            trap 'kill "$logcat_pid" 2>/dev/null || true' EXIT
+
             if [[ -z "$ANDROID_SCENARIOS" ]]; then
               # Keep exclusions separate: the Android test engine splits arguments on commas.
-              ./gradlew :shared:testAndroidHostTest :shared:connectedAndroidDeviceTest -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e -Pandroid.testInstrumentationRunnerArguments.notClass=io.github.aryapreetam.parikshan.ParikshanAndroidRunner
+              ./gradlew :shared:connectedAndroidDeviceTest \
+                -Pparikshan.e2e.active=true \
+                -Pparikshan.targets=android \
+                -Pandroid.testInstrumentationRunnerArguments.notPackage=com.tecknobit.lsync.e2e \
+                -Pandroid.testInstrumentationRunnerArguments.notClass=io.github.aryapreetam.parikshan.ParikshanAndroidRunner
               # Parikshan 0.0.13's class matcher accepts alternation; matrix cases run in their own jobs.
               ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.(FolderSelection|HistoryFilters|Settings|SyncNavigation|SyncTypeFilter)E2ETest*'
             else
-              status=0
               for scenario in $ANDROID_SCENARIOS; do
-                LSYNC_MATRIX_SCENARIO="$scenario" ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.SyncMatrixE2ETest' || status=1
+                status=0
+                LSYNC_MATRIX_SCENARIO="$scenario" ./gradlew :shared:e2eTest --targets=android --android-device=emulator-5554 --tests='com.tecknobit.lsync.e2e.SyncMatrixE2ETest' || status=$?
                 # Each invocation overwrites the same JUnit report directory.
                 reports="$RUNNER_TEMP/android-matrix/$scenario"
                 mkdir -p "$reports"
                 if [[ -d shared/build/test-results/e2eTest/android ]]; then
                   mv shared/build/test-results/e2eTest/android "$reports/test-results"
                 fi
+                if (( status != 0 )); then
+                  echo "::error::Android scenario failed: $scenario"
+                  exit "$status"
+                fi
               done
-              exit "$status"
             fi
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
+          cores: 2
+          ram-size: 2560M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.language=en -prop persist.sys.country=US
           # The action executes each script line separately; pass the complete block to Bash.
           script: bash -euo pipefail -c "$ANDROID_TEST_SCRIPT"
-      - name: Retain test reports
+      - name: Retain test reports and diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -100,4 +164,5 @@ jobs:
             shared/build/reports/androidTests/
             shared/build/outputs/androidTest-results/
             ${{ runner.temp }}/android-matrix/
+            ${{ runner.temp }}/android-diagnostics/
           retention-days: 7
