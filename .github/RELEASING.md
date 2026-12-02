@@ -12,6 +12,9 @@ That reusable workflow owns Android runner preparation, the five-job test
 matrix, emulator execution and report collection for both release channels.
 It receives the frozen version and build number explicitly, has only
 `contents: read`, and receives no signing or publication secrets.
+Likewise, `test-wasm.yml` owns the five Web test jobs under the `Wasm` job,
+with the same explicit identity inputs and read-only permissions. Both groups
+keep their tests parallel while grouping them by platform in the run navigation.
 
 The local `setup-gradle` composite action shares Java 21 and cache-disabled
 Gradle setup between PR CI and release jobs. Checkout, permissions, environments,
@@ -44,8 +47,10 @@ before other destinations finish; the workflow run records overall success.
 A failing required test blocks both release channels. Existing product assertions
 and the explicitly non-blocking iOS/Web checks are retained.
 Web integration tests and the four Web UI classes have separate matrix jobs and
-report artifacts. GitHub owns their scheduling and failure collection; there is
-no shell loop or report copying. Each Web job builds on its own hosted runner.
+report artifacts within `test-wasm.yml`. GitHub owns their scheduling and failure
+collection; there is no shell loop or report copying. Each Web job builds on its
+own hosted runner. Test-step failures remain non-blocking; setup and report-upload
+failures retain their existing blocking behavior.
 
 Android has five required jobs in both channels: one base job for host tests,
 device tests and the five non-matrix UI classes, plus four matrix jobs covering
@@ -54,7 +59,7 @@ overwrite/delete-stale combinations, for 64 matrix cases in total. Each job has
 its own runner and emulator; GitHub can schedule the five jobs in parallel.
 Packaging waits for all required test jobs, and a failure does not cancel sibling
 jobs. Both packaging and tag publication explicitly depend on `test_android`
-as well as the other platforms' `test` matrix. The reusable workflow groups
+and `test_wasm` as well as the Desktop/iOS `test` matrix. The reusable workflow groups
 Android jobs in the run navigation without combining their runners or emulators.
 
 The existing `LSYNC_MATRIX_SCENARIO` filter accepts one scenario per invocation,

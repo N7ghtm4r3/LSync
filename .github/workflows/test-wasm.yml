@@ -1,0 +1,63 @@
+name: Test Wasm
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      build_number:
+        type: string
+        required: true
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  GRADLE_OPTS: -Dorg.gradle.console=plain -Dorg.gradle.daemon=false -Dorg.gradle.caching=false -Dorg.gradle.configuration-cache=false -Dorg.gradle.project.android.useAndroidX=true
+  JAVA_TOOL_OPTIONS: -Duser.language=en -Duser.country=US -Dorg.gradle.jvmargs=-Xmx3072m -Dkotlin.daemon.jvm.options=-Xmx3072m
+  LSYNC_RELEASE_VERSION: ${{ inputs.version }}
+  LSYNC_BUILD_NUMBER: ${{ inputs.build_number }}
+  ORG_GRADLE_PROJECT_localStoragePath: lsync-matrix-${{ github.run_id }}-${{ github.run_attempt }}
+jobs:
+  test:
+    name: ${{ matrix.test }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - integration
+          - SettingsE2ETest
+          - HistoryFiltersE2ETest
+          - SyncTypeFilterE2ETest
+          - SyncMatrixE2ETest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-gradle
+      - name: Web integration tests
+        if: matrix.test == 'integration'
+        continue-on-error: true
+        run: ./gradlew :shared:wasmJsBrowserTest
+      - name: Web UI tests
+        if: matrix.test != 'integration'
+        continue-on-error: true
+        env:
+          JAVA_TOOL_OPTIONS: ${{ env.JAVA_TOOL_OPTIONS }} -Dparikshan.wasm.headless=true -Dparikshan.wasm.viewportWidth=1280 -Dparikshan.wasm.viewportHeight=900
+          TEST_CLASS: ${{ matrix.test }}
+        run: |
+          ./gradlew :shared:e2eTest --targets=wasm "--tests=com.tecknobit.lsync.e2e.$TEST_CLASS"
+      - name: Retain test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-wasm${{ matrix.test != 'integration' && format('-{0}', matrix.test) || '' }}-${{ github.run_attempt }}
+          path: |
+            shared/build/reports/tests/
+            shared/build/test-results/
+          retention-days: 7
