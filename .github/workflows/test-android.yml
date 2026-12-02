@@ -150,7 +150,12 @@ jobs:
           cores: 2
           ram-size: 2560M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -prop persist.sys.language=en -prop persist.sys.country=US
+          # Keep emulator descendants from holding the action's output pipes open.
+          pre-emulator-launch-script: touch "$RUNNER_TEMP/android-diagnostics/emulator.log"
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+            -prop persist.sys.language=en -prop persist.sys.country=US
+            -stdouterr-file "$RUNNER_TEMP/android-diagnostics/emulator.log"
           # The action executes each script line separately; pass the complete block to Bash.
           script: bash -euo pipefail -c "$ANDROID_TEST_SCRIPT"
       - name: Retain test reports and diagnostics
