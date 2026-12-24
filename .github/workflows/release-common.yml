@@ -140,19 +140,12 @@ jobs:
       version: ${{ needs.prepare.outputs.version }}
       build_number: ${{ needs.prepare.outputs.build_number }}
 
-  test:
-    name: Test ${{ matrix.target }}
+  test_desktop:
+    name: Test desktop
     needs: prepare
-    continue-on-error: ${{ matrix.target == 'ios' }}
-    runs-on: ${{ matrix.target == 'ios' && 'macos-15' || 'ubuntu-24.04' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: desktop
-          - target: ios
-    env:
+    env: &test-env
       LSYNC_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       LSYNC_BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
       ORG_GRADLE_PROJECT_localStoragePath: lsync-matrix-${{ github.run_id }}-${{ github.run_attempt }}
@@ -160,13 +153,34 @@ jobs:
       - *checkout-source
       - *setup-gradle
       - name: JVM and Desktop journeys
-        if: matrix.target == 'desktop'
         run: |
           ./gradlew :shared:jvmTest
           xvfb-run -a ./gradlew :shared:e2eTest --targets=desktop \
             --tests='com.tecknobit.lsync.e2e.*'
+      - name: Retain test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-desktop-${{ github.run_attempt }}
+          path: |
+            shared/build/reports/tests/
+            shared/build/test-results/
+          retention-days: 7
+
+  # No Android, Web or Desktop job may need this one: a macOS runner that never arrives
+  # cancels the job, and continue-on-error does not cover cancellation.
+  test_ios:
+    name: Test ios
+    needs: prepare
+    if: inputs.channel == 'staging' || vars.IOS_RELEASE_ENABLED == 'true'
+    continue-on-error: true
+    runs-on: macos-15
+    timeout-minutes: 60
+    env: *test-env
+    steps:
+      - *checkout-source
+      - *setup-gradle
       - name: Create iOS simulator
-        if: matrix.target == 'ios'
         id: simulator
         run: |
           device=$(xcrun simctl create "LSync CI" com.apple.CoreSimulator.SimDeviceType.iPhone-16)
@@ -174,7 +188,6 @@ jobs:
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
       - name: iOS native and UI tests
-        if: matrix.target == 'ios'
         env:
           IOS_DEVICE: ${{ steps.simulator.outputs.device }}
         run: |
@@ -190,7 +203,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tests-${{ matrix.target }}-${{ github.run_attempt }}
+          name: tests-ios-${{ github.run_attempt }}
           path: |
             shared/build/reports/tests/
             shared/build/test-results/
@@ -198,8 +211,7 @@ jobs:
 
   package:
     name: Package ${{ matrix.target }}
-    needs: [prepare, test, test_android, test_wasm]
-    continue-on-error: ${{ matrix.target == 'ios' }}
+    needs: [prepare, test_desktop, test_android, test_wasm]
     runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 60
     environment: ${{ inputs.channel }}
@@ -223,17 +235,14 @@ jobs:
           - target: web
             task: :webApp:wasmJsBrowserDistribution
             output: webApp/build/dist/wasmJs/productionExecutable/
-          - target: ios
-            runner: macos-15
-            output: iosApp/build/ipa/*.ipa
-    env:
+    env: &package-env
       LSYNC_RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
       LSYNC_BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
     steps:
       - *checkout-source
       - *setup-gradle
       - name: Package Desktop or Web
-        if: matrix.target != 'android' && matrix.target != 'ios'
+        if: matrix.target != 'android'
         env:
           GRADLE_TASK: ${{ matrix.task }}
         run: ./gradlew "$GRADLE_TASK"
@@ -254,14 +263,34 @@ jobs:
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           ./gradlew :androidApp:bundleRelease
+      - name: Save package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.target }}
+          path: ${{ matrix.output }}
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
+
+  # Set the repository variable IOS_RELEASE_ENABLED to 'true' once the Apple secrets exist.
+  package_ios:
+    name: Package ios
+    needs: [prepare, test_ios]
+    if: vars.IOS_RELEASE_ENABLED == 'true'
+    continue-on-error: true
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: ${{ inputs.channel }}
+    env: *package-env
+    steps:
+      - *checkout-source
+      - *setup-gradle
       - name: Import iOS signing certificate
-        if: matrix.target == 'ios'
         uses: Apple-Actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c # v7.2.0
         with:
           p12-file-base64: ${{ secrets.IOS_CERTIFICATE_BASE64 }}
           p12-password: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
       - name: Download iOS provisioning profile
-        if: matrix.target == 'ios'
         uses: Apple-Actions/download-provisioning-profiles@233aa54e59082c0e8a8cf8b0b02c72dea2422ef9 # v7.1.0
         with:
           bundle-id: ${{ vars.IOS_BUNDLE_ID }}
@@ -270,7 +299,6 @@ jobs:
           api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
           api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
       - name: Archive and export IPA
-        if: matrix.target == 'ios'
         env:
           IOS_TEAM_ID: ${{ vars.IOS_TEAM_ID }}
           IOS_BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
@@ -294,8 +322,8 @@ jobs:
       - name: Save package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: package-${{ matrix.target }}
-          path: ${{ matrix.output }}
+          name: package-ios
+          path: iosApp/build/ipa/*.ipa
           retention-days: 7
           if-no-files-found: error
           compression-level: 0
@@ -334,7 +362,7 @@ jobs:
 
   tag:
     name: Publish tag
-    needs: [prepare, test, test_android, test_wasm, package, preflight]
+    needs: [prepare, test_desktop, test_android, test_wasm, package, preflight]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -404,7 +432,7 @@ jobs:
 
   ios:
     name: Publish iOS
-    needs: [prepare, tag]
+    needs: [prepare, tag, package_ios]
     continue-on-error: true
     runs-on: macos-15
     timeout-minutes: 60

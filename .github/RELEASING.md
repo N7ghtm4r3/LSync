@@ -31,12 +31,18 @@ both channels. It does not submit an App Store review or make the app publicly
 available. Desktop packages are Linux DEB, Windows MSI and Apple Silicon macOS
 DMG; desktop signing/notarization is outside this implementation.
 
+iOS packaging and publication are off in both channels until the Apple secrets
+exist. Set the repository variable `IOS_RELEASE_ENABLED` to `true` to enable
+them; it must be a repository variable, because job conditions cannot read
+environment variables. While it is off, `Test ios` runs in staging only.
+
 ## Execution and identity
 
 Axion prepares the version and tag locally. Required tests and packages must
-pass; the existing iOS jobs and Web test steps remain non-blocking. A native JReleaser
-dry run follows. Only then does Axion publish the tag. All four destination jobs
-depend on `prepare` and `tag`, and can run in parallel:
+pass; the iOS jobs and Web test steps remain non-blocking. A native JReleaser
+dry run follows. Only then does Axion publish the tag. All destination jobs
+depend on `prepare` and `tag`, and can run in parallel; `Publish iOS` also
+depends on `package_ios`:
 
 `Axion tag → [Play | Apple upload/processing | Vercel | JReleaser release/assets]`
 
@@ -58,8 +64,11 @@ scenarios 01–04, 05–08, 09–12 and 13–16. Each scenario retains all four
 overwrite/delete-stale combinations, for 64 matrix cases in total. Each job has
 its own runner and emulator; GitHub can schedule the five jobs in parallel.
 Packaging waits for all required test jobs, and a failure does not cancel sibling
-jobs. Both packaging and tag publication explicitly depend on `test_android`
-and `test_wasm` as well as the Desktop/iOS `test` matrix. The reusable workflow groups
+jobs. Both packaging and tag publication explicitly depend on `test_android`,
+`test_wasm` and `test_desktop`. They must not depend on `test_ios`: when no macOS
+runner is available GitHub cancels that job, `continue-on-error` does not cover
+cancellation, and every dependent job is skipped. The macOS DMG still needs a
+macOS runner and remains required. The reusable workflow groups
 Android jobs in the run navigation without combining their runners or emulators.
 
 The existing `LSYNC_MATRIX_SCENARIO` filter accepts one scenario per invocation,
@@ -140,6 +149,20 @@ does not express the stable-to-stable / same-cycle-RC policy; GitHub concurrency
 does not block a new production run after an earlier partial publication.
 Apple's `plutil` creates the Xcode export plist from JSON; no Python helper is used.
 
+## Temporary workarounds
+
+The pipeline reaches its intended state when every row below is removed:
+
+| Workaround | How to remove it | When |
+| --- | --- | --- |
+| iOS packaging and publication are off | Set the repository variable `IOS_RELEASE_ENABLED` to `true` | The Apple secrets and variables exist in `staging` and `prod` |
+| iOS job failures are ignored | Remove `continue-on-error` from `test_ios`, `package_ios` and `ios` in `release-common.yml` | iOS publishes reliably |
+| Web test failures are ignored and their jobs stay green | Remove both `continue-on-error` lines from `test-wasm.yml` | The Web tests pass; as of 2026-12-24 all five jobs hide a failing test step |
+
+Keep `test_ios` out of the `needs` of the other platforms even then: that
+separation is intentional, not a workaround. Reverting the commit that introduced
+it would also restore the blocking behavior described above.
+
 ## Queue and recovery
 
 Both entry workflows use the same `lsync-release` concurrency group and GitHub's
@@ -160,6 +183,8 @@ The barrier checks main-branch push runs from both `release-prod.yml` and the
 retired `release.yml`, excluding the current run. It checks job state across
 all attempts, without comparing counters from different workflows. Thus a
 partial production publication remains visible across the entrypoint migration.
+With `IOS_RELEASE_ENABLED` on, an iOS job cancelled for lack of a runner also
+leaves a production run incomplete; re-run its failed jobs before the next one.
 Failed RCs allow later RCs. Do not delete workflow runs/tags to bypass the
 production barrier. If a store accepted an upload but its job failed, reconcile
 the destination before retrying: native duplicate/conflict errors remain errors.
